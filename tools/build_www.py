@@ -1,0 +1,45 @@
+# Builds www/index.html from the approved design files in designs/plan-v1 (design kept exactly).
+import re,glob,os
+D='designs/plan-v1/'
+main=open(D+'Main.dc.html').read()
+css=re.search(r'<style>(.*?)</style>',open(D+'learn.dc.html').read(),re.S).group(1)  # css + extras (includes base)
+css=re.sub(r'\.app\{([^}]*)width:390px;height:\d+px;overflow:hidden',r'.app{\1width:100%;max-width:520px;margin:0 auto;min-height:100dvh;overflow:visible',css,1)
+dark=re.search(r'\.app\.dk\{[^}]*\}',open(D+'home-dark.dc.html').read()).group(0)
+def body(fn):
+    s=open(D+fn).read()
+    m=re.search(r'<div class="app[^"]*">(.*?)</div>\s*</x-dc>',s,re.S).group(1)
+    return re.sub(r'<nav>.*?</nav>','',m,flags=re.S).strip()
+nav=re.search(r'<nav>.*?</nav>',main,re.S).group(0)
+names={'home':'Main','learn':'learn','practice':'practice','reading':'reading','listening':'listening','writing':'writing','speaking':'speaking','progress':'progress','history':'history','settings':'settings'}
+secs=''.join(f'<section class="scr" id="s-{k}" hidden>{body(v+".dc.html")}</section>' for k,v in names.items())
+extra='''
+html,body{margin:0;background:var(--bg,#F4F6FB)}
+body.dk{background:#0B1220}
+.scr{min-height:100dvh}
+.scr>.in,.scr>.tb{max-width:520px;margin:0 auto}
+.app{--bgx:var(--bg)}
+nav{position:fixed!important;left:0;right:0;bottom:0;z-index:5;max-width:520px;margin:0 auto}
+.bot{position:fixed!important;max-width:520px;margin:0 auto}
+.tab{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
+#viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+#viewer .vb{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:#111827;color:#fff;font:700 15px sans-serif}
+#viewer .vb button{background:#2563EB;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px sans-serif}
+#viewer iframe{flex:1;border:0;width:100%}
+.empty{padding:22px 16px;text-align:center;color:var(--mu);font-size:14px;line-height:1.6}
+textarea.ed{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:inherit;font-size:14px;line-height:1.6;border-radius:20px;padding:16px;resize:vertical}
+input.ki{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:12px;padding:10px;font:inherit}
+.scr[hidden]{display:none}
+'''
+html=f'''<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2563EB"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>IELTS Master</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>{css}{dark}{extra}</style></head>
+<body><div class="app" id="app">{secs}{nav}</div>
+<div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ ফিরে যান</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
+<script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="app.js"></script></body></html>'''
+open('www/index.html','w').write(html)
+print(len(html))

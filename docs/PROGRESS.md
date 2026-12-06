@@ -23,3 +23,11 @@
 - AI ফিডব্যাক: Gemini API Key (Settings-এ বসাতে হয়)
 
 - Design v2 (plan-based, 6 tabs, light+dark, no 30-day/alarm) finished: designs/plan-v1/. Artifact: https://claude.ai/artifact/34BWzWzZ88eq26ycB9Lbjw. Waiting on user: which plan item was wrong, app ID, Prime section, listening audio.
+
+## 2026-12-07 — App v0.1 built
+- www/ = app (built from designs/plan-v1 by tools/build_www.py; app logic www/app.js).
+- Working: 6 tabs, light/dark/auto, Reading (51? list from data: Single 91 + Full 11 from ielts-rep, pages in www/reading/), Writing + Speaking AI feedback (Gemini key in Settings), History/Progress/Home from local records, backup/restore.
+- Listening: system ready (www/listening/tests.js, empty). NO audio/tests yet; Cambridge material is copyrighted, cannot be sourced by Claude. Owner to supply files.
+- Learn: tiles show "coming soon" until owner supplies content (vocabulary etc.). Learn Speaking: port from old app HUB later.
+- .github/workflows/build-apk.yml adapted (appId com.ielts.master.app, triggers on www/**, new icon). Pages deploy workflow NOT yet added.
+- TODO: Pages workflow, Learn content, Full Mock Test, Capacitor back button, listening pack, per-test result capture.

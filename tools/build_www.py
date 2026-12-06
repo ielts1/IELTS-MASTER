@@ -40,6 +40,6 @@ html=f'''<!doctype html>
 <style>{css}{dark}{extra}</style></head>
 <body><div class="app" id="app">{secs}{nav}</div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ ফিরে যান</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
-<script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="app.js"></script></body></html>'''
+<script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="app.js"></script></body></html>'''
 open('www/index.html','w').write(html)
 print(len(html))

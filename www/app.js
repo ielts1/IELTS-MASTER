@@ -32,7 +32,7 @@ function render(id){
 function rHome(){
  var s=$('#s-home'),b=$$('.band .bx b',s),tg=LS.get('target',7);b[0].textContent=tg.toFixed(1);var o=avg();b[1].textContent=o?o.toFixed(1):'—';
  var h=$('.hint',s);if(h)h.style.display='none';
- var g=LS.get('goal',90),sm=$$('.two .sm',s);$('b',sm[0]).textContent='০ / '+g+' মি.';$('.pb i',sm[0]).style.width='0';
+ var g=LS.get('goal',90),sm=$$('.two .sm',s);$('b',sm[0]).textContent='0 / '+g+' মি.';$('.pb i',sm[0]).style.width='0';
  var st=streak();$('b',sm[1]).textContent=st+' দিন';$('.pb i',sm[1]).style.width=Math.min(100,st*14)+'%';
  var last=hist()[0],cc=$$('.cd',s).filter(function(c){return $('.cont',c)})[0];
  if(last){$('.ct b',cc).textContent='Continue · '+last.title;$('.ct span',cc).textContent=last.sub}else{$('.ct b',cc).textContent='শুরু করুন';$('.ct span',cc).textContent='Practice থেকে একটা টেস্ট বেছে নিন'}
@@ -136,7 +136,7 @@ function rSpeaking(){
 /* ---------- Progress / History ---------- */
 function rProgress(){
  var s=$('#s-progress'),mods=['Listening','Reading','Writing','Speaking'],h=hist();
- $$('.mod .mr',s).forEach(function(r,i){var a=avg(mods[i]);$('.sc b',r).textContent=a?a.toFixed(1):'—'});
+ $$('.mod .mr',s).forEach(function(r,i){var a=avg(mods[i]);$('.sc span',r).textContent=a?a.toFixed(1):'—'});
  var k=$$('.kp .cd b',s);k[0].textContent=h.length?'চালু':'০';k[1].textContent=h.length;
  var pl=$('polyline',s);if(pl){var b=h.filter(function(x){return x.band}).reverse().slice(-8);if(b.length>1){pl.setAttribute('points',b.map(function(x,i){return (10+i*(302/(b.length-1)))+','+(130-x.band/9*120)}).join(' '));pl.style.display=''}else pl.style.display='none'}
  var g=$$('.grid2 .tile span',s);if(!h.length){g[0].textContent='ডেটা জমলে দেখাবে';g[1].textContent='ডেটা জমলে দেখাবে'}

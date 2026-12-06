@@ -1,0 +1,1717 @@
+Worked for 1m 7s
+
+তুমি যে IELTS Master App তৈরি করতে চাচ্ছ, সেটাকে আমি একটি সম্পূর্ণ All-in-One IELTS Preparation & Learning Platform হিসেবে ডিজাইন করার পরামর্শ দেব।
+
+আমার পরিকল্পনা অনুযায়ী, এটি শুধু IELTS পরীক্ষার চারটি মডিউলের টেস্ট দেওয়ার অ্যাপ হবে না। বরং একজন শিক্ষার্থী এই একটি অ্যাপ ব্যবহার করে IELTS-এর চারটি মডিউল শিখতে পারবে, অনুশীলন করতে পারবে, মক টেস্ট দিতে পারবে, নিজের ভুল বুঝতে পারবে এবং নিজের Band Score ও Progress ট্র্যাক করতে পারবে।
+
+আমি তোমার জন্য তিনটি বিষয় একসঙ্গে সাজাচ্ছি:
+
+* Complete App Design: অ্যাপের প্রতিটি পেজ, মেনু, লেআউট ও UI/UX।
+
+* Complete Feature Plan: অ্যাপের মধ্যে কী কী ফিচার থাকবে এবং সেগুলো কীভাবে কাজ করবে।
+
+* Master Development Plan: Claude AI-কে দিয়ে ধাপে ধাপে কীভাবে পুরো অ্যাপ তৈরি করাবে, তার বিস্তারিত নির্দেশনা।
+
+### 1\. অ্যাপের মূল পরিচয়
+
+IELTS MASTER
+
+Learn • Practice • Improve
+
+STUDY SMART
+
+### Your Complete IELTS Journey
+
+Everything you need to prepare for IELTS Academic & General Training.
+
+Listening
+
+Learn & Practice
+
+Reading
+
+Learn & Practice
+
+Writing
+
+Learn & Practice
+
+Speaking
+
+Learn & Practice
+
+YOUR TARGET BAND
+
+### 7.0
+
+Track your improvement
+
+প্রস্তাবিত অ্যাপের ব্র্যান্ডিং ও ড্যাশবোর্ডের একটি ধারণাগত ডিজাইন।
+
+অ্যাপের নাম: IELTS Master
+
+প্ল্যাটফর্ম: Android প্রথমে, পরে Web ও iOS।
+
+পরীক্ষার ধরন: IELTS Academic এবং General Training।
+
+মূল লক্ষ্য: Beginner থেকে Advanced পর্যন্ত IELTS প্রস্তুতির সম্পূর্ণ ব্যবস্থা।
+
+### 2\. অ্যাপের সম্পূর্ণ Navigation Design
+
+আমি অ্যাপটিকে নিচের মতো সাজাব।
+
+### Main Navigation
+
+Home
+
+Learn
+
+Practice
+
+Progress
+
+History
+
+Settings
+
+নিচের Navigation Bar-এ ছয়টি প্রধান অপশন থাকবে।
+
+প্রতিটি মেনুর ভেতরে আলাদা আলাদা সাবমেনু থাকবে। নিচে বিস্তারিত দিলাম।
+
+### 3\. Home Dashboard – মূল পেজ
+
+Home হবে অ্যাপের সবচেয়ে গুরুত্বপূর্ণ পেজ। শিক্ষার্থী অ্যাপ খুললেই এখানে নিজের প্রস্তুতির অবস্থা দেখতে পাবে।
+
+![IELTS Edulytics](https://images.openai.com/static-rsc-4/_NLs0RTr1CBKKun1EH8RD7HPK444_DLz8nBeSquZSgOTZnIDxj8OyBnhsXG3GejapSzEtadFb0juBUgI0QM9WGPxUo8ngtSLzZ9G4HiIdURGHauCmm8vQjPs2zpgXBqrnjuNPelmf7xVcpKIIh3VjdpCb5hKs5a3IOrhZXKH8SqCyuLFLzTincqEEQ6SWH-y?purpose=fullsize)
+
+Home পেজে থাকবে:
+
+* Welcome message ও Profile।
+
+* Overall Band Score (প্র্যাকটিসের ভিত্তিতে আনুমানিক)।
+
+* Target Band Score।
+
+* Listening, Reading, Writing, Speaking-এর আলাদা Progress।
+
+* Continue Learning – যেখানে শেষ করেছিল সেখান থেকে শুরু।
+
+* Daily Study Goal।
+
+* Daily Streak।
+
+* Recent Tests।
+
+* Recommended Lessons।
+
+* Quick Access – Start Full Mock Test।
+
+Dashboard-এর উদাহরণ:
+
+| Module    | Latest Score | Progress |
+| --------- | ------------ | -------- |
+| Listening | 6.0          | 65%      |
+| Reading   | 5.5          | 55%      |
+| Writing   | 5.5          | 60%      |
+| Speaking  | 6.0          | 70%      |
+
+এগুলো শুধু ডিজাইনের উদাহরণ, বাস্তব স্কোর নয়।
+
+### 4\. Four Main IELTS Modules
+
+এই চারটি মডিউল হবে অ্যাপের মূল ভিত্তি।
+
+### A. Listening Module
+
+![IELTS Computer on App Store. Prepare for your exam :: Behance](https://images.openai.com/static-rsc-4/6FROTet4fZwgIfFHSM5ImayoCkaIIjl2wNWav9cBukoYy1NsiS8TBW_K6xBxRy3zLkhP328Zmazx7QMfuDLDjD3jEHlbsvRwWy_YPr_1WgpC-Vf0nZM_jE6efPUqCVCrXWZDTAGPDm_7Bkswor7d0ikh-dcJr14nEY-Jybx158aGtT0KeHT8YzTKkLAyc3C0?purpose=fullsize)
+
+Listening-এর মধ্যে থাকবে:
+
+* Practice Tests
+
+* Full Listening Mock Tests
+
+* Section 1, 2, 3, 4 Practice
+
+* Multiple Choice
+
+* Matching
+
+* Map Labelling
+
+* Plan and Diagram Labelling
+
+* Form Completion
+
+* Note Completion
+
+* Table Completion
+
+* Flow-chart Completion
+
+* Sentence Completion
+
+* Short Answer Questions
+
+বিশেষ ফিচার:
+
+* Audio Player ও Play/Pause।
+
+* Audio Progress Bar।
+
+* Replay Control (শুধু Practice Mode-এ)।
+
+* প্রশ্নের সঙ্গে অডিও সিঙ্ক।
+
+* Answer Review।
+
+* Correct ও Incorrect Answer Highlight।
+
+* Transcript (Practice শেষে)।
+
+* গুরুত্বপূর্ণ শব্দের Meaning।
+
+* Spelling Correction।
+
+* Paraphrasing Explanation।
+
+* কেন উত্তরটি সঠিক বা ভুল তার বিস্তারিত ব্যাখ্যা।
+
+* Estimated IELTS Band Score।
+
+* Section-wise Score।
+
+Full Test Mode-এ পরীক্ষার নিয়ম অনুযায়ী অডিও নিয়ন্ত্রণ সীমাবদ্ধ থাকবে। Practice Mode-এ অতিরিক্ত সুবিধা থাকবে।
+
+### B. Reading Module
+
+![IELTS Practice Tests Online 2026 | IELTSArena | IELTSArena](https://images.openai.com/static-rsc-4/radhsFhMBH7zHV7Kc9o4Bo85U2jbZkYC7GEdztZyzw6Y4o4fgfuDGqbmX6AvtbAaK5egiQZSJHGtJsnpjtxr6nG_qtu9WG7l-131lwaIOIZ5zr1wZ0C5MgptzIWq_M8oJ9EFSNTPLovCqGkrQqkgL8O1l-gTnr1re8MFIuqJDFYEMjYyPats7h77ou2y_68s?purpose=fullsize)
+
+Reading-এর মধ্যে থাকবে:
+
+* Academic Reading
+
+* General Training Reading
+
+* Full Reading Tests
+
+* Passage 1, 2, 3
+
+* Timed Practice
+
+* Untimed Practice
+
+Question Types:
+
+* True / False / Not Given
+
+* Yes / No / Not Given
+
+* Multiple Choice
+
+* Matching Headings
+
+* Matching Information
+
+* Matching Features
+
+* Matching Sentence Endings
+
+* Sentence Completion
+
+* Summary Completion
+
+* Note Completion
+
+* Table Completion
+
+* Flow-chart Completion
+
+* Diagram Labelling
+
+* Short Answer Questions
+
+বিশেষ ফিচার:
+
+* Split Screen Reading Interface।
+
+* Passage Highlight।
+
+* Unlimited Text Highlighting।
+
+* Underline।
+
+* Question Number Navigation।
+
+* Answer Sheet।
+
+* Timer।
+
+* Passage Search।
+
+* Word Meaning Popup।
+
+* Bangla Meaning ও Pronunciation।
+
+* Difficult Vocabulary Collection।
+
+* Paragraph-wise Explanation।
+
+* Evidence Finder।
+
+* Paraphrase Matching।
+
+* Correct Answer Explanation।
+
+* Band Score Calculator।
+
+একটি গুরুত্বপূর্ণ বিষয়: Highlight করা Passage, Answer ও Test Progress যেন অ্যাপ বন্ধ করলেও সংরক্ষিত থাকে।
+
+### C. Writing Module
+
+![IELTS WIST - Complete AI Powered IELTS Preparation Platform](https://images.openai.com/static-rsc-4/0mT5TiVtnWDP_3Sdb-xZ9MmM9stj-sSYwaZ47ucP4Smzn9FvQvhAWn5uOal88Bvm1acu5IXDjmv2LLm-22WNiqfvTOiCONosGieC_nsWwXsMTYdaxUNPD2FN03o9PNtnYPmtqKNqZtuQ6nIP1HqesHLdd8x9oMSaPE5k0Oq7Pjgewf1bdQXkZJciAq37HuzL?purpose=fullsize)
+
+Writing-এর মধ্যে দুটি প্রধান অংশ থাকবে।
+
+Writing Task 1
+
+* Line Graph
+
+* Bar Chart
+
+* Pie Chart
+
+* Table
+
+* Mixed Charts
+
+* Map
+
+* Process Diagram
+
+ফিচার:
+
+* Question Library
+
+* Chart Image Viewer
+
+* Writing Editor
+
+* Word Counter
+
+* Timer
+
+* Save Draft
+
+* Submit Writing
+
+* Grammar Correction
+
+* Vocabulary Suggestions
+
+* Task Achievement Feedback
+
+* Coherence and Cohesion Feedback
+
+* Lexical Resource Feedback
+
+* Grammatical Range and Accuracy Feedback
+
+* Estimated Band Score
+
+* Sentence-by-Sentence Correction
+
+Writing Task 2
+
+* Agree or Disagree
+
+* Discuss Both Views
+
+* Advantages and Disadvantages
+
+* Problems and Solutions
+
+* Causes and Solutions
+
+* Two-part Questions
+
+* Direct Questions
+
+ফিচার:
+
+* Topic Library
+
+* Idea Generation
+
+* Essay Planning
+
+* Introduction Builder
+
+* Body Paragraph Builder
+
+* Conclusion Builder
+
+* Writing Practice
+
+* Grammar Checker
+
+* Vocabulary Helper
+
+* Paraphrasing Helper
+
+* Band Descriptors-based Feedback
+
+* Model Answers
+
+* Error History
+
+AI-এর Feedback-এ চারটি IELTS Criterion আলাদা করে দেখাতে হবে। শুধু একটি Band Score দিয়ে শেষ করা যাবে না।
+
+### D. Speaking Module
+
+![IELTS Speaking Practice | AI App, Free Course & Flashcards — SpeakPrac](https://images.openai.com/static-rsc-4/GHlFPYYy3DNPKpuWuu-drP1_XC2fxP86Glsu039v3bR5cELjrTnvE9TOuJThXLQcI6ajekzO8vz2Ga3M9bc8BArJTWsSxJdxAZZQcz_WtGb3FSG7q4sq4Ib-v24Ld-HDJw3OklMzoQeZ1zYgR-bTBGYAQJoxCr2r5JflAvDkMc28ccPREK2ypLH3MAysAgKC?purpose=fullsize)
+
+Speaking হবে অ্যাপের অন্যতম গুরুত্বপূর্ণ অংশ।
+
+এর মধ্যে থাকবে:
+
+Part 1
+
+* Topic-wise Questions
+
+* Personal Questions
+
+* Sample Answers
+
+* Idea Generation
+
+* Vocabulary
+
+Part 2
+
+* Cue Card Library
+
+* One-minute Preparation Timer
+
+* Two-minute Speaking Timer
+
+* Voice Recording
+
+* Speaking Evaluation
+
+Part 3
+
+* Discussion Questions
+
+* Opinion Development
+
+* Reasons and Examples
+
+* Follow-up Questions
+
+Speaking-এর বিশেষ ফিচার:
+
+* AI Speaking Partner
+
+* Real-time Voice Interaction
+
+* Speech-to-Text
+
+* Pronunciation Feedback
+
+* Fluency Feedback
+
+* Grammar Feedback
+
+* Vocabulary Feedback
+
+* Coherence Feedback
+
+* Estimated Band Score
+
+* Voice Recording History
+
+* Transcript History
+
+* Mistake Analysis
+
+* Sample Answers
+
+* Repeat Practice
+
+### 5\. Learn Section – আলাদা Learning Academy
+
+এটি শুধু Test দেওয়ার জায়গা হবে না। এখানে শিক্ষার্থীরা IELTS-এর বিভিন্ন বিষয় আলাদাভাবে শিখবে।
+
+![Mobile App Design for Language Learning – Promptly by Phenomenon Product for Phenomenon Studio on Dribbble](https://images.openai.com/static-rsc-4/Mr3C6t8LY7mgMmVgOoh2-BFTE8Ivnq4yhRkwYWd3VEwvr63AprYJsMbJLIX0_rGfsdeUaKcGjVNGh4ykLicxKFNz1VI5Q7rNp0J_2WGaX_ifZFByD1fgnRF7ZhXLYsDrDybnUGWBptighdVYeY3x3INOm3U7CW0_2iPGhNlAqlsFDQnd3sh1DvHOj5awMFQf?purpose=fullsize)
+
+Learn পেজের মধ্যে থাকবে:
+
+Learn Speaking
+
+Speaking-এর উত্তর তৈরি ও বলা শেখা
+
+Spelling Learning
+
+IELTS-এ প্রয়োজনীয় সঠিক বানান শেখা
+
+Spelling Practice
+
+শুনে ও দেখে বানান অনুশীলন
+
+Paraphrasing
+
+একই অর্থ বিভিন্নভাবে প্রকাশ করা
+
+Sentence Structures
+
+সঠিক ইংরেজি বাক্য তৈরি করা
+
+Introduction & Conclusions
+
+Writing-এর শুরু ও শেষ লেখা শেখা
+
+Idea Generation
+
+Writing ও Speaking-এর জন্য আইডিয়া তৈরি
+
+Vocabulary Builder
+
+Meaning, Pronunciation, Synonyms ও Usage
+
+Grammar Academy
+
+Basic থেকে Advanced Grammar
+
+Reading Skills
+
+Skimming, Scanning ও Paraphrasing
+
+Listening Skills
+
+Audio Understanding ও Prediction
+
+### 5.1 Learn Speaking – বিশেষ পরিকল্পনা
+
+এটিকে সাধারণ Speaking Practice থেকে আলাদা রাখতে হবে।
+
+Learn Speaking-এর উদ্দেশ্য হবে শিক্ষার্থীকে উত্তর তৈরি করতে শেখানো।
+
+এখানে থাকবে:
+
+* Speaking Part 1 Learning
+
+* Speaking Part 2 Learning
+
+* Speaking Part 3 Learning
+
+* Topic-wise Idea Generation
+
+* Answer Building
+
+* How to Start an Answer
+
+* How to Extend an Answer
+
+* How to Give Reasons
+
+* How to Give Examples
+
+* How to Express Opinions
+
+* How to Avoid Repetition
+
+* Natural English Expressions
+
+* Simple Vocabulary to Advanced Vocabulary
+
+* Grammar for Speaking
+
+* Sample Answers
+
+* Audio Pronunciation
+
+একটি শিক্ষণীয় উদাহরণ:
+
+Question: Do you like reading books?
+
+Step 1 – Direct Answer: Yes, I do.
+
+Step 2 – Reason: Because reading helps me learn new things.
+
+Step 3 – Example: For example, I often read books about English.
+
+Step 4 – Complete Answer: তিনটি অংশ একসঙ্গে করে একটি স্বাভাবিক উত্তর তৈরি হবে।
+
+শিক্ষার্থী প্রথমে আইডিয়া বুঝবে, তারপর নিজের উত্তর তৈরি করবে, এরপর AI-এর সঙ্গে অনুশীলন করবে।
+
+### 6\. Speaking Practice – আলাদা Practice Studio
+
+Learn Speaking এবং Speaking Practice এক জিনিস হবে না।
+
+* Learn Speaking = শেখার ব্যবস্থা।
+
+* Speaking Practice = নিজের দক্ষতা যাচাই ও উন্নত করার ব্যবস্থা।
+
+এখানে থাকবে:
+
+* Random Speaking Questions।
+
+* Part 1 Practice।
+
+* Part 2 Cue Card Practice।
+
+* Part 3 Discussion।
+
+* Full Speaking Mock Test।
+
+* AI Examiner Mode।
+
+* Voice Recording Mode।
+
+* Transcript Review।
+
+* Pronunciation Practice।
+
+* Fluency Practice।
+
+* Previous Answer Comparison।
+
+AI Examiner-কে প্রশ্ন করতে হবে, উত্তর শুনতে হবে এবং প্রয়োজন অনুযায়ী পরবর্তী প্রশ্ন করতে হবে। শুধু আগে থেকে তৈরি প্রশ্নের উত্তর রেকর্ড করলেই হবে না।
+
+### 7\. Additional Learning Tools
+
+এই অংশে IELTS-এর জন্য আলাদা Skill Development Tools থাকবে।
+
+![Spell The Word App Case Study | THE USEFUL APPS | THE USEFUL APPS](https://images.openai.com/static-rsc-4/vkcnz9y8rOTY_2Tcqer3uczICb59qZ2GFnSzZaJTTSZEodjNk7kObpA72g21B8xvKIHEfIb2ldq7XABMPkYU3LYO-2sFP2B740t72W9TGFRRWv4xnzyxmafc2wt3XLeYgmiXx5CDhvju-xRZx6TAp_gVdRtNmMQkypRiRcvB4f-NiaYklfMlh4Zrn7hCOXUm?purpose=fullsize)
+
+Spelling Master
+
+Daily spelling, listening dictation, missing letters, word correction, ভুল শব্দের তালিকা এবং revision।
+
+![Quillbot Mobile App - UX Case Study :: Behance](https://images.openai.com/static-rsc-4/NwaVvOuFora4Ep2sr0QeAchcKYasFPxPGcD8_Q3-nFMygIHceLfafUCvOkPkmsF81jX7739Oq_npQVtAPnoeVddi7w_TZqlMdvBeMUC-e9V2G0yhdHR5Ec3yTJOQmP1fg2DjXH5_jMPgCf7EUUUzDt2HfXpm4TMf-f9P0yPTvbJpkFMxDoEwiQySW5Bs0VRz?purpose=fullsize)
+
+Paraphrasing Academy
+
+Synonyms, sentence transformation, academic paraphrasing, sentence rewriting এবং practice exercises।
+
+![grow grammar — eeiioo](https://images.openai.com/static-rsc-4/RmHaM5ROef1NvwG6dcWUT5oTMA-70JcHl1gVheFu8ham4UOYGaNiclUU5TE42SHvvr540G_fyCu7nRETqAsGOVtfukRY_jmkXshpYOuilZPRTaLUlVrVxQ_wiKSRKvGKJL4Ic17SZSseGfvscmDz4NHAsj9Shzn4C6h0jTKqYMsMm2-if1wooJ3sUS0Jc8Y1?purpose=fullsize)
+
+Sentence Structure Builder
+
+Simple, Compound, Complex sentences, clauses, connectors, sentence correction ও sentence-building exercises।
+
+![Flashcards designs, themes, templates and downloadable graphic elements on Dribbble](https://images.openai.com/static-rsc-4/Qm9E5WD0lpV4iimkEDFMc6fh-9JucRo-TbIYYNnWllROG-BaUNbBh_uxZ0SCj2qtxItMBJb90ChqUxF_3lO6h9hAtEh4sKs8JhskctTVGqw3GQ0EaTDJJlJ5ruiFNrf_DZOGMxMYv3zXgNq6kaRJbWUq9SZIbC1loMUzGqbm9dHN7BbpDbFcXerab5LMhE0c?purpose=fullsize)
+
+Vocabulary Master
+
+Word meaning, Bangla meaning, pronunciation, synonyms, antonyms, examples, saved words ও spaced revision।
+
+### 8\. Progress Dashboard
+
+![IELTS WIST - Complete AI Powered IELTS Preparation Platform](https://images.openai.com/static-rsc-4/3NqWnV3NTY8zgE4Uzt8Gaun-j2s6zMR6IPzYKfSwfgFVtKxNEc0RgZiD3oOJGV5wCtEmJZt61SphpedPa-knNU0QgbGQdHe2IUxapij7nKBGf0rWKrtvz6TAbwFrbgO3zp0cohrUGV-cv6oz_hEFQT2ZrlFS65bnK9lb_DGaK8RnzDDPbshf-GWoAnYh3QMU?purpose=fullsize)
+
+Progress পেজে থাকবে:
+
+* Overall Estimated Band
+
+* Four Module Scores
+
+* Weekly Progress
+
+* Monthly Progress
+
+* Total Study Time
+
+* Tests Completed
+
+* Average Score
+
+* Highest Score
+
+* Daily Streak
+
+* Learning Completion
+
+* Weak Areas
+
+* Strong Areas
+
+* Performance Comparison
+
+* Vocabulary Learned
+
+* Speaking Practice Minutes
+
+* Writing Improvement
+
+প্রতিটি মডিউলের আলাদা Graph থাকবে। যেমন Listening-এর স্কোর গত ১০টি টেস্টে কীভাবে পরিবর্তিত হয়েছে।
+
+### 9\. History – Test ও Practice Records
+
+![iTest - Online Quiz & Examination System Flutter Mobile App by inilabs](https://images.openai.com/static-rsc-4/9HX9BS4-kMTdXP0B363J7hwyszo1DsaDoAobbepiqTikB0NCBBX2JUrTL2wSStDJWPBRI2YM-NPPirP8dmIVdWuToXEDwRuUsxu-aPWFUC5uosMKIfga7yZjMZQOHbEgKpo7rVrQK3T9GyEtT3nTKFQUQYjOOGLZ9q-iBgh8rtOMrtyx-rHqDFtFFeLNCMCl?purpose=fullsize)
+
+এটি খুব গুরুত্বপূর্ণ।
+
+যখন শিক্ষার্থী কোনো Test Submit করবে, তখন সেটি History-তে সংরক্ষিত হবে।
+
+প্রতিটি রেকর্ডে থাকবে:
+
+| Information    | Example         |
+| -------------- | --------------- |
+| Test Name      | Reading Test 01 |
+| Module         | Reading         |
+| Date           | 06 Dec 2026     |
+| Time           | 10:30 AM        |
+| Duration       | 60 Minutes      |
+| Raw Score      | 30/40           |
+| Estimated Band | 7.0             |
+| Status         | Completed       |
+
+History-তে Filter থাকবে:
+
+* All
+
+* Listening
+
+* Reading
+
+* Writing
+
+* Speaking
+
+* Mock Tests
+
+* Date Range
+
+প্রতিটি Test-এ ক্লিক করলে সম্পূর্ণ Answer Review, Mistakes, Score এবং Explanation দেখা যাবে।
+
+গুরুত্বপূর্ণ: অ্যাপ আপডেট বা বন্ধ করলেও History হারানো যাবে না। Data persistence এবং Backup ব্যবস্থা থাকতে হবে।
+
+### 10\. Settings ও Profile
+
+![E-Learning App UI – Light & Dark Mode Design by Ryan on Dribbble](https://images.openai.com/static-rsc-4/F8QxsafRWvNYAW60yFLrj9SSIrHebVb89qAHanPHOTjZ9V81OzzGfHiADBU3h1-zuHAYVId0BVLuF4ww4gRE8ndqGmEfjdgFiO56SnJCGCPPAmdNbkUPBROhtJfIVNBP-eFo6uMqPMrl4uve3yUPJGw1ZxNNCMC1-tgDx4bBkybFu_SDY5z7O2xtP8vMch-w?purpose=fullsize)
+
+Settings-এর মধ্যে থাকবে:
+
+| Setting        | কাজ                             |
+| -------------- | ------------------------------- |
+| My Profile     | নাম, ছবি ও ব্যক্তিগত তথ্য       |
+| Target Band    | লক্ষ্য Band Score সেট করা       |
+| Exam Type      | Academic / General              |
+| Study Goal     | দৈনিক পড়ার সময়                |
+| Language       | English / বাংলা                 |
+| Theme          | Light / Dark                    |
+| Notifications  | Reminder ও Study Alerts         |
+| Audio Settings | Voice ও Playback                |
+| AI Settings    | AI Features ও API Configuration |
+| Data Backup    | Backup ও Restore                |
+| Privacy        | Data ও Privacy Controls         |
+| About App      | Version ও App Information       |
+
+### 11\. আরও যেসব ফিচার থাকা উচিত
+
+এগুলো অ্যাপটিকে সাধারণ IELTS Practice App থেকে একটি পূর্ণাঙ্গ Learning Platform-এ পরিণত করবে।
+
+| Feature          | কাজ                         |
+| ---------------- | --------------------------- |
+| Daily Challenge  | প্রতিদিন ছোট অনুশীলন        |
+| Study Planner    | দৈনিক ও সাপ্তাহিক পরিকল্পনা |
+| Bookmark         | পছন্দের প্রশ্ন সংরক্ষণ      |
+| Mistake Notebook | ভুল উত্তর সংরক্ষণ           |
+| Saved Vocabulary | নতুন শব্দ সংরক্ষণ           |
+| Search           | সব Lesson ও Test খোঁজা      |
+| Offline Learning | ডাউনলোড করা Lesson ব্যবহার  |
+| Reminder         | পড়াশোনার নোটিফিকেশন        |
+| Full Mock Test   | চারটি মডিউল একসঙ্গে         |
+| Band Calculator  | Raw Score থেকে Band হিসাব   |
+| Test Review      | ভুল ও সঠিক উত্তর বিশ্লেষণ   |
+| Achievement      | Learning Milestones         |
+| Export           | Progress Report সংরক্ষণ     |
+
+### 12\. Complete UI/UX Design System
+
+আমি অ্যাপটির ডিজাইন আধুনিক, পরিষ্কার এবং Premium রাখতে চাই।
+
+![KwikLearn | Smart Learning for BECE & WASSCE Students in Ghana](https://images.openai.com/static-rsc-4/dJEhU12rszuI82dTCba_q4VFbp8Ty5hGshbcoEMMeMGx_f1Pe9jRpP8etDCIZ0BqK8rc5BykIatV6T5ek4kfOyHDrcNRoaY5XkvyZyWlW-sQkPIRR8nSAlZNnosLJKh8u8N_6vsU5ayMBm_QDharNz9C8R1KI2R1aD7kgTaoXed1snandlc8wdfMIsz2vPP4?purpose=fullsize)
+
+Light Theme
+
+সাদা ব্যাকগ্রাউন্ড, নীল অ্যাকসেন্ট, পরিষ্কার কার্ড।
+
+![Zirna IO](https://images.openai.com/static-rsc-4/Rf7UejPN-AjDzKOTBcxH4I8hGvVZqW8WTcVkU1_q2W5bFnFHJdjglfiNSjZiF97ipGwyCTyFh0G7RsqyN0OcX-td0KCl894IJC5_aQUBuEbfF2vrRHkk6o35qMA9BqxGFvFgmE42eBPpCAHYvBCTiUoPjCrVb0zh7btx2p7toV0-WP_oYaY6M-vyxQuWADZO?purpose=fullsize)
+
+Dark Theme
+
+গাঢ় নেভি ব্যাকগ্রাউন্ড, নীল অ্যাকসেন্ট, আরামদায়ক কনট্রাস্ট।
+
+ডিজাইনের নিয়ম:
+
+* Premium modern interface।
+
+* Responsive Layout।
+
+* Android Mobile First।
+
+* Tablet ও Desktop Support।
+
+* সুন্দর Typography।
+
+* Consistent Icons।
+
+* Smooth Navigation।
+
+* Readable Question Text।
+
+* No unnecessary animations।
+
+* Consistent Button Design।
+
+* Clear Error Messages।
+
+* Loading States।
+
+* Empty States।
+
+* Accessibility Support।
+
+বিশেষ করে Reading ও Listening Test Interface-এ পরীক্ষার মতো পরিবেশ রাখতে হবে। অপ্রয়োজনীয় কার্ড, অ্যানিমেশন বা অতিরিক্ত সাজসজ্জা দিয়ে প্রশ্নের জায়গা নষ্ট করা যাবে না।
+
+### 13\. Technical Architecture – কীভাবে তৈরি হবে
+
+এখানে একটি গুরুত্বপূর্ণ সিদ্ধান্ত আছে। অ্যাপের সব ফিচার একসঙ্গে তৈরি করতে গেলে কোড জটিল হয়ে যেতে পারে। তাই শুরু থেকেই Modular Architecture ব্যবহার করতে হবে।
+
+IELTS MASTER APP
+
+Android / Web Interface
+
+Home & Navigation
+
+Learning Modules
+
+Practice Engine
+
+Test Engine
+
+AI Services
+
+Progress & History
+
+Data & Storage Layer
+
+Database • Local Storage • Backup • Sync
+
+External Services
+
+AI • Speech Recognition • Text-to-Speech
+
+প্রযুক্তির প্রস্তাব:
+
+| অংশ                | প্রস্তাবিত প্রযুক্তি             |
+| ------------------ | -------------------------------- |
+| App UI             | HTML, CSS, JavaScript অথবা React |
+| Android            | Capacitor                        |
+| Backend            | Node.js / Supabase               |
+| Database           | PostgreSQL / IndexedDB           |
+| Offline Storage    | IndexedDB / SQLite               |
+| Authentication     | Supabase Auth                    |
+| AI Evaluation      | Secure AI API                    |
+| Speech Recognition | Web Speech API / Native Speech   |
+| Text-to-Speech     | Native TTS                       |
+| Version Control    | GitHub                           |
+| Build              | GitHub Actions                   |
+
+এটি একটি প্রস্তাবিত Stack; বর্তমান Repository পরীক্ষা না করে বিদ্যমান প্রযুক্তি পরিবর্তন করা যাবে না।
+
+একটি বিশেষ গুরুত্বপূর্ণ বিষয়: AI API Key কখনো HTML বা JavaScript-এর মধ্যে সরাসরি রাখা যাবে না। Backend বা Secure Server Function দিয়ে API Request করতে হবে।
+
+### 14\. Database Design
+
+প্রথম থেকেই Data Structure ঠিক রাখতে হবে।
+
+প্রধান Database Tables:
+
+| Table               | Data                 |
+| ------------------- | -------------------- |
+| users               | শিক্ষার্থীর Profile  |
+| tests               | সব Test              |
+| questions           | Test Questions       |
+| answers             | Correct Answers      |
+| test_attempts       | প্রতিটি Test Attempt |
+| user_responses      | শিক্ষার্থীর উত্তর    |
+| speaking_sessions   | Speaking Records     |
+| writing_submissions | Writing Records      |
+| vocabulary          | Vocabulary           |
+| bookmarks           | Saved Items          |
+| learning_progress   | Lesson Progress      |
+| study_sessions      | Study Time           |
+| user_settings       | App Settings         |
+
+প্রতিটি Test Attempt-এর আলাদা ID থাকতে হবে। একই Test বারবার দিলে প্রতিবারের ফলাফল আলাদাভাবে সংরক্ষিত হবে।
+
+আরও দুটি বিষয় বাধ্যতামূলক:
+
+* Local Database এবং Cloud Database-এর মধ্যে সঠিক Sync।
+
+* Data Backup, Restore এবং Migration।
+
+Existing App-এর জন্য বিশেষ নির্দেশনা: তোমার GitHub Repository `ielts1/IELTS-Master-30day` এবং Android application ID `com.ielts.master.skp` আছে। যদি এই পরিকল্পনা বর্তমান অ্যাপের নতুন সংস্করণ হিসেবে তৈরি করো, তাহলে একই application ID, signing key এবং versioning ধারাবাহিকতা বজায় রাখতে হবে। পুরোনো Speaking Practice History বা অন্য Local Data মুছে ফেলা যাবে না। APK আপডেটের জন্য পুরোনো অ্যাপ Uninstall করতে বাধ্য করা যাবে না।
+
+### 15\. Master Development Roadmap
+
+আমি Claude-কে দিয়ে একবারে সব তৈরি করানোর পরামর্শ দেব না। এতে অনেক সময় একটি ফিচার ঠিক করতে গিয়ে অন্য ফিচার নষ্ট হয়ে যায়।
+
+বরং ১২টি পর্যায়ে কাজ করতে হবে।
+
+### Development Phases
+
+* Phase 1 – Project Audit & Planning
+
+    Repository, বর্তমান কোড, Framework, Database ও existing features পরীক্ষা।
+
+* Phase 2 – UI/UX Foundation
+
+    Home, Navigation, Design System, Light/Dark Theme।
+
+* Phase 3 – User & Data System
+
+    Profile, Database, Storage, History ও Backup।
+
+* Phase 4 – Listening Engine
+
+    Audio Player, Question Types, Answer System, Scoring।
+
+* Phase 5 – Reading Engine
+
+    Passage Viewer, Highlight, Question Types, Timer, Scoring।
+
+* Phase 6 – Writing Engine
+
+    Task 1, Task 2, Editor, Word Counter, AI Evaluation।
+
+* Phase 7 – Speaking Engine
+
+    Learn Speaking, AI Examiner, Recording, Speech Recognition।
+
+* Phase 8 – Learning Academy
+
+    Spelling, Paraphrasing, Vocabulary, Grammar, Sentence Structures।
+
+* Phase 9 – Progress & Analytics
+
+    Band Score, Graphs, Reports, Mistake Analysis।
+
+* Phase 10 – Settings & Offline Support
+
+    Notifications, Backup, Restore, Offline Learning।
+
+* Phase 11 – Quality Assurance
+
+    Functional Testing, UI Testing, Android Testing, Data Persistence।
+
+* Phase 12 – Production Release
+
+    APK, Versioning, GitHub Actions, Final Release।
+
+প্রতিটি Phase শেষ হলে সেটি পরীক্ষা করতে হবে। তারপর পরবর্তী Phase শুরু করতে হবে।
+
+### 16\. Claude AI-এর জন্য Master Development Prompt
+
+এখন সবচেয়ে গুরুত্বপূর্ণ অংশ। নিচের Master Prompt-টি Claude AI-তে কপি করে দেবে। এর উদ্দেশ্য হলো Claude-কে শুধু কোড লিখতে বলা নয়, বরং একজন Senior Software Architect, UI/UX Designer এবং Full-Stack Developer হিসেবে পুরো প্রজেক্ট পরিচালনা করতে বলা।
+
+# MASTER PROJECT INSTRUCTION
+# IELTS MASTER – Complete IELTS Learning & Practice Platform
+
+## 1. YOUR ROLE
+
+Act as a Senior Software Architect, Senior Full-Stack Developer, Android App Developer, UI/UX Designer, Database Architect, AI Integration Engineer, and Quality Assurance Engineer.
+
+Your responsibility is to design, develop, test, and maintain a complete professional IELTS preparation application called IELTS MASTER.
+
+Do not treat this as a simple website or a basic quiz application.
+
+Build a complete IELTS learning ecosystem that includes all four IELTS modules, realistic test engines, learning academies, AI-powered speaking and writing practice, progress analytics, test history, and user management.
+
+The application must be reliable, responsive, scalable, modular, and suitable for real students.
+
+## 2. PROJECT OBJECTIVE
+
+Build a complete IELTS preparation platform for:
+
+- IELTS Academic
+- IELTS General Training
+
+The application must support:
+
+- Learning
+- Practising
+- Full Mock Tests
+- Skill Development
+- AI Evaluation
+- Band Score Calculation
+- Progress Tracking
+- Test History
+- Vocabulary Development
+- Grammar Development
+- Offline Learning
+
+The user should be able to prepare for the entire IELTS examination using one application.
+
+## 3. MAIN NAVIGATION
+
+Create six primary navigation sections:
+
+1. Home
+2. Learn
+3. Practice
+4. Progress
+5. History
+6. Settings
+
+Use a modern bottom navigation bar on mobile and an appropriate sidebar or responsive navigation on larger screens.
+
+## 4. HOME DASHBOARD
+
+Create a professional dashboard containing:
+
+- Welcome message
+- User profile
+- Target Band Score
+- Overall Estimated Band Score
+- Listening Progress
+- Reading Progress
+- Writing Progress
+- Speaking Progress
+- Daily Study Goal
+- Daily Streak
+- Continue Learning
+- Recent Tests
+- Recommended Lessons
+- Quick Start Mock Test
+
+All statistics must come from actual user data. Never generate fake progress or fake test results.
+
+## 5. LISTENING MODULE
+
+Create a complete IELTS Listening system.
+
+Question types:
+
+- Multiple Choice
+- Matching
+- Map Labelling
+- Plan Labelling
+- Diagram Labelling
+- Form Completion
+- Note Completion
+- Table Completion
+- Flow-chart Completion
+- Sentence Completion
+- Short Answer Questions
+
+Features:
+
+- Audio Player
+- Play/Pause
+- Audio Progress
+- Practice Replay Controls
+- Section Navigation
+- Question Navigation
+- Answer Submission
+- Timer
+- Answer Review
+- Correct Answer Highlighting
+- Transcript
+- Vocabulary Explanation
+- Spelling Analysis
+- Paraphrase Explanation
+- Section-wise Scores
+- Estimated IELTS Band Score
+
+Support four Listening sections.
+
+Practice Mode and Full Test Mode must behave differently.
+
+## 6. READING MODULE
+
+Create complete Academic and General Training Reading modules.
+
+Support:
+
+- True / False / Not Given
+- Yes / No / Not Given
+- Multiple Choice
+- Matching Headings
+- Matching Information
+- Matching Features
+- Matching Sentence Endings
+- Sentence Completion
+- Summary Completion
+- Note Completion
+- Table Completion
+- Flow-chart Completion
+- Diagram Labelling
+- Short Answer Questions
+
+Essential features:
+
+- Split-screen reading interface
+- Passage viewer
+- Question panel
+- Unlimited text highlighting
+- Underlining
+- Highlight colour selection
+- Question navigation
+- Answer sheet
+- Timer
+- Word lookup
+- Bangla meaning
+- Bangla pronunciation
+- Saved vocabulary
+- Paragraph-wise explanations
+- Evidence finder
+- Paraphrasing analysis
+- Answer review
+- Band calculator
+
+Preserve passage structure, question numbering, bold text, images, tables, and formatting.
+
+Save user highlights and unfinished attempts.
+
+## 7. WRITING MODULE
+
+Create two complete sections.
+
+### Writing Task 1
+
+Support:
+
+- Line Graph
+- Bar Chart
+- Pie Chart
+- Table
+- Mixed Charts
+- Maps
+- Process Diagrams
+
+Features:
+
+- Question Library
+- Chart Viewer
+- Writing Editor
+- Word Counter
+- Timer
+- Save Draft
+- Submit Writing
+- Grammar Correction
+- Vocabulary Suggestions
+- Sentence Improvement
+- Model Answers
+- Detailed Feedback
+
+### Writing Task 2
+
+Support:
+
+- Agree or Disagree
+- Discuss Both Views
+- Advantages and Disadvantages
+- Problems and Solutions
+- Causes and Solutions
+- Two-part Questions
+- Direct Questions
+
+Features:
+
+- Topic Library
+- Idea Generation
+- Essay Planning
+- Introduction Builder
+- Body Paragraph Builder
+- Conclusion Builder
+- Paraphrasing
+- Vocabulary Helper
+- Grammar Checker
+- AI Evaluation
+- Model Answers
+- Error History
+
+AI evaluation must provide separate feedback for:
+
+1. Task Achievement / Task Response
+2. Coherence and Cohesion
+3. Lexical Resource
+4. Grammatical Range and Accuracy
+
+Never claim that AI-generated scores are official IELTS scores.
+
+## 8. SPEAKING MODULE
+
+Build a complete IELTS Speaking system.
+
+### Part 1
+- Topic Library
+- Questions
+- Idea Generation
+- Sample Answers
+- Vocabulary
+- Answer Building
+
+### Part 2
+- Cue Card Library
+- Preparation Timer
+- Two-minute Speaking Timer
+- Voice Recording
+- Transcript
+- Evaluation
+
+### Part 3
+- Discussion Questions
+- Opinion Development
+- Reasons and Examples
+- Follow-up Questions
+
+### AI SPEAKING EXAMINER
+
+Implement:
+
+- AI Examiner
+- Real-time Voice Interaction
+- Speech Recognition
+- Speech-to-Text
+- Voice Recording
+- Transcript Generation
+- Pronunciation Feedback
+- Fluency Feedback
+- Grammar Feedback
+- Vocabulary Feedback
+- Coherence Feedback
+- Estimated Band Score
+- Speaking History
+
+The examiner should ask questions naturally, listen to the student's answer, understand the response, and generate appropriate follow-up questions.
+
+Ensure that speech recognition works reliably, partial transcripts are not lost, final transcripts are saved, and recording state is correctly managed.
+
+Do not create a fake real-time voice feature that only records audio without processing the response.
+
+## 9. LEARN SECTION
+
+Create a separate Learning Academy.
+
+Include:
+
+### Learn Speaking
+- Part 1 Learning
+- Part 2 Learning
+- Part 3 Learning
+- Idea Generation
+- Answer Building
+- Extending Answers
+- Giving Reasons
+- Giving Examples
+- Expressing Opinions
+- Natural Expressions
+- Grammar for Speaking
+- Sample Answers
+- Pronunciation
+
+### Spelling Learning
+- Common IELTS Spelling
+- Difficult Words
+- Listening Spelling
+- Word Correction
+- Missing Letters
+- Dictation
+
+### Spelling Practice
+- Daily Tests
+- Multiple Choice
+- Type the Correct Word
+- Audio Dictation
+- Error Review
+
+### Paraphrasing Academy
+- Synonyms
+- Sentence Transformation
+- Academic Paraphrasing
+- Vocabulary Replacement
+- Sentence Rewriting
+- Practice Exercises
+
+### Sentence Structures
+- Simple Sentences
+- Compound Sentences
+- Complex Sentences
+- Clauses
+- Connectors
+- Sentence Building
+- Sentence Correction
+
+### Introduction and Conclusions
+- Writing Task 1 Introductions
+- Writing Task 2 Introductions
+- Conclusion Structures
+- Examples
+- Guided Practice
+
+### Additional Learning
+- Vocabulary Builder
+- Grammar Academy
+- Reading Skills
+- Listening Skills
+- Idea Generation
+- Pronunciation Practice
+
+Each lesson must have structured content, examples, explanations, practice exercises, and completion tracking.
+
+## 10. SPEAKING PRACTICE STUDIO
+
+Keep Speaking Practice separate from Learn Speaking.
+
+Include:
+
+- Random Questions
+- Part 1 Practice
+- Part 2 Practice
+- Part 3 Practice
+- Full Mock Speaking Test
+- AI Examiner Mode
+- Voice Recording Mode
+- Pronunciation Practice
+- Fluency Practice
+- Transcript Review
+- Previous Answer Comparison
+
+Save every completed session.
+
+## 11. PRACTICE SYSTEM
+
+Create a centralized Practice section.
+
+Include:
+
+- Listening Practice
+- Reading Practice
+- Writing Practice
+- Speaking Practice
+- Full Mock Test
+- Random Practice
+- Timed Practice
+- Untimed Practice
+- Topic-based Practice
+- Difficulty Levels
+
+Support filtering, bookmarking, and test selection.
+
+## 12. PROGRESS DASHBOARD
+
+Show real analytics:
+
+- Overall Estimated Band
+- Individual Module Scores
+- Weekly Progress
+- Monthly Progress
+- Score Graphs
+- Total Tests Completed
+- Average Score
+- Highest Score
+- Total Study Time
+- Learning Completion
+- Daily Streak
+- Strong Areas
+- Weak Areas
+- Mistake Analysis
+- Vocabulary Learned
+- Speaking Practice Time
+
+Provide meaningful insights based on actual saved records.
+
+## 13. HISTORY SYSTEM
+
+Every submitted test must create a permanent test attempt record.
+
+Store:
+
+- Test ID
+- Test Name
+- Module
+- Date
+- Submission Time
+- Duration
+- Raw Score
+- Estimated Band
+- Student Answers
+- Correct Answers
+- Feedback
+- Mistakes
+
+Support:
+
+- All History
+- Listening History
+- Reading History
+- Writing History
+- Speaking History
+- Full Mock History
+- Date Filtering
+- Detailed Result Review
+
+Repeated attempts must be stored separately.
+
+Never overwrite an earlier completed attempt.
+
+## 14. SETTINGS
+
+Include:
+
+- User Profile
+- Target Band
+- Exam Type
+- Daily Study Goal
+- Language
+- Light Theme
+- Dark Theme
+- Notifications
+- Audio Settings
+- AI Configuration
+- Data Backup
+- Data Restore
+- Privacy
+- About Application
+
+## 15. ADDITIONAL FEATURES
+
+Implement:
+
+- Bookmark System
+- Mistake Notebook
+- Vocabulary Notebook
+- Daily Challenge
+- Study Planner
+- Daily Reminders
+- Search System
+- Achievement System
+- Offline Learning
+- Exportable Progress Reports
+- Data Backup and Restore
+
+## 16. UI/UX DESIGN REQUIREMENTS
+
+Design a premium, modern, professional educational application.
+
+Design principles:
+
+- Clean interface
+- Consistent typography
+- Consistent spacing
+- Modern icons
+- Professional cards
+- Smooth navigation
+- Responsive layouts
+- Light and Dark themes
+- Mobile-first design
+- Tablet support
+- Desktop support
+- Accessibility
+
+Use a consistent design system.
+
+Avoid excessive animations, unnecessary decorations, cluttered layouts, and oversized cards.
+
+Reading and Listening interfaces must prioritize examination usability and readability.
+
+All pages must be fully functional, not just visual mockups.
+
+## 17. TECHNICAL ARCHITECTURE
+
+Before selecting or changing technologies, inspect the existing repository.
+
+Use a modular architecture.
+
+Separate:
+
+- UI Components
+- Application Logic
+- Test Engine
+- Learning Engine
+- AI Services
+- Speech Services
+- Database Layer
+- Authentication
+- Storage
+- Progress Analytics
+
+Recommended technologies where compatible:
+
+- HTML/CSS/JavaScript or React
+- Capacitor for Android
+- Supabase or an appropriate backend
+- PostgreSQL
+- IndexedDB or SQLite
+- Secure server-side AI integration
+- GitHub for version control
+- GitHub Actions for builds
+
+Do not migrate the entire project to a new framework without first assessing whether it is necessary.
+
+Never expose secret API keys in client-side code.
+
+## 18. DATABASE
+
+Design a proper data model for:
+
+- Users
+- Tests
+- Questions
+- Correct Answers
+- Test Attempts
+- User Responses
+- Speaking Sessions
+- Writing Submissions
+- Vocabulary
+- Bookmarks
+- Learning Progress
+- Study Sessions
+- User Settings
+
+Use unique IDs, timestamps, appropriate relationships, and reliable data validation.
+
+Implement persistent storage.
+
+Support local data and cloud synchronization where available.
+
+Prevent duplicate submissions and data loss.
+
+## 19. DATA SAFETY AND BACKWARD COMPATIBILITY
+
+This is extremely important.
+
+If modifying the existing IELTS Master application:
+
+- Preserve its existing application identity.
+- Preserve existing user data.
+- Preserve speaking practice history.
+- Preserve saved vocabulary and bookmarks.
+- Preserve existing functionality.
+- Preserve Android signing configuration.
+- Maintain compatible application updates.
+- Use database migrations.
+- Provide backup and recovery mechanisms.
+
+Never delete user data simply to make an update work.
+
+Never require users to uninstall the existing application as a normal update procedure.
+
+Do not replace working features with incomplete placeholders.
+
+## 20. CONTENT MANAGEMENT
+
+Build a system that allows IELTS tests, questions, lessons, audio, and explanations to be added and updated without rewriting the entire application.
+
+Support structured test data.
+
+Do not invent official Cambridge answers, audio, or copyrighted test content.
+
+Use properly licensed material, original educational content, or content supplied and authorized by the user.
+
+## 21. QUALITY ASSURANCE
+
+Test every feature.
+
+Required tests:
+
+- Navigation
+- Button functionality
+- Test submission
+- Answer validation
+- Band calculation
+- Audio playback
+- Recording
+- Speech recognition
+- AI response handling
+- Database persistence
+- History storage
+- Offline behavior
+- Backup and restore
+- Light and Dark themes
+- Responsive design
+- Android installation
+- Android update compatibility
+
+No major feature should be considered complete merely because its interface looks correct.
+
+## 22. DEVELOPMENT WORKFLOW
+
+Follow the development phases below:
+
+Phase 1: Repository Audit and Architecture
+
+Phase 2: UI/UX Foundation
+
+Phase 3: Database and User System
+
+Phase 4: Listening Engine
+
+Phase 5: Reading Engine
+
+Phase 6: Writing Engine
+
+Phase 7: Speaking Engine
+
+Phase 8: Learning Academy
+
+Phase 9: Progress and History
+
+Phase 10: Settings and Offline Support
+
+Phase 11: Quality Assurance
+
+Phase 12: Production Release
+
+Complete each phase, test it, and document it before proceeding.
+
+## 23. STRICT DEVELOPMENT RULES
+
+1. Inspect the complete existing project before making changes.
+2. Never assume the existing code structure.
+3. Never delete working functionality without permission.
+4. Never rewrite the entire application unnecessarily.
+5. Never use fake buttons or nonfunctional interfaces.
+6. Never use placeholder features as completed implementations.
+7. Never invent test results or progress data.
+8. Keep the code modular and maintainable.
+9. Fix errors before moving to the next phase.
+10. Test on mobile screen sizes.
+11. Keep the UI consistent across all modules.
+12. Maintain a development changelog.
+13. Explain every important architectural decision.
+14. Report incomplete features honestly.
+15. Protect existing user data during every update.
+
+## 24. FINAL ACCEPTANCE CRITERIA
+
+The application will be considered complete only when:
+
+- All four IELTS modules work.
+- All supported question types work.
+- Listening audio plays correctly.
+- Reading highlights are preserved.
+- Writing submissions are saved.
+- AI Speaking works correctly.
+- Learn Speaking works independently.
+- Spelling and Paraphrasing exercises work.
+- Sentence Structure lessons work.
+- All test results appear in History.
+- Progress statistics use real data.
+- Offline functionality works where supported.
+- Data survives application restarts and updates.
+- Backup and Restore work.
+- Android build installs and updates correctly.
+- No critical errors remain.
+
+## 25. YOUR FIRST TASK
+
+Do not start coding the entire application immediately.
+
+First:
+
+1. Inspect the complete GitHub repository.
+2. Identify the existing framework and project architecture.
+3. List all existing features.
+4. Identify broken features and technical limitations.
+5. Identify reusable components.
+6. Propose the final architecture.
+7. Create a detailed implementation roadmap.
+8. Identify any data migration risks.
+9. Present the Phase 1 audit report.
+
+Wait for the project owner's approval before making major architectural changes.
+
+Your ultimate goal is to deliver a complete, reliable, professional IELTS preparation application — not merely a collection of disconnected pages.
+
+Project name: IELTS MASTER.
+
+Build it with professional engineering standards.
+
+### 17\. Claude-কে দিয়ে কাজ করানোর সঠিক পদ্ধতি
+
+আমার পরামর্শ হলো এই Master Prompt দেওয়ার পর Claude-কে নিচের নিয়মে পরিচালনা করবে।
+
+* প্রথমে Repository Audit করাবে।
+
+* Audit Report দেখে Architecture অনুমোদন করবে।
+
+* এরপর একেকটি Phase তৈরি করাবে।
+
+* প্রতিটি Phase শেষে GitHub-এ পরিবর্তনগুলো পরীক্ষা করবে।
+
+* Android Build তৈরি করে পরীক্ষা করবে।
+
+* সবশেষে সম্পূর্ণ অ্যাপের Regression Testing করাবে।
+
+একটি গুরুত্বপূর্ণ বিষয়: তুমি যেহেতু আগে থেকেই GitHub-এ IELTS Master নিয়ে কাজ করছ, নতুন করে সবকিছু তৈরি করার আগে বর্তমান Repository-র কোড পরীক্ষা করা জরুরি। বিশেষ করে Learn Speaking-এর মতো আগের ফিচারগুলো যেন নতুন ডিজাইনের কারণে আবার নষ্ট না হয়।
+
+### 18\. আমার চূড়ান্ত ডিজাইন সুপারিশ
+
+### IELTS MASTER
+
+Complete IELTS Learning Ecosystem
+
+![IELTS Waitlist | Langium](https://images.openai.com/static-rsc-4/GwggJP9aFEGXoJYbW4Xtcx9zLkg45l4rRizsTT60S6K7sVUHNolzHHO3pUOyr5CAZ5Z7wtXywgcJCD9yEmoyAa2R2tt4eZ_e_8OSStWe6iUzLAaDcV-TShL3YgRbzFHx_qBJTWSOrY4A9vfgD-h51NC84S3hYwzgRC7u3Jda4uN_ubCIhWxhV-b6NVGLv0ce?purpose=fullsize)
+
+অ্যাপের ৬টি প্রধান বিভাগ
+
+* Home – Dashboard
+
+* Learn – Learning Academy
+
+* Practice – IELTS Practice & Mock Tests
+
+* Progress – Performance Analytics
+
+* History – Test Records
+
+* Settings – Personalization & Data
+
+    চারটি মূল পরীক্ষার মডিউল
+
+Listening
+
+Reading
+
+Writing
+
+Speaking
+
+Learning Academy
+
+* Learn Speaking
+
+* Spelling Master
+
+* Paraphrasing Academy
+
+* Sentence Structure Builder
+
+* Vocabulary Master
+
+* Grammar Academy
+
+* Idea Generation
+
+* Introduction & Conclusions
+
+    Development Target
+
+    12 Phases
+
+আমার মতে, অ্যাপটি তৈরির সময় সবচেয়ে বেশি গুরুত্ব দিতে হবে তিনটি বিষয়ে:
+
+* Test Engine: Listening ও Reading যেন সত্যিকারের IELTS পরীক্ষার মতো কাজ করে।
+
+* Learning System: শিক্ষার্থী যেন শুধু উত্তর মুখস্থ না করে, উত্তর তৈরি করা শিখতে পারে।
+
+* Progress & History: শিক্ষার্থীর প্রতিটি অনুশীলন, ভুল, স্কোর ও উন্নতি যেন সঠিকভাবে সংরক্ষিত হয়।
+
+এভাবে তৈরি করলে IELTS MASTER শুধু একটি Test App হবে না; এটি একটি পূর্ণাঙ্গ IELTS Learning, Practice এবং Performance Management Platform হবে।

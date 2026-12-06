@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Night Focus – Practice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{position:relative;width:390px;height:844px;overflow:hidden;background:#0A0F1F;font-family:'Space Grotesk','Hind Siliguri',sans-serif;color:#EAEDFF}
+.scroll{padding:34px 20px 0;display:flex;flex-direction:column;gap:14px}
+.day{font-size:13px;color:#2DD4BF;font-weight:600;letter-spacing:1.200px;text-transform:uppercase}
+.ttl{margin:2px 0 4px;font-size:26px;font-weight:700;letter-spacing:-.3px}
+.sk{background:#131A33;border:1px solid #222B4D;border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.ic{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.nm{display:flex;justify-content:space-between;align-items:baseline}
+.nm b{font-size:17px;font-weight:700}
+.nm span{font-size:13px;color:#98A2C8}
+.pb{height:6px;border-radius:99px;background:#222B4D;overflow:hidden}
+.pb i{display:block;height:100%;border-radius:99px}
+.sub{font-size:12.500px;color:#98A2C8;margin-top:-2px}
+.coach{background:#1A2146;border:1.500px solid #A78BFA;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.coach .r{display:flex;align-items:center;gap:14px}
+.mic{width:56px;height:56px;border-radius:50%;background:#A78BFA;color:#0A0F1F;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 0 7px rgba(167,139,250,.22)}
+.mic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round}
+.coach b{font-size:17px;font-weight:700}
+.coach p{margin:2px 0 0;font-size:13.500px;color:#B4BCDD;line-height:1.5}
+.go{height:46px;border:0;border-radius:14px;background:#2DD4BF;color:#06231F;font:700 15px 'Space Grotesk','Hind Siliguri',sans-serif}
+nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:#0E1429;border-top:1px solid #222B4D;display:flex;justify-content:space-around;align-items:center;padding:0 6px 6px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#8590B8;width:64px}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:#2DD4BF;font-weight:600}
+</style>
+</helmet>
+<div class="app">
+<div class="scroll">
+<div><div class="day">Practice</div><h1 class="ttl">কী অনুশীলন করবেন?</h1></div>
+<div class="sk"><div class="ic" style="background:rgba(96,165,250,.16);color:#60A5FA"><svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg></div><div class="mid"><div class="nm"><b>Reading</b><span>৩৮%</span></div><div class="pb"><i style="width:38%;background:#60A5FA"></i></div><div class="sub">১০২টি আসল টেস্ট</div></div></div>
+<div class="sk"><div class="ic" style="background:rgba(45,212,191,.16);color:#2DD4BF"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></svg></div><div class="mid"><div class="nm"><b>Listening</b><span>২২%</span></div><div class="pb"><i style="width:22%;background:#2DD4BF"></i></div><div class="sub">Cambridge বই</div></div></div>
+<div class="sk"><div class="ic" style="background:rgba(251,191,36,.16);color:#FBBF24"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11a2.100 2.100 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/></svg></div><div class="mid"><div class="nm"><b>Writing</b><span>৩০%</span></div><div class="pb"><i style="width:30%;background:#FBBF24"></i></div><div class="sub">Task 1 ও Task 2 · ৯৬টি</div></div></div>
+<div class="sk"><div class="ic" style="background:rgba(244,114,182,.16);color:#F472B6"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></div><div class="mid"><div class="nm"><b>Speaking</b><span>৪৫%</span></div><div class="pb"><i style="width:45%;background:#F472B6"></i></div><div class="sub">১৯৬টি Cue Card</div></div></div>
+<div class="coach">
+<div class="r"><div class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></div><div><b>AI স্পিকিং পার্টনার</b><p>কথা বলুন, সাথে সাথে ফিডব্যাক পান।</p></div></div>
+<button class="go" type="button">শুরু করুন</button>
+</div>
+</div>
+<nav>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</div>
+<div class="tab on"><svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Practice</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.500c.8.8 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z"/></svg>Learn</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Progress</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

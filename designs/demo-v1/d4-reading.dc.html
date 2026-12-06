@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Playful – Reading</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{position:relative;width:390px;height:844px;overflow:hidden;background:#FFF8EC;font-family:'Baloo 2','Hind Siliguri',sans-serif;color:#2A2350}
+.scroll{padding:30px 20px 0;display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;align-items:center;gap:12px}
+.back{width:46px;height:46px;border-radius:16px;background:#fff;border:3px solid #2A2350;box-shadow:0 3px 0 #2A2350;display:flex;align-items:center;justify-content:center;color:#2A2350}
+.back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}
+.ttl{margin:0;font-size:28px;font-weight:800;flex:1}
+.seg{display:flex;gap:8px}
+.seg div{flex:1;text-align:center;font-size:14px;font-weight:700;padding:8px 0;border-radius:999px;background:#fff;border:3px solid #2A2350;color:#6A6490}
+.seg .on{background:#7C5CFF;color:#fff;box-shadow:0 3px 0 #2A2350}
+.hero{background:#FFD43B;border:3px solid #2A2350;border-radius:28px;padding:16px;box-shadow:0 5px 0 #2A2350;display:flex;align-items:center;gap:14px}
+.num{width:78px;height:78px;border-radius:22px;background:#fff;border:3px solid #2A2350;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
+.num small{font-size:12px;font-weight:700;color:#6A6490}
+.num b{font-size:34px;font-weight:800}
+.ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1.1}
+.ht .n{align-self:flex-start;font-size:12px;font-weight:800;background:#FF6B4A;color:#fff;border:2px solid #2A2350;border-radius:999px;padding:1px 10px}
+.ht b{font-size:22px;font-weight:800}
+.ht span{font-size:13px;font-weight:600}
+.go{width:100%;height:46px;margin-top:2px;border:3px solid #2A2350;border-radius:16px;background:#2A2350;color:#fff;font:800 17px 'Baloo 2','Hind Siliguri',sans-serif}
+.herow{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid #2A2350;border-radius:22px;padding:10px 14px;box-shadow:0 4px 0 #2A2350}
+.rn{width:46px;height:46px;border-radius:14px;border:3px solid #2A2350;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.rt b{font-size:17px;font-weight:800}
+.rt span{font-size:12.500px;font-weight:600;color:#6A6490}
+.bd{font-size:15px;font-weight:800;background:#8AF0D8;border:2px solid #2A2350;border-radius:999px;padding:2px 12px}
+.bd.o{background:#fff;color:#6A6490}
+nav{position:absolute;left:12px;right:12px;bottom:14px;height:68px;background:#fff;border:3px solid #2A2350;border-radius:26px;box-shadow:0 4px 0 #2A2350;display:flex;justify-content:space-around;align-items:center}
+.tab{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:700;color:#6A6490;width:60px;padding:4px 0;border-radius:16px}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:#2A2350;background:#FFD43B}
+</style>
+</helmet>
+<div class="app">
+<div class="scroll">
+<div class="bar"><button class="back" type="button" aria-label="পেছনে"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="ttl">Reading</h1></div>
+<div class="seg"><div>Single ৯১</div><div class="on">Full ১১</div><div>৩০ দিন</div></div>
+<div class="hero"><div class="num"><small>FULL</small><b>11</b></div><div class="ht"><div class="n">নতুন!</div><b>Full Test 11</b><span>৩ পেসেজ · ৪০ প্রশ্ন · ৬০ মি.</span></div></div>
+<button class="go" type="button">টেস্ট শুরু করুন</button>
+<div class="herow">
+<div class="row"><div class="rn" style="background:#9ED8FF">10</div><div class="rt"><b>Full Test 10</b><span>22 Jan 2026 · ৩২/৪০</span></div><div class="bd">7.0</div></div>
+<div class="row"><div class="rn" style="background:#8AF0D8">09</div><div class="rt"><b>Full Test 09</b><span>28 May 2026 · ২৯/৪০</span></div><div class="bd">6.5</div></div>
+<div class="row"><div class="rn" style="background:#FFB3CF">08</div><div class="rt"><b>Full Test 08</b><span>18 Jul 2026</span></div><div class="bd o">নতুন</div></div>
+</div>
+</div>
+<nav>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</div>
+<div class="tab on"><svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Practice</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.500c.8.8 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z"/></svg>Learn</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Progress</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

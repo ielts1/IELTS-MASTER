@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Warm Paper – Practice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{position:relative;width:390px;height:844px;overflow:hidden;background:#F1E8D6;font-family:'Hind Siliguri','Fraunces',serif;color:#2B2216}
+.frame{position:absolute;inset:10px;border:2px solid #5A4220;pointer-events:none}
+.frame:after{content:"";position:absolute;inset:4px;border:1px solid #A9782B}
+.scroll{padding:36px 28px 0;display:flex;flex-direction:column;gap:14px}
+.brand{font-family:'Fraunces',serif;font-weight:700;font-size:13px;letter-spacing:4px;color:#5A4220;text-align:center}
+.rule{height:5px;border-top:2px solid #5A4220;border-bottom:1px solid #5A4220}
+.hd{margin:2px 0 0;font-family:'Fraunces','Hind Siliguri',serif;font-weight:700;font-size:32px;line-height:1.15;letter-spacing:-.5px;color:#12395C}
+.hd em{font-style:italic;font-weight:500;color:#B8431A}
+.sk{display:flex;align-items:center;gap:14px;background:#FBF6E9;border:2px solid #5A4220;padding:14px 14px;box-shadow:3px 3px 0 #5A4220}
+.no{width:46px;height:46px;border:2px solid #5A4220;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:#FBF6E9;flex:none}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.tx b{font-family:'Fraunces','Hind Siliguri',serif;font-size:19px;font-weight:700;color:#12395C}
+.tx span{font-size:13px;color:#6B5A3E}
+.pc{font-family:'Fraunces',serif;font-weight:700;font-size:16px;color:#B8431A}
+.ai{border:2px dashed #5A4220;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:#F7EFDC}
+.ai b{font-family:'Fraunces','Hind Siliguri',serif;font-size:17px;color:#12395C}
+.ai p{margin:0;font-size:13.500px;line-height:1.5;color:#4A3C26}
+.btn{height:48px;border:2px solid #5A4220;background:#B8431A;color:#FBF6E9;font:700 15px 'Hind Siliguri','Fraunces',serif;box-shadow:3px 3px 0 #5A4220}
+nav{position:absolute;left:10px;right:10px;bottom:10px;height:70px;background:#FBF6E9;border-top:2px solid #5A4220;display:flex;justify-content:space-around;align-items:center}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:'Fraunces',serif;font-size:11px;font-weight:500;color:#6B5A3E;width:62px}
+.tab svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:#B8431A;font-weight:700}
+</style>
+</helmet>
+<div class="app">
+<div class="frame"></div>
+<div class="scroll">
+<div class="brand">PRACTICE</div><div class="rule"></div>
+<h1 class="hd">চারটি <em>দক্ষতা</em>, এক টেবিলে</h1>
+<div class="sk"><div class="no" style="background:#12395C">R</div><div class="tx"><b>Reading</b><span>১০২টি আসল টেস্ট</span></div><div class="pc">৩৮%</div></div>
+<div class="sk"><div class="no" style="background:#2F6B5A">L</div><div class="tx"><b>Listening</b><span>Cambridge বই</span></div><div class="pc">২২%</div></div>
+<div class="sk"><div class="no" style="background:#B8431A">W</div><div class="tx"><b>Writing</b><span>Task 1 ও Task 2 · ৯৬টি</span></div><div class="pc">৩০%</div></div>
+<div class="sk"><div class="no" style="background:#8A5A1E">S</div><div class="tx"><b>Speaking</b><span>১৯৬টি Cue Card</span></div><div class="pc">৪৫%</div></div>
+<div class="ai"><b>AI ফিডব্যাক</b><p>Writing ও Speaking জমা দিন, Band স্কোর ও সংশোধন পান।</p></div>
+<button class="btn" type="button">AI স্পিকিং পার্টনারের সাথে কথা বলুন</button>
+</div>
+<nav>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</div>
+<div class="tab on"><svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Practice</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.500c.8.8 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z"/></svg>Learn</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Progress</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

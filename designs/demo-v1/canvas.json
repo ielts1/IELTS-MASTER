@@ -1,0 +1,34 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-06T13:40:00Z" },
+  "title": "IELTS Master – ৪টা ডিজাইন ডেমো",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html":        { "x": 0,   "y": 300,  "w": 390, "h": 844, "title": "Calm Study · Home" },
+    "d1-practice.dc.html": { "x": 470, "y": 300,  "w": 390, "h": 844, "title": "Calm Study · Practice" },
+    "d1-reading.dc.html":  { "x": 940, "y": 300,  "w": 390, "h": 844, "title": "Calm Study · Reading" },
+    "d2-home.dc.html":     { "x": 0,   "y": 1564, "w": 390, "h": 844, "title": "Night Focus · Home" },
+    "d2-practice.dc.html": { "x": 470, "y": 1564, "w": 390, "h": 844, "title": "Night Focus · Practice" },
+    "d2-reading.dc.html":  { "x": 940, "y": 1564, "w": 390, "h": 844, "title": "Night Focus · Reading" },
+    "d3-home.dc.html":     { "x": 0,   "y": 2828, "w": 390, "h": 844, "title": "Warm Paper · Home" },
+    "d3-practice.dc.html": { "x": 470, "y": 2828, "w": 390, "h": 844, "title": "Warm Paper · Practice" },
+    "d3-reading.dc.html":  { "x": 940, "y": 2828, "w": 390, "h": 844, "title": "Warm Paper · Reading" },
+    "d4-home.dc.html":     { "x": 0,   "y": 4092, "w": 390, "h": 844, "title": "Playful · Home" },
+    "d4-practice.dc.html": { "x": 470, "y": 4092, "w": 390, "h": 844, "title": "Playful · Practice" },
+    "d4-reading.dc.html":  { "x": 940, "y": 4092, "w": 390, "h": 844, "title": "Playful · Reading" }
+  },
+  "order": [
+    "Main.dc.html", "d1-practice.dc.html", "d1-reading.dc.html",
+    "d2-home.dc.html", "d2-practice.dc.html", "d2-reading.dc.html",
+    "d3-home.dc.html", "d3-practice.dc.html", "d3-reading.dc.html",
+    "d4-home.dc.html", "d4-practice.dc.html", "d4-reading.dc.html"
+  ],
+  "notes": {
+    "t1": { "x": 0, "y": 40,   "text": "ডিজাইন ১ · Calm Study", "kind": "title1", "maxW": 1330 },
+    "t2": { "x": 0, "y": 1304, "text": "ডিজাইন ২ · Night Focus", "kind": "title1", "maxW": 1330 },
+    "t3": { "x": 0, "y": 2568, "text": "ডিজাইন ৩ · Warm Paper", "kind": "title1", "maxW": 1330 },
+    "t4": { "x": 0, "y": 3832, "text": "ডিজাইন ৪ · Playful", "kind": "title1", "maxW": 1330 }
+  },
+  "designSystems": []
+}

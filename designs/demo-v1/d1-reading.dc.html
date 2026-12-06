@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Calm Study – Reading</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{position:relative;width:390px;height:844px;overflow:hidden;background:#F6F7FB;font-family:'Poppins','Hind Siliguri',sans-serif;color:#1F2340}
+.scroll{padding:30px 20px 0;display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;align-items:center;gap:12px}
+.back{width:44px;height:44px;border-radius:14px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;color:#1F2340;box-shadow:0 1px 3px rgba(31,35,64,.08)}
+.back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ttl{margin:0;font-size:24px;font-weight:700;flex:1;letter-spacing:-.3px}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:0 14px;height:48px;color:#6B7088;font-size:14px;box-shadow:0 1px 3px rgba(31,35,64,.06)}
+.search svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.seg{display:flex;background:#E9EBF5;border-radius:16px;padding:4px;gap:4px}
+.seg div{flex:1;text-align:center;font-size:13.500px;font-weight:600;color:#5B6178;padding:10px 0;border-radius:12px}
+.seg .on{background:#fff;color:#4F46E5;box-shadow:0 1px 3px rgba(31,35,64,.12)}
+.chips{display:flex;gap:8px}
+.chip{font-size:13px;font-weight:500;padding:8px 14px;border-radius:999px;background:#fff;color:#4A5068;box-shadow:0 1px 2px rgba(31,35,64,.06)}
+.chip.on{background:#4F46E5;color:#fff}
+.card{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 1px 3px rgba(31,35,64,.06)}
+.th{width:76px;height:76px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;color:#fff}
+.th small{font-size:11px;font-weight:500;opacity:.9}
+.th b{font-size:26px;font-weight:700;line-height:1}
+.ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ct b{font-size:16px;font-weight:700}
+.ct span{font-size:12.500px;color:#5B6178}
+.tags{display:flex;gap:6px;margin-top:2px}
+.tag{font-size:11.500px;font-weight:600;padding:3px 9px;border-radius:999px;background:#EEF0FF;color:#4338CA}
+.tag.g{background:#DDF5E6;color:#15803D}
+.go{width:40px;height:40px;border-radius:50%;background:#4F46E5;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:#fff;border-top:1px solid #E6E8F2;display:flex;justify-content:space-around;align-items:center;padding:0 6px 6px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#6B7088;width:64px}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:#4F46E5;font-weight:600}
+</style>
+</helmet>
+<div class="app">
+<div class="scroll">
+<div class="bar"><button class="back" type="button" aria-label="পেছনে"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="ttl">Reading</h1></div>
+<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>টেস্ট খুঁজুন</div>
+<div class="seg"><div>Single ৯১</div><div class="on">Full ১১</div><div>৩০ দিন ৯৭</div></div>
+<div class="chips"><div class="chip on">সব</div><div class="chip">নতুন</div><div class="chip">বুকমার্ক</div><div class="chip">সম্পন্ন</div></div>
+<div class="card"><div class="th" style="background:#4F46E5"><small>FULL</small><b>11</b></div><div class="ct"><b>Full Test 11</b><span>৩ পেসেজ · ৪০ প্রশ্ন · ৬০ মি.</span><div class="tags"><div class="tag">Oct 2026</div><div class="tag g">নতুন</div></div></div><div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div></div>
+<div class="card"><div class="th" style="background:#2563EB"><small>FULL</small><b>10</b></div><div class="ct"><b>Full Test 10</b><span>৩ পেসেজ · ৪০ প্রশ্ন · ৬০ মি.</span><div class="tags"><div class="tag">22 Jan 2026</div><div class="tag g">Band 7.0</div></div></div><div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div></div>
+<div class="card"><div class="th" style="background:#0F766E"><small>FULL</small><b>09</b></div><div class="ct"><b>Full Test 09</b><span>৩ পেসেজ · ৪০ প্রশ্ন · ৬০ মি.</span><div class="tags"><div class="tag">28 May 2026</div></div></div><div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div></div>
+<div class="card"><div class="th" style="background:#B45309"><small>FULL</small><b>08</b></div><div class="ct"><b>Full Test 08</b><span>৩ পেসেজ · ৪০ প্রশ্ন · ৬০ মি.</span><div class="tags"><div class="tag">18 Jul 2026</div></div></div><div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div></div>
+</div>
+<nav>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</div>
+<div class="tab on"><svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Practice</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.500c.8.8 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z"/></svg>Learn</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Progress</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

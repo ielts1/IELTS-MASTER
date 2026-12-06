@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Playful – Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{position:relative;width:390px;height:844px;overflow:hidden;background:#FFF8EC;font-family:'Baloo 2','Hind Siliguri',sans-serif;color:#2A2350}
+.scroll{padding:34px 20px 0;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.av{display:flex;align-items:center;gap:12px}
+.pic{width:48px;height:48px;border-radius:50%;background:#FFB84D;border:3px solid #2A2350;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.hi{font-size:13px;color:#6A6490;line-height:1}
+.nm{font-size:22px;font-weight:800;line-height:1.1}
+.fire{display:flex;align-items:center;gap:6px;background:#FF6B4A;color:#fff;border:3px solid #2A2350;border-radius:999px;padding:4px 14px 4px 10px;font-weight:800;font-size:16px;box-shadow:0 3px 0 #2A2350}
+.fire svg{width:20px;height:20px;fill:#FFE08A;stroke:#2A2350;stroke-width:2;stroke-linejoin:round}
+.goal{background:#7C5CFF;color:#fff;border:3px solid #2A2350;border-radius:28px;padding:18px;box-shadow:0 5px 0 #2A2350;display:flex;flex-direction:column;gap:12px}
+.goal .r{display:flex;justify-content:space-between;align-items:flex-end}
+.goal small{font-size:13px;font-weight:600;opacity:.9}
+.goal b{font-size:30px;font-weight:800;line-height:1}
+.goal .t{font-size:14px;font-weight:700;background:#fff;color:#2A2350;border-radius:999px;padding:4px 12px}
+.pbar{height:18px;border-radius:99px;background:rgba(255,255,255,.3);border:2px solid #2A2350;overflow:hidden}
+.pbar i{display:block;height:100%;width:33%;background:#FFD43B;border-right:2px solid #2A2350}
+.sec{font-size:20px;font-weight:800;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.q{border:3px solid #2A2350;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 #2A2350}
+.q .i{width:44px;height:44px;border-radius:14px;background:#fff;border:3px solid #2A2350;display:flex;align-items:center;justify-content:center}
+.q .i svg{width:24px;height:24px;fill:none;stroke:#2A2350;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+.q b{font-size:19px;font-weight:800;line-height:1.1}
+.q span{font-size:13px;font-weight:600;opacity:.85;line-height:1.2}
+.next{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid #2A2350;border-radius:22px;padding:12px 14px;box-shadow:0 4px 0 #2A2350}
+.next .ic{width:46px;height:46px;border-radius:14px;background:#2DD4BF;border:3px solid #2A2350;display:flex;align-items:center;justify-content:center;flex:none}
+.next .ic svg{width:24px;height:24px;fill:none;stroke:#2A2350;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+.next .tx{flex:1;display:flex;flex-direction:column;line-height:1.15}
+.next .tx b{font-size:17px;font-weight:800}
+.next .tx span{font-size:13px;font-weight:600;color:#6A6490}
+.go{height:42px;padding:0 18px;border:3px solid #2A2350;border-radius:999px;background:#FF6B4A;color:#fff;font:800 15px 'Baloo 2','Hind Siliguri',sans-serif;box-shadow:0 3px 0 #2A2350}
+nav{position:absolute;left:12px;right:12px;bottom:14px;height:68px;background:#fff;border:3px solid #2A2350;border-radius:26px;box-shadow:0 4px 0 #2A2350;display:flex;justify-content:space-around;align-items:center}
+.tab{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:700;color:#6A6490;width:60px;padding:4px 0;border-radius:16px}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:#2A2350;background:#FFD43B}
+</style>
+</helmet>
+<div class="app">
+<div class="scroll">
+<div class="top">
+<div class="av"><div class="pic">স</div><div><div class="hi">স্বাগতম</div><div class="nm">আজকের মিশন</div></div></div>
+<div class="fire"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.500 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3.200 2-4.200 0 2 .8 3 2 3 0-3-1-5.600 1-8.800z"/></svg>৭</div>
+</div>
+<div class="goal">
+<div class="r"><div><small>Day 7 / 30</small><br><b>৩/৯ টাস্ক</b></div><div class="t">Target 7.0</div></div>
+<div class="pbar"><i></i></div>
+</div>
+<div class="sec">আজকের চ্যালেঞ্জ</div>
+<div class="grid">
+<div class="q" style="background:#9ED8FF"><div class="i"><svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg></div><b>Reading</b><span>২টি পেসেজ বাকি</span></div>
+<div class="q" style="background:#8AF0D8"><div class="i"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></svg></div><b>Listening</b><span>৫০ মিনিট</span></div>
+<div class="q" style="background:#FFD98A"><div class="i"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11a2.100 2.100 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/></svg></div><b>Writing</b><span>Task 1 ও 2</span></div>
+<div class="q" style="background:#FFB3CF"><div class="i"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></div><b>Speaking</b><span>AI পার্টনার</span></div>
+</div>
+<div class="next"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></svg></div><div class="tx"><b>পরের টাস্ক: Listening</b><span>Cambridge · ৫০ মি.</span></div><button class="go" type="button">চলুন</button></div>
+</div>
+<nav>
+<div class="tab on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Practice</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.500c.8.8 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z"/></svg>Learn</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Progress</div>
+<div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

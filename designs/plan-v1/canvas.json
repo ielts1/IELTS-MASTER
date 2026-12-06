@@ -1,0 +1,114 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-06T18:30:00Z"
+  },
+  "title": "IELTS Master – প্ল্যান অনুযায়ী ডিজাইন",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 390,
+      "h": 1650,
+      "title": "Home · Light"
+    },
+    "home-dark.dc.html": {
+      "x": 470,
+      "y": 300,
+      "w": 390,
+      "h": 1650,
+      "title": "Home · Dark"
+    },
+    "learn.dc.html": {
+      "x": 940,
+      "y": 300,
+      "w": 390,
+      "h": 1230,
+      "title": "Learn"
+    },
+    "practice.dc.html": {
+      "x": 0,
+      "y": 2100,
+      "w": 390,
+      "h": 1060,
+      "title": "Practice"
+    },
+    "reading.dc.html": {
+      "x": 470,
+      "y": 2100,
+      "w": 390,
+      "h": 900,
+      "title": "Reading test"
+    },
+    "listening.dc.html": {
+      "x": 940,
+      "y": 2100,
+      "w": 390,
+      "h": 960,
+      "title": "Listening test"
+    },
+    "writing.dc.html": {
+      "x": 0,
+      "y": 3400,
+      "w": 390,
+      "h": 1000,
+      "title": "Writing feedback"
+    },
+    "speaking.dc.html": {
+      "x": 470,
+      "y": 3400,
+      "w": 390,
+      "h": 844,
+      "title": "Speaking · AI examiner"
+    },
+    "progress.dc.html": {
+      "x": 940,
+      "y": 3400,
+      "w": 390,
+      "h": 1100,
+      "title": "Progress"
+    },
+    "history.dc.html": {
+      "x": 0,
+      "y": 4650,
+      "w": 390,
+      "h": 844,
+      "title": "History"
+    },
+    "settings.dc.html": {
+      "x": 470,
+      "y": 4650,
+      "w": 390,
+      "h": 1100,
+      "title": "Settings"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "home-dark.dc.html",
+    "learn.dc.html",
+    "practice.dc.html",
+    "reading.dc.html",
+    "listening.dc.html",
+    "writing.dc.html",
+    "speaking.dc.html",
+    "progress.dc.html",
+    "history.dc.html",
+    "settings.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": 40,
+      "text": "IELTS Master · Light ও Dark · ৬টি ট্যাব",
+      "kind": "title1",
+      "maxW": 1330
+    }
+  },
+  "designSystems": []
+}

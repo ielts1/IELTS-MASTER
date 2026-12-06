@@ -21,3 +21,5 @@
 - পুরোনো অ্যাপ repo: `ielts1/IELTS-Master-30day` (APK বিল্ড workflow এখানে)
 - পুরোনো ওয়েবসাইট repo: `ielts1/ielts-rep` (৯১ Single + ১১ Full Test)
 - AI ফিডব্যাক: Gemini API Key (Settings-এ বসাতে হয়)
+
+- Design v2 (plan-based, 6 tabs, light+dark, no 30-day/alarm) finished: designs/plan-v1/. Artifact: https://claude.ai/artifact/34BWzWzZ88eq26ycB9Lbjw. Waiting on user: which plan item was wrong, app ID, Prime section, listening audio.

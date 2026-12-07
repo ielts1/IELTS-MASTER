@@ -7,7 +7,13 @@ var native=!!(window.Capacitor&&(Capacitor.isNativePlatform?Capacitor.isNativePl
 function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function s(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 var auth=null,gate=null;
-window.IMAuth={user:function(){return auth&&auth.currentUser||null},email:function(){return g('im_auth_email')||''},logout:function(){var d=function(){s('im_auth_uid',null);s('im_auth_email',null);location.reload()};if(auth)auth.signOut().then(d,d);else d()}};
+window.IM_AI_PROXY='';/* paste the Cloudflare Worker URL here (see worker/README-bn.md) */
+window.IMAI={on:function(){return !!window.IM_AI_PROXY},
+ fetch:function(path,init){init=init||{};init.headers=init.headers||{};
+  if(window.IM_AI_PROXY){var a=window.IMAuth&&IMAuth.token?IMAuth.token():Promise.resolve(null);
+   return a.then(function(tk){if(!tk)return new Response(JSON.stringify({error:{message:'লগ ইন করুন (unauthorized)'}}),{status:401});init.headers.authorization='Bearer '+tk;return fetch(window.IM_AI_PROXY.replace(/\/$/,'')+'/v1beta/'+path,init)})}
+  var k=g('ielts_gkey')||'';init.headers['x-goog-api-key']=k;return fetch('https://generativelanguage.googleapis.com/v1beta/'+path,init)}};
+window.IMAuth={token:function(){var u=auth&&auth.currentUser;return u?u.getIdToken():Promise.resolve(null)},user:function(){return auth&&auth.currentUser||null},email:function(){return g('im_auth_email')||''},logout:function(){var d=function(){s('im_auth_uid',null);s('im_auth_email',null);location.reload()};if(auth)auth.signOut().then(d,d);else d()}};
 
 var css=document.createElement('style');css.textContent='#authgate{position:fixed;inset:0;z-index:999;overflow:auto;background:#F4F6FB;color:#0F172A;font-family:inherit;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent}'+
 '@media(prefers-color-scheme:dark){#authgate{background:#0B1220;color:#E5E7EB}#authgate .ac{background:#131C2E!important;border-color:#25324A!important}#authgate input{background:#0B1220!important;color:#E5E7EB!important;border-color:#25324A!important}#authgate .gb{background:#131C2E!important;color:#E5E7EB!important;border-color:#25324A!important}}'+

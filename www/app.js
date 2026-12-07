@@ -125,7 +125,7 @@ function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function friendly(e){var m=String(e&&e.message||e);if(/high demand|overload|UNAVAILABLE|503|busy/i.test(m))return 'Gemini সার্ভারে এখন চাপ বেশি (সাময়িক)। ১–২ মিনিট পর আবার চেষ্টা করুন।';if(/API key|invalid|PERMISSION|403|401/i.test(m))return 'API key ঠিক নেই বা অনুমতি নেই: '+m.slice(0,120);if(/quota|429|RESOURCE/i.test(m))return 'ব্যবহারের সীমা শেষ (quota)। কিছুক্ষণ পর চেষ্টা করুন।';if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'ইন্টারনেট সংযোগ দেখুন';return m.slice(0,200)}
 function candidates(k){
  if(_cand)return Promise.resolve(_cand);
- return fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}}).then(function(r){return r.json().then(function(j){
+ return IMAI.fetch('models?pageSize=200',{}).then(function(r){return r.json().then(function(j){
   if(r.status===400||r.status===401||r.status===403){var e=new Error((j.error&&j.error.message)||('HTTP '+r.status));e.fatal=true;throw e}
   var c=(j.models||[]).filter(function(m){return (m.supportedGenerationMethods||[]).indexOf('generateContent')>=0&&/gemini-[\d.]+-flash/.test(m.name)&&!/image|tts|live|audio|embed|robot|computer|thinking|exp|vision/.test(m.name)}).map(function(m){return {n:m.name.replace('models/',''),v:parseFloat((m.name.match(/gemini-([\d.]+)/)||[0,0])[1]),lite:/lite/.test(m.name)?1:0,pre:/preview/.test(m.name)?1:0}});
   c.sort(function(x,y){return (y.v-x.v)||(y.lite-x.lite)||(x.pre-y.pre)});
@@ -134,7 +134,7 @@ function candidates(k){
   if(!out.length)out=[MODEL_DEF];_cand=out.slice(0,5);return _cand})}).catch(function(e){if(e.fatal)throw e;_cand=[MODEL_DEF,'gemini-2.5-flash'];return _cand});
 }
 function gem(prompt,img){
- var k=getKey();if(!k)return Promise.reject(new Error('আগে Settings এ গিয়ে Gemini API key দিন।'));
+ var k=getKey();if(!IMAI.on()&&!k)return Promise.reject(new Error('আগে Settings এ গিয়ে Gemini API key দিন।'));
  return candidates(k).catch(function(e){throw new Error(friendly(e))}).then(function(list){
   var pm=LS.get('model','');if(pm&&list.indexOf(pm)<0)list=[pm].concat(list);
   var parts=img?[{inline_data:{mime_type:img.mimeType,data:img.data}},{text:prompt}]:[{text:prompt}],last=null;
@@ -142,11 +142,11 @@ function gem(prompt,img){
   function attempt(mi,lvs,li,at){
    if(mi>=list.length)return Promise.reject(new Error(friendly(last||new Error('অজানা সমস্যা'))));
    var lv=lvs[li],gc={maxOutputTokens:3000};if(lv)gc.thinkingConfig={thinkingLevel:lv};
-   return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+list[mi]+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:gc})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+   return IMAI.fetch('models/'+list[mi]+':generateContent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:gc})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
     if(r.ok){var t=getT(j);if(t)return t;last=new Error('খালি উত্তর');return attempt(mi+1,lvs,0,0)}
     var msg=(j.error&&j.error.message)||('HTTP '+r.status);last=new Error(msg);
     if(r.status===400&&/think|level/i.test(msg)&&lv)return attempt(mi,lvs,li+1,0);
-    if(r.status===401||r.status===403||/API key not valid|API_KEY_INVALID/i.test(msg))return Promise.reject(new Error(friendly(last)));
+    if(r.status===401&&IMAI.on())return Promise.reject(new Error('লগ ইন করুন, তারপর আবার চেষ্টা করুন।'));if(r.status===401||r.status===403||/API key not valid|API_KEY_INVALID/i.test(msg))return Promise.reject(new Error(friendly(last)));
     if((/high demand|overload|unavailable|try again/i.test(msg)||r.status===503||r.status===429)&&at===0)return sleep(2500).then(function(){return attempt(mi,lvs,li,1)});
     return attempt(mi+1,lvs,0,0)})},function(e){last=e;return attempt(mi+1,lvs,0,0)});
   }
@@ -443,7 +443,8 @@ function rSettings(){
   if(n==='Target Band'){setv(r,LS.get('target',7).toFixed(1));r.onclick=function(){dlg('<b>Target Band</b><select class="ki" id="v">'+[5,5.5,6,6.5,7,7.5,8,8.5,9].map(function(x){return '<option'+(x===LS.get('target',7)?' selected':'')+'>'+x.toFixed(1)+'</option>'}).join('')+'</select>',function(o){LS.set('target',parseFloat($('#v',o).value));rSettings()})}}
   if(n==='Daily Goal'){setv(r,hm(LS.get('goal',90)));r.onclick=function(){var g=LS.get('goal',90);dlg('<b>দিনে কতক্ষণ পড়বেন?</b><div style="display:flex;gap:10px;align-items:center"><input class="ki" id="gh" type="number" min="0" max="16" value="'+Math.floor(g/60)+'"><span>ঘণ্টা</span><input class="ki" id="gm" type="number" min="0" max="59" value="'+(g%60)+'"><span>মিনিট</span></div>',function(o){var v=(+$('#gh',o).value||0)*60+(+$('#gm',o).value||0);if(v<5){toast('কমপক্ষে ৫ মিনিট দিন');return false}LS.set('goal',v);rSettings()})}}
   if(n==='Theme'){setv(r,{light:'Light',dark:'Dark',auto:'Auto'}[LS.get('theme','auto')]);r.onclick=function(){var o=['light','dark','auto'],t=o[(o.indexOf(LS.get('theme','auto'))+1)%3];LS.set('theme',t);theme();rSettings()}}
-  if(n==='Gemini API Key'){setv(r,getKey()?'••••'+getKey().slice(-4):'যোগ করুন');r.onclick=function(){dlg('<b>Gemini API Key</b><input class="ki" id="v" value="'+esc(getKey())+'" placeholder="AIza…"><div class="note">aistudio.google.com থেকে নিন। শুধু এই ডিভাইসে থাকে।</div>',function(o){setKey($('#v',o).value.trim());rSettings()})}}
+  if(n==='Gemini API Key'&&IMAI.on()){r.style.display='none'}
+  if(n==='Gemini API Key'&&!IMAI.on()){setv(r,getKey()?'••••'+getKey().slice(-4):'যোগ করুন');r.onclick=function(){dlg('<b>Gemini API Key</b><input class="ki" id="v" value="'+esc(getKey())+'" placeholder="AIza…"><div class="note">aistudio.google.com থেকে নিন। শুধু এই ডিভাইসে থাকে।</div>',function(o){setKey($('#v',o).value.trim());rSettings()})}}
   if(n==='Backup'){r.onclick=function(){var d={};Object.keys(localStorage).forEach(function(k){if(k.indexOf('im_')===0||k==='ielts_gkey')d[k]=localStorage[k]});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='ielts-master-backup.json';a.click()}}
   if(n==='Restore'){r.onclick=function(){var i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=function(){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);Object.keys(d).forEach(function(k){if(k.indexOf('im_')===0||k==='ielts_gkey')localStorage[k]=d[k]});toast('Restore হয়েছে');theme();rSettings()}catch(e){toast('ফাইলটি ঠিক নেই')}};fr.readAsText(i.files[0])};i.click()}}
   if(n==='Privacy'){r.onclick=function(){toast('আপনার টেস্টের ফলাফল আপনার আইডিতে ক্লাউডে সেভ হয় ও অ্যাডমিন দেখতে পারেন। AI ফিডব্যাকের সময় লেখা/উত্তর Gemini-তে যায়।')}}

@@ -54,3 +54,8 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 - Admin panel in Settings ("অ্যাডমিন প্যানেল") lists users, stats and each user's history.
 - `firestore.rules`: owner read/write, admin read. MUST be pasted in Firebase Console > Firestore > Rules, and Firestore database must be created.
 - Tested with stubbed Firebase only.
+
+## 2026-12-08 — Shared AI (Gemini proxy)
+- `worker/gemini-proxy.js` (Cloudflare Worker) holds GEMINI_API_KEY, verifies Firebase ID token, forwards only models list + generateContent. Deploy steps: `worker/README-bn.md`.
+- Client: `IMAI.fetch()` in auth.js (uses `window.IM_AI_PROXY` if set, else user's own key). app.js gem() + speaking.html use it. When proxy is set the Settings "Gemini API Key" row is hidden.
+- TODO: set `window.IM_AI_PROXY` in www/auth.js once the worker URL is known. Until then old own-key mode works.

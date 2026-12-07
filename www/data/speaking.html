@@ -169,7 +169,8 @@ function stopSpeak(){try{if(TTS)TTS.cancel()}catch(e){}try{const n=NTTS();if(n)n
 const TTS=window.speechSynthesis;
 let KEY='';try{KEY=localStorage.getItem('ielts_gkey')||''}catch(e){}
 let mode=null,msgs=[],tr=[],rec=null,listening=false,buf='',sil=null,busy=false,over=false,phase='',tI=null,gen=0;
-if(!KEY)$('#setup').hidden=false;
+const AION=(()=>{try{return !!(parent&&parent.IMAI&&parent.IMAI.on())}catch(e){return false}})();
+if(!KEY&&!AION)$('#setup').hidden=false;
 const BASE=`You are a professional, friendly British IELTS Speaking examiner running a live spoken session. Use natural spoken English only, no markdown. Reply ONLY with these labelled lines: "SAY:" (exactly what you speak aloud; 1-2 short sentences), optional "CARD:" (a Part 2 cue card: topic sentence, then 4 bullet points, all separated by " | "), optional "TIP:" (Bengali feedback, only if the mode asks for it). Ask one question at a time and follow up naturally on the candidate's answers like a real examiner. Never reveal scores during the test. When a part or the whole test is completely finished, say it clearly using the words "that is the end".`;
 const MODES={
 p1:["Part 1","Run Part 1 only. Greet briefly, ask the candidate's name, then two familiar topics (home, studies/work, hobbies, etc.) with 3-4 questions each. After about 8 questions, thank them and finish. No TIP."],
@@ -203,18 +204,19 @@ function st(t){$('#st').textContent=t}
 function add(cls,who,txt){const d=document.createElement('div');d.className='m '+cls;const b=document.createElement('b');b.textContent=who;d.appendChild(b);if(txt)d.appendChild(document.createTextNode(txt));$('#log').appendChild(d);d.scrollIntoView({block:'nearest'});return d}
 function reset(){gen++;pendingNext=null;lastQ='';try{$('#rt').hidden=true;$('#nx').hidden=true}catch(e){}lastSay='';try{$('#rp').disabled=true}catch(e){}stopL();stopSpeak();clearInterval(tI);$('#tm').textContent='';$('#log').innerHTML='';$('#rep').textContent='';msgs=[];tr=[];buf='';over=false;phase='';busy=false;$('#prep').hidden=true;$('#live').textContent=''}
 function start(k,btn){
- if(!KEY){$('#setup').hidden=false;st('আগে API key দিন।');return}
+ if(!KEY&&!AION){$('#setup').hidden=false;st('আগে API key দিন।');return}
  reset();mode=k;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===btn));if(k==='coach'){$('#rt').hidden=false;$('#nx').hidden=false}
  $('#mic').disabled=false;$('#done').disabled=false;$('#fb').disabled=false;
  msgs=[{role:'user',content:'Begin the session now. '+seed(k)}];turn()}
 $('#rs').onclick=()=>{reset();mode=null;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));$('#mic').disabled=true;$('#done').disabled=true;st('কল শেষ। নতুন মোড বেছে নিন।')};
 
+function P(){try{if(parent&&parent.IMAI)return parent.IMAI}catch(e){}return {on:()=>false,fetch:(p,i)=>{i=i||{};i.headers=Object.assign(i.headers||{},{'x-goog-api-key':KEY});return fetch('https://generativelanguage.googleapis.com/v1beta/'+p,i)}}}
 const BASEURL='https://generativelanguage.googleapis.com/v1beta/';
 let MODEL='';
 async function pickModel(){
  if(MODEL)return MODEL;
  try{
-  const r=await fetch(BASEURL+'models?pageSize=200',{headers:{'x-goog-api-key':KEY}});
+  const r=await P().fetch('models?pageSize=200',{});
   const j=await r.json();
   if(!r.ok){const e=new Error(j.error&&j.error.message||'error');e.status=r.status;throw e}
   const c=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash/.test(m.name)&&!/image|tts|live|audio|embed|robot|computer|thinking|exp|vision/.test(m.name)).map(m=>({n:m.name.replace('models/',''),v:parseFloat((m.name.match(/gemini-([\d.]+)/)||[0,0])[1]),lite:/lite/.test(m.name),pre:/preview/.test(m.name)}));
@@ -228,7 +230,7 @@ async function call(model,system,contents,max,level,ms){
  let to;const tmo=new Promise((_,rej)=>{to=setTimeout(()=>{const x=new Error('সময় শেষ (ইন্টারনেট ধীর বা সার্ভার ব্যস্ত)। আবার মোড চাপুন।');x.status=0;rej(x)},ms)});
  const gc={maxOutputTokens:max};if(level)gc.thinkingConfig={thinkingLevel:level};
  try{
-  const r=await Promise.race([fetch(BASEURL+'models/'+model+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:gc})}),tmo]);
+  const r=await Promise.race([P().fetch('models/'+model+':generateContent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:gc})}),tmo]);
   const j=await r.json().catch(()=>({}));
   if(!r.ok){const e=new Error(j.error&&j.error.message||'error');e.status=r.status;throw e}
   const c=j.candidates&&j.candidates[0];
@@ -264,7 +266,7 @@ async function turn(){
   tr.push('Examiner: '+say+(card?' [cue card: '+card+']':''));addReplay(add('','Examiner',say),say);
   over=/that is the end|test is over|we have finished/i.test(say);
   if(mode==='coach')lastQ=say;busy=false;speak(say,g);
- }catch(e){busy=false;st((e.status===400||e.status===401||e.status===403)?'API key কাজ করছে না ('+e.message.slice(0,80)+')। Settings-এ ঠিক Gemini key দিন।':e.status===429?'একটু অপেক্ষা করে আবার চেষ্টা করুন।':'সমস্যা: '+e.message)}}
+ }catch(e){busy=false;st(AION&&(e.status===401||e.status===403)?'লগ ইন করা নেই বা সেশন শেষ। অ্যাপ আবার খুলে লগ ইন করুন।':(e.status===400||e.status===401||e.status===403)?'API key কাজ করছে না ('+e.message.slice(0,80)+')। Settings-এ ঠিক Gemini key দিন।':e.status===429?'একটু অপেক্ষা করে আবার চেষ্টা করুন।':'সমস্যা: '+e.message)}}
 
 
 let lastQ='',pendingNext=null;

@@ -33,7 +33,7 @@ function render(){
  '<div class="er" id="aer"></div><button class="pb" id="ab" type="submit">'+(rs?'রিসেট লিংক পাঠান':up?'আইডি খুলুন':'লগ ইন')+'</button>'+
  (rs?'':(native?'':'<div class="or">অথবা</div><button type="button" class="gb" id="ag">Google দিয়ে চালিয়ে যান</button>'))+
  (rs?'<button type="button" class="lk" id="al">← লগ ইনে ফিরুন</button>':'<button type="button" class="lk" id="al">'+(up?'আগে থেকে আইডি আছে? লগ ইন':'নতুন? আইডি খুলুন')+'</button>'+(up?'':'<button type="button" class="lk" id="ar" style="font-weight:500">পাসওয়ার্ড ভুলে গেছেন?</button>'))+
- '</form></div>';
+ '</form><p class="s" style="font-size:12px;margin-top:12px">আইডি খুললে আপনার টেস্টের ফলাফল ও অগ্রগতি ক্লাউডে সেভ হবে এবং অ্যাডমিন দেখতে পারবেন।</p></div>';
  var er=function(t,ok){var e=gate.querySelector('#aer');e.textContent=t;e.style.color=ok?'#16A34A':'#DC2626'};
  var busy=function(b){gate.querySelector('#ab').disabled=b};
  gate.querySelector('#al').onclick=function(){mode=(mode==='in')?'up':'in';render()};
@@ -60,7 +60,7 @@ function enter(u){
  if(gate){gate.remove();gate=null}
  window.dispatchEvent(new Event('imauth'));
 }
-function loadSDK(){return new Promise(function(res,rej){var a=document.createElement('script');a.src=BASE+'firebase-app-compat.js';a.onload=function(){var b=document.createElement('script');b.src=BASE+'firebase-auth-compat.js';b.onload=res;b.onerror=rej;document.head.appendChild(b)};a.onerror=rej;document.head.appendChild(a)})}
+function loadSDK(){return new Promise(function(res,rej){var a=document.createElement('script');a.src=BASE+'firebase-app-compat.js';a.onload=function(){var b=document.createElement('script');b.src=BASE+'firebase-auth-compat.js';b.onload=function(){var c=document.createElement('script');c.src=BASE+'firebase-firestore-compat.js';c.onload=res;c.onerror=res;document.head.appendChild(c)};b.onerror=rej;document.head.appendChild(b)};a.onerror=rej;document.head.appendChild(a)})}
 
 function start(){
  var known=g('im_auth_uid');

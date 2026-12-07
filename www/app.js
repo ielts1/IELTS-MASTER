@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-var LS={get:function(k,d){try{var v=localStorage.getItem('im_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem('im_'+k,JSON.stringify(v))}catch(e){}}};
+var LS={get:function(k,d){try{var v=localStorage.getItem('im_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem('im_'+k,JSON.stringify(v))}catch(e){}try{window.IMSync&&IMSync.dirty(k)}catch(e){}}};
 function getKey(){try{return localStorage.getItem('ielts_gkey')||''}catch(e){return ''}}
 function setKey(v){try{localStorage.setItem('ielts_gkey',v)}catch(e){}}
 var MODEL_DEF='gemini-3.8-flash';
@@ -420,6 +420,20 @@ function cropDlg(img){
 }
 
 /* ---------- Settings ---------- */
+
+/* ---------- admin ---------- */
+function rAdmin(){
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('অ্যাডমিন','সব ইউজারের কাজ')+'<div class="cd note" id="ad">লোড হচ্ছে…</div></div>';wireBack(s);
+ IMSync.users().then(function(us){
+  us.sort(function(a,b){return (b.lastSeen||0)-(a.lastSeen||0)});
+  var tot=us.reduce(function(a,u){return a+((u.stats&&u.stats.tests)||0)},0);
+  $('#ad',s).outerHTML='<div class="cd"><b>মোট ইউজার: '+bn(us.length)+'</b><div class="note" style="margin-top:4px">মোট টেস্ট/প্র্যাকটিস: '+bn(tot)+'</div></div>'+us.map(function(u,i){var st=u.stats||{};return '<div class="cd" data-u="'+i+'" style="cursor:pointer"><b>'+esc(u.name||'(নাম নেই)')+'</b><div class="note" style="font-size:12.5px">'+esc(u.email||'')+'</div><div class="note" style="margin-top:6px;font-size:13px">টেস্ট: '+bn(st.tests||0)+(st.avgBand?' · গড় Band '+st.avgBand.toFixed(1):'')+'<br>শেষ দেখা: '+(u.lastSeen?fdate(u.lastSeen)+' '+ftime(u.lastSeen):'—')+'</div></div>'}).join('');
+  $$('[data-u]',s).forEach(function(c){c.onclick=function(){rAdminUser(us[+c.getAttribute('data-u')])}});
+ }).catch(function(e){$('#ad',s).textContent='লোড হয়নি: '+((e&&e.code)||e)+'. Firestore চালু ও Rules ঠিক আছে কিনা দেখুন।'})}
+function rAdminUser(u){
+ show('sub',true,function(){var s=$('#s-sub');s.innerHTML='<div class="in">'+head(esc(u.name||u.email),esc(u.email||''))+'<div class="cd note" id="ad">লোড হচ্ছে…</div></div>';wireBack(s);
+  IMSync.userHist(u.uid).then(function(a){
+   $('#ad',s).outerHTML=a.length?a.map(function(h){return '<div class="cd"><b>'+esc(h.title||h.mod)+'</b><div class="note" style="font-size:13px;margin-top:4px">'+fdate(h.ts)+' · '+ftime(h.ts)+(h.band?' · Band '+Number(h.band).toFixed(1):'')+(h.total!=null?' · সঠিক '+bn(h.correct)+'/'+bn(h.total):'')+'</div></div>'}).join(''):'<div class="cd note">কোনো রেকর্ড নেই</div>'}).catch(function(e){$('#ad',s).textContent='লোড হয়নি: '+((e&&e.code)||e)})},1)}
 function rSettings(){
  var s=$('#s-settings'),rows=$$('.st',s);
  function setv(r,v){var sp=$('span',r);if(sp)sp.textContent=v}
@@ -432,7 +446,7 @@ function rSettings(){
   if(n==='Gemini API Key'){setv(r,getKey()?'••••'+getKey().slice(-4):'যোগ করুন');r.onclick=function(){dlg('<b>Gemini API Key</b><input class="ki" id="v" value="'+esc(getKey())+'" placeholder="AIza…"><div class="note">aistudio.google.com থেকে নিন। শুধু এই ডিভাইসে থাকে।</div>',function(o){setKey($('#v',o).value.trim());rSettings()})}}
   if(n==='Backup'){r.onclick=function(){var d={};Object.keys(localStorage).forEach(function(k){if(k.indexOf('im_')===0||k==='ielts_gkey')d[k]=localStorage[k]});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='ielts-master-backup.json';a.click()}}
   if(n==='Restore'){r.onclick=function(){var i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=function(){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);Object.keys(d).forEach(function(k){if(k.indexOf('im_')===0||k==='ielts_gkey')localStorage[k]=d[k]});toast('Restore হয়েছে');theme();rSettings()}catch(e){toast('ফাইলটি ঠিক নেই')}};fr.readAsText(i.files[0])};i.click()}}
-  if(n==='Privacy'){r.onclick=function(){toast('আপনার ডেটা শুধু এই ডিভাইসে থাকে। শুধু AI ফিডব্যাকের সময় লেখা/উত্তর Gemini-তে যায়।')}}
+  if(n==='Privacy'){r.onclick=function(){toast('আপনার টেস্টের ফলাফল আপনার আইডিতে ক্লাউডে সেভ হয় ও অ্যাডমিন দেখতে পারেন। AI ফিডব্যাকের সময় লেখা/উত্তর Gemini-তে যায়।')}}
   if(n==='ভাষা'||n==='Audio'||n==='About'){r.onclick=function(){toast('শীঘ্রই')}}
   if(/AI ফিডব্যাক চালু/.test(n)){var tg=$('.tg',r);tg.classList.toggle('off',!LS.get('ai',true));r.onclick=function(){LS.set('ai',!LS.get('ai',true));rSettings()}}
  });
@@ -440,6 +454,7 @@ function rSettings(){
  paintAv($('.av',pr),LS.get('name','')||'স');$('span',pr).textContent=avatar()?'বদলান':'আপলোড করুন';pr.onclick=function(){if(avatar()){dlg('<b>প্রোফাইল ছবি</b>',function(){pickAvatar()},'নতুন ছবি');var o=$$('#app > div').pop();var b=document.createElement('button');b.className='btn o';b.type='button';b.textContent='ছবি সরান';b.style.cssText='color:#DC2626;border-color:#DC2626';b.onclick=function(){LS.set('avatar','');o.remove();rSettings()};$('.cd',o).insertBefore(b,$('.cd>div:last-child',o))}else pickAvatar()};
  var ac=$('#acrow');if(!ac){ac=document.createElement('div');ac.id='acrow';ac.className='st';ac.innerHTML='<b>অ্যাকাউন্ট</b><span></span>';pr.parentNode.insertBefore(ac,pr)}
  $('span',ac).textContent=(window.IMAuth&&IMAuth.email())||'লগ ইন করা';ac.onclick=function(){dlg('<b>লগ আউট করবেন?</b><div class="note" style="margin:8px 0">'+esc((window.IMAuth&&IMAuth.email())||'')+'</div>',function(){if(window.IMAuth)IMAuth.logout()},'লগ আউট')};
+ var ar=$('#adrow');if(window.IMSync&&IMSync.admin()){if(!ar){ar=document.createElement('div');ar.id='adrow';ar.className='st';ar.innerHTML='<b>অ্যাডমিন প্যানেল</b><span>ইউজারদের কাজ দেখুন</span>';ac.parentNode.insertBefore(ar,ac.nextSibling)}ar.onclick=function(){sub(rAdmin,5)}}
  // Exam date row (after Target Band)
  var er=$('#exrow');if(!er){var tr=rows.filter(function(r){return $('b',r).textContent.trim()==='Target Band'})[0];er=document.createElement('div');er.id='exrow';er.className='st';er.innerHTML='<b>Exam Date</b><span></span>';tr.after(er)}
  var e=examInfo();$('span',er).textContent=e?fdate(e.date)+' · '+(e.left>0?bn(e.left)+' দিন বাকি':'পেরিয়ে গেছে'):'সেট করুন';
@@ -462,5 +477,5 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')goBack()});
 document.addEventListener('backbutton',function(){if(!goBack()){if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.exitApp()}});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 show('home',false);
-window.addEventListener('imauth',function(){show('home',false);});
+window.addEventListener('imauth',function(){show('home',false);});window.addEventListener('imsynced',function(){show(cur.id,false,cur.fn,cur.tab)});
 })();

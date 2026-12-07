@@ -48,3 +48,9 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 - Google button hidden inside APK (WebView popup unsupported; needs native plugin + SHA-1 later). Email login works in APK.
 - Not yet: cloud sync of History/Progress (Firestore) — separate step.
 - Tested with stubbed Firebase (sandbox cannot reach gstatic); real login must be tried on the live site.
+
+## 2026-12-08 — Cloud save + admin panel (Firestore)
+- `www/sync.js`: on login pulls `users/{uid}` (prefs, stats) + `users/{uid}/hist/{id}` and merges with local; pushes changes (LS.set hook -> IMSync.dirty). Admin = sagarpaulsagar07@gmail.com.
+- Admin panel in Settings ("অ্যাডমিন প্যানেল") lists users, stats and each user's history.
+- `firestore.rules`: owner read/write, admin read. MUST be pasted in Firebase Console > Firestore > Rules, and Firestore database must be created.
+- Tested with stubbed Firebase only.

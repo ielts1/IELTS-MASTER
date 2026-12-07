@@ -32,6 +32,8 @@ textarea.ed{width:100%;box-sizing:border-box;border:1px solid var(--ln);backgrou
 input.ki{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:12px;padding:10px;font:inherit}
 .scr[hidden]{display:none}
 '''
+import time
+VER=str(int(time.time()))
 html=f'''<!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2563EB"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -40,6 +42,6 @@ html=f'''<!doctype html>
 <style>{css}{dark}{extra}</style></head>
 <body><div class="app" id="app">{secs}{nav}</div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ ফিরে যান</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
-<script src="tts-bridge.js" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="app.js"></script></body></html>'''
+<script src="tts-bridge.js?v={VER}" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="app.js?v={VER}"></script></body></html>'''
 open('www/index.html','w').write(html)
 print(len(html))

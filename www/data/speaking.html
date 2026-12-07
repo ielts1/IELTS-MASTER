@@ -36,10 +36,7 @@ input{flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid var(--
 <h1>🎙️ IELTS Speaking লাইভ পার্টনার</h1>
 <p class="s">একটি মোড চাপলেই কল শুরু। এক্সামিনার প্রশ্ন করবে, আপনি মুখে উত্তর দেবেন।</p>
 
-<div id="setup" class="box" hidden>
-<b>প্রথমবার সেটআপ:</b> আপনার Google Gemini API key দিন (aistudio.google.com থেকে নেওয়া, শুরু হয় AIza দিয়ে)। key শুধু আপনার ব্রাউজারে থাকবে।
-<div class="row" style="margin-top:8px"><input id="key" type="password" placeholder="AIza…" autocomplete="off"><button class="b" id="savek">সেভ</button></div>
-</div>
+<div id="setup" class="box" hidden><b>Gemini API Key দরকার।</b> নিচের Settings ট্যাব থেকে “Gemini API Key” দিন, তারপর এখানে ফিরে আসুন।</div>
 
 <div class="chips" id="chips"></div>
 <div id="log"></div>
@@ -56,7 +53,6 @@ input{flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid var(--
 <div class="row" style="margin-top:12px">
 <button class="b g" id="fb" disabled>📊 ফিডব্যাক ও ব্যান্ড স্কোর</button>
 <button class="b g" id="rs">⏹ কল শেষ</button>
-<button class="b g" id="ck">🔑 Key</button>
 </div>
 <div id="rep"></div>
 
@@ -126,7 +122,7 @@ function AudioRec(){
   chain=chain.then(async()=>{
    let t='',err=null;
    for(let a=0;a<2&&!dead;a++){try{t=await transcribe(b64);err=null;break}catch(e){err=e;await new Promise(r=>setTimeout(r,1200))}}
-   if(err&&!dead){bad=true;try{st('⚠️ কথা টেক্সটে রূপান্তর করা যায়নি ('+(err.message||err)+')। ইন্টারনেট/Key দেখুন, অথবা নিচের বক্সে লিখুন।')}catch(x){}}
+   if(err&&!dead){bad=true;try{st('⚠️ কথা টেক্সটে রূপান্তর করা যায়নি ('+(err.message||err)+')। ইন্টারনেট/Settings-এর Key দেখুন, অথবা নিচের বক্সে লিখুন।')}catch(x){}}
    else{bad=false;emit(t)}
   }).catch(()=>{}).then(()=>{pend--;if(!pend&&!bad)setS('🎤 আপনার কথা শুনছি… থামলে লেখা উঠবে, শেষ হলে “উত্তর শেষ” চাপুন।')});
   return chain};
@@ -174,9 +170,6 @@ const TTS=window.speechSynthesis;
 let KEY='';try{KEY=localStorage.getItem('ielts_gkey')||''}catch(e){}
 let mode=null,msgs=[],tr=[],rec=null,listening=false,buf='',sil=null,busy=false,over=false,phase='',tI=null,gen=0;
 if(!KEY)$('#setup').hidden=false;
-$('#savek').onclick=()=>{const k=$('#key').value.trim();if(!k)return;KEY=k;try{localStorage.setItem('ielts_gkey',k)}catch(e){}$('#setup').hidden=true;$('#key').value='';st('Key সেভ হয়েছে। এবার মোড বেছে নিন।')};
-$('#ck').onclick=()=>{$('#setup').hidden=false};
-
 const BASE=`You are a professional, friendly British IELTS Speaking examiner running a live spoken session. Use natural spoken English only, no markdown. Reply ONLY with these labelled lines: "SAY:" (exactly what you speak aloud; 1-2 short sentences), optional "CARD:" (a Part 2 cue card: topic sentence, then 4 bullet points, all separated by " | "), optional "TIP:" (Bengali feedback, only if the mode asks for it). Ask one question at a time and follow up naturally on the candidate's answers like a real examiner. Never reveal scores during the test. When a part or the whole test is completely finished, say it clearly using the words "that is the end".`;
 const MODES={
 p1:["Part 1","Run Part 1 only. Greet briefly, ask the candidate's name, then two familiar topics (home, studies/work, hobbies, etc.) with 3-4 questions each. After about 8 questions, thank them and finish. No TIP."],
@@ -204,7 +197,7 @@ function seed(k){
 const ch=$('#chips');for(const k in MODES){const b=document.createElement('button');b.className='chip';b.textContent=MODES[k][0];b.onclick=()=>start(k,b);ch.appendChild(b)}
 // Teacher mode as an extra toggle-less chip
 {const b=document.createElement('button');b.className='chip';b.textContent='Teacher মোড';b.onclick=()=>start('coach',b);ch.appendChild(b);
-MODES.coach=["Teacher","You are a kind, patient IELTS Speaking TEACHER (not an examiner). Plain text only, no markdown. FIRST TURN: reply exactly 'SAY: <one easy Part 1 style question>'. Never use cue cards. When the candidate answers, reply with EXACTLY these labelled lines and nothing else:\nMARKED: the candidate's answer copied word for word, with every wrong, unnatural or weak word or phrase wrapped in [[double square brackets]]. If nothing is wrong use no brackets.\nCORRECT: a corrected, natural Band 7 version of the same answer in English (2-4 sentences).\nTIP: in simple Bengali, go through each mistake: what was wrong, why, and how to say it. Start with 'তুমি এরকম বলতে পারো:' and a short model sentence. If the answer was already good, praise in Bengali and give one way to make it even better.\nNEXT: the next question (vary topics, mix Part 1 and Part 3 style, getting a little harder).\nIf the candidate message starts with [SKIP], leave out MARKED and give: CORRECT: a model answer to the last question (2-4 sentences). TIP: Bengali explanation of the key phrases. NEXT: the next question. If the candidate answers the same question again (retry), evaluate the new answer in the same format."]}
+MODES.coach=["Teacher","You are a kind, patient IELTS Speaking TEACHER (not an examiner). Plain text only, no markdown. FIRST TURN: reply exactly 'SAY: <one easy Part 1 style question>'. Never use cue cards. When the candidate answers, reply with EXACTLY these labelled lines and nothing else:\nMARKED: the candidate\'s answer copied word for word. For EVERY wrong, unnatural or weak word or phrase write it as [[wrong=>right]] — the exact words the candidate said, then =>, then the correct replacement in the same place (use [[wrong=>]] if the words should simply be removed; for a missing word write the neighbouring word with the fix, e.g. [[going=>am going]]). If nothing is wrong use no brackets.\nCORRECT: a more natural Band 7 version of the same answer in English (2-4 sentences).\nTIP: in simple Bengali, go through each mistake: what was wrong, why, and how to say it. Start with 'তুমি এরকম বলতে পারো:' and a short model sentence. If the answer was already good, praise in Bengali and give one way to make it even better.\nNEXT: the next question (vary topics, mix Part 1 and Part 3 style, getting a little harder).\nIf the candidate message starts with [SKIP], leave out MARKED and give: CORRECT: a model answer to the last question (2-4 sentences). TIP: Bengali explanation of the key phrases. NEXT: the next question. If the candidate answers the same question again (retry), evaluate the new answer in the same format."]}
 
 function st(t){$('#st').textContent=t}
 function add(cls,who,txt){const d=document.createElement('div');d.className='m '+cls;const b=document.createElement('b');b.textContent=who;d.appendChild(b);if(txt)d.appendChild(document.createTextNode(txt));$('#log').appendChild(d);d.scrollIntoView({block:'nearest'});return d}
@@ -271,7 +264,7 @@ async function turn(){
   tr.push('Examiner: '+say+(card?' [cue card: '+card+']':''));addReplay(add('','Examiner',say),say);
   over=/that is the end|test is over|we have finished/i.test(say);
   if(mode==='coach')lastQ=say;busy=false;speak(say,g);
- }catch(e){busy=false;st((e.status===400||e.status===401||e.status===403)?'API key কাজ করছে না ('+e.message.slice(0,80)+')। “🔑 Key” চেপে ঠিক key দিন।':e.status===429?'একটু অপেক্ষা করে আবার চেষ্টা করুন।':'সমস্যা: '+e.message)}}
+ }catch(e){busy=false;st((e.status===400||e.status===401||e.status===403)?'API key কাজ করছে না ('+e.message.slice(0,80)+')। Settings-এ ঠিক Gemini key দিন।':e.status===429?'একটু অপেক্ষা করে আবার চেষ্টা করুন।':'সমস্যা: '+e.message)}}
 
 
 let lastQ='',pendingNext=null;
@@ -279,14 +272,18 @@ function sect(t,k,o){const m=t.match(new RegExp(k+':\\s*([\\s\\S]*?)(?=\\n\\s*(?
 function coachFB(txt,g){
  msgs.push({role:'assistant',content:txt});
  const mk=sect(txt,'MARKED'),co=sect(txt,'CORRECT'),tip=sect(txt,'TIP'),nx=sect(txt,'NEXT');
- if(mk){const d=add('you','আপনার উত্তর (ভুলগুলো লাল)','');mk.split(/(\[\[[\s\S]*?\]\])/).forEach(p=>{if(/^\[\[/.test(p)){const b=document.createElement('strong');b.style.cssText='color:#dc2626;font-weight:800;display:inline;font-size:inherit;margin:0';b.textContent=p.slice(2,-2);d.appendChild(b)}else d.appendChild(document.createTextNode(p))})}
- if(co){addReplay(add('tip','✅ সঠিক উত্তর',co),co)}
+ const parts=mk?mk.split(/(\[\[[\s\S]*?\]\])/):[];let fixed='',any=false;
+ const red=(d,t)=>{const e=document.createElement('strong');e.style.cssText='color:#dc2626;font-weight:800;display:inline;font-size:inherit;margin:0';e.textContent=t;d.appendChild(e)};
+ if(mk){const d1=add('you','আপনার উত্তর (ভুল লাল)',''),d2=add('tip','✅ ঠিক করা উত্তর (যেখানে ভুল ছিল সেখানে ঠিকটা লাল)','');
+  parts.forEach(p=>{if(/^\[\[/.test(p)){any=true;const t=p.slice(2,-2),k=t.indexOf('=>'),w=k<0?t:t.slice(0,k),r=k<0?t:t.slice(k+2).trim();red(d1,w);if(r){red(d2,r);fixed+=r}else{red(d2,'(বাদ)')}}else{d1.appendChild(document.createTextNode(p));d2.appendChild(document.createTextNode(p));fixed+=p}});
+  if(any)addReplay(d2,fixed);else d2.appendChild(document.createTextNode(' 👍 কোনো ভুল পাওয়া যায়নি'))}
+ if(co){addReplay(add('tip','⭐ আরও ভালো উত্তর (Band 7)',co),co)}
  if(tip)add('tip','💡 ব্যাখ্যা',tip);
- tr.push('Teacher feedback: '+(mk||'')+' | correct: '+co);
+ tr.push('Teacher feedback: '+(mk||'').replace(/\[\[|\]\]/g,'*')+' | better: '+co);
  pendingNext=nx||null;busy=false;
  $('#rt').hidden=false;$('#nx').hidden=false;
  st('সঠিক উত্তরটা শুনুন। “আবার বলুন” চাপুন চেষ্টা করতে, অথবা “পরের প্রশ্ন”।');
- if(co)voice(co,()=>{}); }
+ {const sp=mk&&any?fixed:co;if(sp)voice(sp,()=>{})} }
 function askNext(){
  if(!mode||busy)return;stopSpeak();stopL();
  if(pendingNext){const q=pendingNext;pendingNext=null;lastQ=q;tr.push('Teacher: '+q);addReplay(add('','Teacher',q),q);speak(q,gen);return}

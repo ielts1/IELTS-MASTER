@@ -1,0 +1,16 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-07T05:30:00Z" },
+  "title": "Vocabulary Builder – ডিজাইন",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "vocab-list.dc.html":    { "x": 0,   "y": 300, "w": 390, "h": 1180, "title": "ডিজাইন ১ · কার্ড তালিকা" },
+    "vocab-compact.dc.html": { "x": 470, "y": 300, "w": 390, "h": 900,  "title": "ডিজাইন ২ · সংক্ষিপ্ত তালিকা" },
+    "vocab-card.dc.html":    { "x": 940, "y": 300, "w": 390, "h": 900,  "title": "Flashcard" },
+    "vocab-quiz.dc.html":    { "x": 1410,"y": 300, "w": 390, "h": 960,  "title": "কুইজ" }
+  },
+  "order": ["vocab-list.dc.html","vocab-compact.dc.html","vocab-card.dc.html","vocab-quiz.dc.html"],
+  "notes": { "t1": { "x": 0, "y": 40, "text": "Vocabulary Builder · শব্দ, বাংলা উচ্চারণ, বাংলা অর্থ, English উদাহরণ", "kind": "title1", "maxW": 1800 } },
+  "designSystems": []
+}

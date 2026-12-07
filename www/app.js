@@ -438,6 +438,8 @@ function rSettings(){
  });
  var pr=$('#avrow');if(!pr){var nr=rows.filter(function(r){return $('b',r).textContent.trim()==='নাম'})[0];pr=document.createElement('div');pr.id='avrow';pr.className='st';pr.innerHTML='<div class="av" style="width:44px;height:44px;font-size:17px"></div><b>প্রোফাইল ছবি</b><span></span>';nr.before(pr)}
  paintAv($('.av',pr),LS.get('name','')||'স');$('span',pr).textContent=avatar()?'বদলান':'আপলোড করুন';pr.onclick=function(){if(avatar()){dlg('<b>প্রোফাইল ছবি</b>',function(){pickAvatar()},'নতুন ছবি');var o=$$('#app > div').pop();var b=document.createElement('button');b.className='btn o';b.type='button';b.textContent='ছবি সরান';b.style.cssText='color:#DC2626;border-color:#DC2626';b.onclick=function(){LS.set('avatar','');o.remove();rSettings()};$('.cd',o).insertBefore(b,$('.cd>div:last-child',o))}else pickAvatar()};
+ var ac=$('#acrow');if(!ac){ac=document.createElement('div');ac.id='acrow';ac.className='st';ac.innerHTML='<b>অ্যাকাউন্ট</b><span></span>';pr.parentNode.insertBefore(ac,pr)}
+ $('span',ac).textContent=(window.IMAuth&&IMAuth.email())||'লগ ইন করা';ac.onclick=function(){dlg('<b>লগ আউট করবেন?</b><div class="note" style="margin:8px 0">'+esc((window.IMAuth&&IMAuth.email())||'')+'</div>',function(){if(window.IMAuth)IMAuth.logout()},'লগ আউট')};
  // Exam date row (after Target Band)
  var er=$('#exrow');if(!er){var tr=rows.filter(function(r){return $('b',r).textContent.trim()==='Target Band'})[0];er=document.createElement('div');er.id='exrow';er.className='st';er.innerHTML='<b>Exam Date</b><span></span>';tr.after(er)}
  var e=examInfo();$('span',er).textContent=e?fdate(e.date)+' · '+(e.left>0?bn(e.left)+' দিন বাকি':'পেরিয়ে গেছে'):'সেট করুন';
@@ -460,4 +462,5 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')goBack()});
 document.addEventListener('backbutton',function(){if(!goBack()){if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.exitApp()}});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 show('home',false);
+window.addEventListener('imauth',function(){show('home',false);});
 })();

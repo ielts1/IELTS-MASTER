@@ -41,3 +41,10 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 - 2026-12-07: Vocabulary imported from owner list (docs/vocab-source/original-2500.txt: 2500 entries, 1638 unique after removing duplicates) into www/data/vocab.js. Grok had added 98 words earlier; all 98 verified identical to source. Parser kept in tools? (see tmp parse logic: formats A/B/C).
 - 2026-12-07: Added list 2501-3000 (500 entries: 413 duplicates skipped, 87 new). vocab.js now 1725 unique words.
 - 2026-12-08: Writing feedback now uses old-app Gemini engine (model list + failover); profile picture upload; tap-highlight removed; back button works in web (popstate) + app (Capacitor backButton); history detail shows per-question right/wrong for Reading and Vocabulary quiz. TODO: verify APK build; Speaking iframe uses own api (same gem-3.8 model) maybe add failover.
+
+## 2026-12-08 — Login system (Firebase Auth)
+- `www/auth.js`: login gate (email+password, username on signup, Google popup on web, password reset). Firebase project `ielts-master-858b2`, compat SDK 10.12.2 from gstatic.
+- Settings has an "অ্যাকাউন্ট" row (shows email, log out). Different user on same device => local `im_` data cleared.
+- Google button hidden inside APK (WebView popup unsupported; needs native plugin + SHA-1 later). Email login works in APK.
+- Not yet: cloud sync of History/Progress (Firestore) — separate step.
+- Tested with stubbed Firebase (sandbox cannot reach gstatic); real login must be tried on the live site.

@@ -86,6 +86,27 @@
       "w": 390,
       "h": 1100,
       "title": "Settings"
+    },
+    "vocab-list.dc.html": {
+      "x": 0,
+      "y": 5950,
+      "w": 390,
+      "h": 1150,
+      "title": "Vocabulary · তালিকা"
+    },
+    "vocab-card.dc.html": {
+      "x": 470,
+      "y": 5950,
+      "w": 390,
+      "h": 900,
+      "title": "Vocabulary · Flashcard"
+    },
+    "vocab-quiz.dc.html": {
+      "x": 940,
+      "y": 5950,
+      "w": 390,
+      "h": 980,
+      "title": "Vocabulary · কুইজ"
     }
   },
   "order": [
@@ -99,13 +120,23 @@
     "speaking.dc.html",
     "progress.dc.html",
     "history.dc.html",
-    "settings.dc.html"
+    "settings.dc.html",
+    "vocab-list.dc.html",
+    "vocab-card.dc.html",
+    "vocab-quiz.dc.html"
   ],
   "notes": {
     "t1": {
       "x": 0,
       "y": 40,
       "text": "IELTS Master · Light ও Dark · ৬টি ট্যাব",
+      "kind": "title1",
+      "maxW": 1330
+    },
+    "t2": {
+      "x": 0,
+      "y": 5850,
+      "text": "Vocabulary Builder – নতুন ডিজাইন (নমুনা শব্দ)",
       "kind": "title1",
       "maxW": 1330
     }

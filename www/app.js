@@ -75,7 +75,7 @@ function rHome(){
  fill($('.rl',s),hist().slice(0,3));
  $$('.sec a',s).forEach(function(a){a.onclick=function(e){e.preventDefault();show(/History/.test(a.textContent)?'history':'learn')}});
  $$('.rec .cd',s).forEach(function(c,i){c.onclick=function(){i?openHub():sub(function(){rLessons('para')},1)}});
- var n=LS.get('name','');$('.wl b',s).textContent=n||'আপনার নাম';$('.av',s).textContent=(n||'স').charAt(0);
+ var n=LS.get('name','');$('.wl b',s).textContent=n||'আপনার নাম';paintAv($('.av',s),n);
 }
 function goMod(m){if(m==='Reading')sub(rReading,2);else if(m==='Listening')sub(rListening,2);else if(m==='Writing')sub(rWritingHome,2);else show('speaking',true,rSpeaking,2)}
 
@@ -394,6 +394,28 @@ function rProgress(){
  var nn=$$('.note',s);nn[nn.length-1].style.display='none';var sb=$('.sub',s);sb.textContent='আপনার সব রেকর্ড থেকে';
 }
 
+
+/* ---------- profile picture ---------- */
+function avatar(){return LS.get('avatar','')}
+function paintAv(el,name){var a=avatar();if(a){el.textContent='';el.style.backgroundImage='url('+a+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center'}else{el.style.backgroundImage='';el.textContent=(name||'স').charAt(0)}}
+function pickAvatar(){
+ var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+ inp.onchange=function(){var f=inp.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){var img=new Image();img.onload=function(){cropDlg(img)};img.onerror=function(){toast('ছবিটা খোলা যায়নি')};img.src=fr.result};fr.readAsDataURL(f)};inp.click();
+}
+function cropDlg(img){
+ var S=260,z=1,ox=0,oy=0,base=Math.max(S/img.width,S/img.height);
+ var o=dlg('<b>প্রোফাইল ছবি সেট করুন</b><div class="note">আঙুল দিয়ে ছবি সরান, নিচের স্লাইডার দিয়ে ছোট-বড় করুন</div><div style="display:flex;justify-content:center"><canvas id="cv" width="'+S+'" height="'+S+'" style="width:'+S+'px;height:'+S+'px;border-radius:50%;background:#ddd;touch-action:none;cursor:grab"></canvas></div><input type="range" id="zm" min="1" max="3" step="0.01" value="1" style="width:100%">',function(o){
+  var out=document.createElement('canvas');out.width=out.height=256;draw(out.getContext('2d'),256/S);LS.set('avatar',out.toDataURL('image/jpeg',.85));rSettings();toast('প্রোফাইল ছবি সেভ হয়েছে')},'সেভ করুন');
+ var cv=$('#cv',o),cx=cv.getContext('2d');
+ function lim(){var w=img.width*base*z,h=img.height*base*z;ox=Math.max(-(w-S)/2,Math.min((w-S)/2,ox));oy=Math.max(-(h-S)/2,Math.min((h-S)/2,oy))}
+ function draw(c,k){var w=img.width*base*z*k,h=img.height*base*z*k;c.fillStyle='#fff';c.fillRect(0,0,S*k,S*k);c.drawImage(img,(S*k-w)/2+ox*k,(S*k-h)/2+oy*k,w,h)}
+ function paint(){lim();draw(cx,1)}paint();
+ $('#zm',o).oninput=function(){z=+this.value;paint()};
+ var dr=null;cv.onpointerdown=function(e){dr={x:e.clientX,y:e.clientY,ox:ox,oy:oy};cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=function(e){if(!dr)return;ox=dr.ox+(e.clientX-dr.x);oy=dr.oy+(e.clientY-dr.y);paint()};
+ cv.onpointerup=function(){dr=null};
+}
+
 /* ---------- Settings ---------- */
 function rSettings(){
  var s=$('#s-settings'),rows=$$('.st',s);
@@ -411,6 +433,8 @@ function rSettings(){
   if(n==='ভাষা'||n==='Audio'||n==='About'){r.onclick=function(){toast('শীঘ্রই')}}
   if(/AI ফিডব্যাক চালু/.test(n)){var tg=$('.tg',r);tg.classList.toggle('off',!LS.get('ai',true));r.onclick=function(){LS.set('ai',!LS.get('ai',true));rSettings()}}
  });
+ var pr=$('#avrow');if(!pr){var nr=rows.filter(function(r){return $('b',r).textContent.trim()==='নাম'})[0];pr=document.createElement('div');pr.id='avrow';pr.className='st';pr.innerHTML='<div class="av" style="width:44px;height:44px;font-size:17px"></div><b>প্রোফাইল ছবি</b><span></span>';nr.before(pr)}
+ paintAv($('.av',pr),LS.get('name','')||'স');$('span',pr).textContent=avatar()?'বদলান':'আপলোড করুন';pr.onclick=function(){if(avatar()){dlg('<b>প্রোফাইল ছবি</b>',function(){pickAvatar()},'নতুন ছবি');var o=$$('#app > div').pop();var b=document.createElement('button');b.className='btn o';b.type='button';b.textContent='ছবি সরান';b.style.cssText='color:#DC2626;border-color:#DC2626';b.onclick=function(){LS.set('avatar','');o.remove();rSettings()};$('.cd',o).insertBefore(b,$('.cd>div:last-child',o))}else pickAvatar()};
  // Exam date row (after Target Band)
  var er=$('#exrow');if(!er){var tr=rows.filter(function(r){return $('b',r).textContent.trim()==='Target Band'})[0];er=document.createElement('div');er.id='exrow';er.className='st';er.innerHTML='<b>Exam Date</b><span></span>';tr.after(er)}
  var e=examInfo();$('span',er).textContent=e?fdate(e.date)+' · '+(e.left>0?bn(e.left)+' দিন বাকি':'পেরিয়ে গেছে'):'সেট করুন';

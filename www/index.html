@@ -83,6 +83,15 @@ button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 textarea.ed{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:inherit;font-size:14px;line-height:1.6;border-radius:20px;padding:16px;resize:vertical}
 input.ki{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:12px;padding:10px;font:inherit}
 .scr[hidden]{display:none}
+*{-webkit-tap-highlight-color:transparent}
+button,.chip,.mr,.rr,.tile,.opt,.tab,.st,.cd,.ib,.btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+.cd:focus,.mr:focus,.tile:focus,:focus{outline:none}
+button:active,.mr:active,.tile:active,.st:active,.rr:active{opacity:.7}
+.ct span b{display:inline}
+::selection{background:transparent}
+input,textarea,.ki,.ed{-webkit-user-select:text;user-select:text}
+input::selection,textarea::selection{background:#BFD4FF}
+.cd[style*="line-height:1.7"],.pass{-webkit-user-select:text;user-select:text}
 </style></head>
 <body><div class="app" id="app"><section class="scr" id="s-sub" hidden></section><section class="scr" id="s-home" hidden><div class="in">
 <div class="top"><div class="av">স</div><div class="wl"><small>Welcome back</small><b>আপনার নাম</b></div><button class="ib" type="button" aria-label="খুঁজুন"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
@@ -164,4 +173,4 @@ input.ki{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:
 <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
 </nav></div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ ফিরে যান</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
-<script src="tts-bridge.js?v=1796620677" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="app.js?v=1796620677"></script></body></html>
+<script src="tts-bridge.js?v=1796679655" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="app.js?v=1796679655"></script></body></html>

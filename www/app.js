@@ -97,7 +97,7 @@ function openHub(){openViewer('data/hub.html','Learn Speaking')}
 function openTest(file,title){openViewer('reading/'+file,title)}
 window.addEventListener('message',function(e){var d=e.data;if(!d||!d.imaster)return;
  if(d.imaster==='home'){closeViewer();stack=[];show('home',false)}
- else if(d.imaster==='result'){addHist({mod:'Reading',title:d.title,sub:'Reading',band:Number(d.band)||null,correct:d.correct,total:d.total,wrong:d.total-d.correct,file:d.file,ts:Date.now()});toast('রেজাল্ট সেভ হয়েছে: Band '+(Number(d.band)||0).toFixed(1))}
+ else if(d.imaster==='result'){addHist({mod:'Reading',title:d.title,sub:'Reading',band:Number(d.band)||null,correct:d.correct,total:d.total,wrong:d.total-d.correct,file:d.file,items:d.items||null,ts:Date.now()});toast('রেজাল্ট সেভ হয়েছে: Band '+(Number(d.band)||0).toFixed(1))}
  else if(d.imaster==='speaking'){addHist({mod:'Speaking',title:'Speaking · '+({p1:'Part 1',p2:'Part 2',p3:'Part 3',full:'Full Test',coach:'Coach'}[d.mode]||'Practice'),sub:'AI examiner',band:d.band||null,transcript:d.transcript,text:d.text,ts:Date.now()});toast('ফিডব্যাক হিস্টোরিতে সেভ হয়েছে')}});
 
 /* ---------- Reading ---------- */
@@ -329,19 +329,19 @@ function rVCard(i){
   setTimeout(function(){speak(x.w)},250);
  });
 }
-var VQ={t:'listen',n:0,ok:0,total:10};
+var VQ={t:'listen',n:0,ok:0,total:10,log:[]};
 function rVQuiz(reset){
- var s=$('#s-sub');if(reset===null){VQ.n=0;VQ.ok=0}
+ var s=$('#s-sub');if(reset===null){VQ.n=0;VQ.ok=0;VQ.log=[]}
  loadJS('vocab').then(function(D){
-  if(VQ.n>=VQ.total){s.innerHTML='<div class="in">'+head('কুইজ শেষ','')+'<div class="cd" style="text-align:center;padding:30px"><div class="note">আপনার স্কোর</div><div style="font-size:44px;font-weight:800;color:var(--pr)">'+bn(VQ.ok)+' / '+bn(VQ.total)+'</div></div><button class="btn f" id="ag" type="button">আবার খেলুন</button></div>';wireBack(s);$('#ag',s).onclick=function(){show('sub',false,function(){rVQuiz(null)},1)};addHist({mod:'Vocabulary',title:'Vocabulary কুইজ',sub:'Vocabulary · '+VQ.ok+'/'+VQ.total,correct:VQ.ok,total:VQ.total,wrong:VQ.total-VQ.ok,ts:Date.now()});return}
+  if(VQ.n>=VQ.total){s.innerHTML='<div class="in">'+head('কুইজ শেষ','')+'<div class="cd" style="text-align:center;padding:30px"><div class="note">আপনার স্কোর</div><div style="font-size:44px;font-weight:800;color:var(--pr)">'+bn(VQ.ok)+' / '+bn(VQ.total)+'</div></div><button class="btn f" id="ag" type="button">আবার খেলুন</button></div>';wireBack(s);$('#ag',s).onclick=function(){show('sub',false,function(){rVQuiz(null)},1)};addHist({mod:'Vocabulary',title:'Vocabulary কুইজ',sub:'Vocabulary · '+VQ.ok+'/'+VQ.total,correct:VQ.ok,total:VQ.total,wrong:VQ.total-VQ.ok,qa:VQ.log.slice(),ts:Date.now()});return}
   var x=D[Math.floor(Math.random()*D.length)],opts=[x];while(opts.length<4){var y=D[Math.floor(Math.random()*D.length)];if(opts.indexOf(y)<0)opts.push(y)}
   opts.sort(function(){return Math.random()-.5});var L=VQ.t==='listen';
   s.innerHTML='<div class="in">'+head('কুইজ','শুনুন, তারপর বাছুন · '+bn(VQ.n+1)+' / '+bn(VQ.total))+'<div class="chips"><div class="chip'+(L?' on':'')+'" data-t="listen">শুনে অর্থ</div><div class="chip'+(L?'':' on')+'" data-t="word">অর্থ দেখে শব্দ</div></div>'+
   '<div class="cd" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px"><div class="note">'+(L?'শব্দটা শুনুন':'এই অর্থের শব্দ কোনটা?')+'</div>'+(L?spkb(76,true,'id="qs"'):'<div style="font-size:24px;font-weight:800;text-align:center">'+esc(x.m)+'</div>')+'</div>'+
   '<div style="display:flex;flex-direction:column;gap:10px">'+opts.map(function(o,k){return '<div class="opt" data-k="'+k+'"><u></u>'+esc(L?o.m:o.w)+'</div>'}).join('')+'</div><div id="qr"></div></div>';
-  wireBack(s);$$('.chip',s).forEach(function(c){c.onclick=function(){VQ.t=c.dataset.t;VQ.n=0;VQ.ok=0;rVQuiz()}});
+  wireBack(s);$$('.chip',s).forEach(function(c){c.onclick=function(){VQ.t=c.dataset.t;VQ.n=0;VQ.ok=0;VQ.log=[];rVQuiz()}});
   if(L){$('#qs',s).onclick=function(){speak(x.w)};setTimeout(function(){speak(x.w)},250)}
-  var done=false;$$('.opt',s).forEach(function(o){o.onclick=function(){if(done)return;done=true;var ok=opts[+o.dataset.k]===x;if(ok)VQ.ok++;
+  var done=false;$$('.opt',s).forEach(function(o){o.onclick=function(){if(done)return;done=true;var ok=opts[+o.dataset.k]===x;if(ok)VQ.ok++;VQ.log.push({w:x.w,m:x.m,ok:ok,c:VQ.t==='listen'?opts[+o.dataset.k].m:opts[+o.dataset.k].w});
    $$('.opt',s).forEach(function(e){if(opts[+e.dataset.k]===x){e.style.cssText='border-color:#16A34A;background:rgba(22,163,74,.12)';e.insertAdjacentHTML('beforeend','<b style="margin-left:auto;color:#16A34A">✓</b>')}});
    if(!ok)o.style.cssText='border-color:#DC2626;background:rgba(220,38,38,.1)';
    $('#qr',s).innerHTML='<div class="cd"><b style="color:'+(ok?'#16A34A':'#DC2626')+'">'+(ok?'✓ সঠিক!':'✗ ভুল')+'</b><div class="note" style="margin-top:6px;font-size:13.5px;color:var(--tx)"><b>'+esc(x.w)+'</b> · উচ্চারণ: '+esc(x.p)+' · '+esc(x.m)+'<br>'+hlw(x.e,x.w)+'</div></div><button class="btn f" id="nq" type="button" style="margin-top:10px">পরের প্রশ্ন ›</button>';
@@ -367,11 +367,14 @@ function rDetail(id){
  if(!h){s.innerHTML='<div class="in">'+head('রেকর্ড','')+'<div class="empty">রেকর্ড পাওয়া যায়নি।</div></div>';wireBack(s);return}
  var body='<div class="cd"><div class="band"><div class="bx t"><small>Band</small><b>'+(h.band?h.band.toFixed(1):'—')+'</b></div>'+(h.total?'<div class="bx"><small>সঠিক / ভুল</small><b style="font-size:28px"><span style="color:#16A34A">'+bn(h.correct)+'</span> / <span style="color:#DC2626">'+bn(h.wrong)+'</span></b><span>মোট '+bn(h.total)+'টি প্রশ্ন</span></div>':'<div class="bx"><small>মডিউল</small><b style="font-size:24px">'+esc(h.mod)+'</b></div>')+'</div></div><div class="cd" style="font-size:13.5px;color:var(--mu)">'+esc(h.title)+'<br>তারিখ: '+fdate(h.ts)+' · সময়: '+ftime(h.ts)+'</div>';
  if(h.mod==='Reading'&&h.file)body+='<button class="btn f" id="again" type="button">টেস্টটা আবার দিন</button>';
+ if(h.items){var ks=Object.keys(h.items).sort(function(a,b){return a-b}),ct=ks.filter(function(k){return h.items[k].ok}).length;body+='<div class="sec">প্রশ্ন অনুযায়ী ফলাফল</div><div class="chips"><div class="chip on" data-q="all">সব ('+bn(ks.length)+')</div><div class="chip" data-q="bad">ভুল ('+bn(ks.length-ct)+')</div><div class="chip" data-q="ok">সঠিক ('+bn(ct)+')</div></div><div class="cd rl" id="qlist">'+ks.map(function(k){var it=h.items[k];return '<div class="rr" data-ok="'+(it.ok?1:0)+'" style="align-items:flex-start"><div class="ic" style="width:36px;height:36px;border-radius:10px;background:'+(it.ok?'rgba(22,163,74,.15)':'rgba(220,38,38,.12)')+';color:'+(it.ok?'#16A34A':'#DC2626')+';font-weight:800;font-size:15px">'+(it.ok?'✓':'✗')+'</div><div class="ct"><b>Q'+k+'</b><span style="display:block;margin-top:2px">আপনার উত্তর: <b style="color:'+(it.ok?'#16A34A':'#DC2626')+'">'+esc(it.yours||'(উত্তর দেননি)')+'</b></span>'+(it.ok?'':'<span style="display:block">সঠিক উত্তর: <b style="color:#16A34A">'+esc(it.show)+'</b></span>')+'</div></div>'}).join('')+'</div>'}else if(h.mod==='Reading')body+='<div class="note">এই পুরনো রেকর্ডে প্রশ্নভিত্তিক বিবরণ সেভ করা নেই। নতুন টেস্ট দিলে দেখা যাবে।</div>';
+ if(h.qa){body+='<div class="sec">প্রশ্ন অনুযায়ী ফলাফল</div><div class="cd rl">'+h.qa.map(function(it,i){return '<div class="rr" style="align-items:flex-start"><div class="ic" style="width:36px;height:36px;border-radius:10px;background:'+(it.ok?'rgba(22,163,74,.15)':'rgba(220,38,38,.12)')+';color:'+(it.ok?'#16A34A':'#DC2626')+';font-weight:800">'+(it.ok?'✓':'✗')+'</div><div class="ct"><b>'+esc(it.w)+'</b><span style="display:block">সঠিক: '+esc(it.m)+'</span>'+(it.ok?'':'<span style="display:block">আপনার উত্তর: <b style="color:#DC2626">'+esc(it.c)+'</b></span>')+'</div></div>'}).join('')+'</div>'}
  if(h.mod==='Writing'){body+='<div class="cd"><b style="font-size:14px">প্রশ্ন</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px">'+esc(h.q||'')+'</div></div><div class="cd"><b style="font-size:14px">আপনার উত্তর</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px;line-height:1.6">'+md(h.essay||'')+'</div></div>'+(h.fb?fbHTML(h.fb):'')}
  if(h.mod==='Speaking'){body+='<div class="cd"><b style="font-size:14px">ফিডব্যাক</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px;line-height:1.6">'+md(h.text||'')+'</div></div><div class="cd"><b style="font-size:14px">আপনার কথা (ট্রান্সক্রিপ্ট)</b><div class="note" style="margin-top:6px;line-height:1.6">'+md((h.transcript||[]).join('\n'))+'</div></div>'}
  body+='<button class="btn o" id="del" type="button" style="color:#DC2626;border-color:#DC2626">রেকর্ড মুছুন</button>';
  s.innerHTML='<div class="in">'+head('রেকর্ডের বিস্তারিত',esc(h.mod))+body+'</div>';wireBack(s);
  var a=$('#again',s);if(a)a.onclick=function(){openTest(h.file,h.title)};
+ $$('[data-q]',s).forEach(function(c){c.onclick=function(){$$('[data-q]',s).forEach(function(x){x.classList.remove('on')});c.classList.add('on');$$('#qlist .rr',s).forEach(function(r){r.style.display=(c.dataset.q==='all'||(c.dataset.q==='ok')===(r.dataset.ok==='1'))?'':'none'})}});
  $('#del',s).onclick=function(){if(confirm('এই রেকর্ড মুছবেন?')){LS.set('hist',LS.get('hist',[]).filter(function(x){return x.id!==id}));back()}};
 }
 
@@ -445,8 +448,16 @@ function rSettings(){
 }
 function theme(){var t=LS.get('theme','auto'),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);$('#app').classList.toggle('dk',d);document.body.classList.toggle('dk',d);var m=$('meta[name=theme-color]');if(m)m.content=d?'#0B1220':'#2563EB'}
 theme();
-document.addEventListener('keydown',function(e){if(e.key==='Escape')back()});
-document.addEventListener('backbutton',function(){if(!$('#viewer').hidden)closeViewer();else if(stack.length)back();else if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.exitApp()});
+function goBack(){
+ if(!$('#viewer').hidden){closeViewer();return true}
+ if($('[data-ok]')&&document.querySelector('#app > div[style*="z-index:40"]')){document.querySelector('#app > div[style*="z-index:40"]').remove();return true}
+ if(stack.length){back();return true}
+ if(cur.id!=='home'){show('home',false);return true}
+ return false}
+try{history.pushState({im:1},'')}catch(e){}
+window.addEventListener('popstate',function(){if(goBack()){try{history.pushState({im:1},'')}catch(e){}}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')goBack()});
+document.addEventListener('backbutton',function(){if(!goBack()){if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.exitApp()}});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 show('home',false);
 })();

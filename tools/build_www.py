@@ -31,6 +31,15 @@ button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 textarea.ed{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:inherit;font-size:14px;line-height:1.6;border-radius:20px;padding:16px;resize:vertical}
 input.ki{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:12px;padding:10px;font:inherit}
 .scr[hidden]{display:none}
+*{-webkit-tap-highlight-color:transparent}
+button,.chip,.mr,.rr,.tile,.opt,.tab,.st,.cd,.ib,.btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+.cd:focus,.mr:focus,.tile:focus,:focus{outline:none}
+button:active,.mr:active,.tile:active,.st:active,.rr:active{opacity:.7}
+.ct span b{display:inline}
+::selection{background:transparent}
+input,textarea,.ki,.ed{-webkit-user-select:text;user-select:text}
+input::selection,textarea::selection{background:#BFD4FF}
+.cd[style*="line-height:1.7"],.pass{-webkit-user-select:text;user-select:text}
 '''
 import time
 VER=str(int(time.time()))

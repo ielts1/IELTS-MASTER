@@ -1,7 +1,7 @@
 /* IELTS Master - cloud save (Firestore) + admin data. Needs auth.js (firebase) first. */
 (function(){
 'use strict';
-var ADMIN='sagarpaulsagar07@gmail.com';
+var ADMIN='ieltsmasterhelprep@gmail.com';
 var db=null,uid=null,timers={},synced={},ready=false;
 function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function jp(s,d){try{return s==null?d:JSON.parse(s)}catch(e){return d}}

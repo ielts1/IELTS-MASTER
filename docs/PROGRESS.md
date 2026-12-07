@@ -38,3 +38,4 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 
 - 2026-12-07: Speaking Teacher mode now shows in-place corrected answer (red) ; Key button removed from Speaking. Vocabulary Builder design (list/flashcard/quiz) added to canvas, files in designs/plan-v1/vocab-*.dc.html. Waiting: owner approval + PDF (word, Bangla pronunciation, Bangla meaning, English example) to import.
 - 2026-12-07: Vocabulary Builder built in app (design 1 card list + flashcard + quiz + TTS), data in www/data/vocab.js (6 SAMPLE words, set window.D_vocab_sample=false when real PDF data is imported; format {w,p,m,e}). Also fixed back-stack bug in lesson prev/next.
+- 2026-12-07: Vocabulary imported from owner list (docs/vocab-source/original-2500.txt: 2500 entries, 1638 unique after removing duplicates) into www/data/vocab.js. Grok had added 98 words earlier; all 98 verified identical to source. Parser kept in tools? (see tmp parse logic: formats A/B/C).

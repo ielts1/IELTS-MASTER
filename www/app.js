@@ -38,7 +38,7 @@ $$('nav .tab').forEach(function(t,k){t.onclick=function(){stack=[];show(ORDER[k]
 function render(id){var f={home:rHome,learn:rLearn,progress:rProgress,history:rHistory,settings:rSettings,practice:rPractice}[id];if(f)f()}
 
 /* ---------- history ---------- */
-function hist(){return LS.get('hist',[]).filter(function(h){return h.ts})}
+function hist(){return LS.get('hist',[]).filter(function(h){return h.ts&&!/শুরু করা হয়েছে/.test(h.sub||'')})}
 function addHist(h){h.id=Date.now()+'_'+Math.floor(Math.random()*1000);var a=LS.get('hist',[]);a.unshift(h);LS.set('hist',a.slice(0,300));var d=LS.get('days',[]),t=today();if(d.indexOf(t)<0){d.push(t);LS.set('days',d)}}
 function avg(m){var a=hist().filter(function(h){return h.band&&(!m||h.mod===m)}).map(function(h){return h.band});return a.length?Math.round(a.reduce(function(x,y){return x+y},0)/a.length*2)/2:null}
 function streak(){var d=LS.get('days',[]),n=0,x=new Date();function s(){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
@@ -77,12 +77,12 @@ function rHome(){
  $$('.rec .cd',s).forEach(function(c,i){c.onclick=function(){i?openHub():sub(function(){rLessons('para')},1)}});
  var n=LS.get('name','');$('.wl b',s).textContent=n||'আপনার নাম';$('.av',s).textContent=(n||'স').charAt(0);
 }
-function goMod(m){if(m==='Reading')sub(rReading,2);else if(m==='Listening')sub(rListening,2);else if(m==='Writing')sub(rWritingHome,2);else sub(rSpeaking,2)}
+function goMod(m){if(m==='Reading')sub(rReading,2);else if(m==='Listening')sub(rListening,2);else if(m==='Writing')sub(rWritingHome,2);else show('speaking',true,rSpeaking,2)}
 
 /* ---------- practice ---------- */
 (function(){var s=$('#s-practice');$$('.mod .mr',s).forEach(function(r,i){r.onclick=function(){goMod(['Listening','Reading','Writing','Speaking'][i])}});
  $('.mock .btn',s).onclick=function(){toast('Full Mock Test শীঘ্রই আসছে – আপাতত চারটি মডিউল আলাদা দিন')};
- var cd=$$('.cd',s).filter(function(c){return /AI পার্টনার/.test(c.textContent)})[0];if(cd)cd.onclick=function(){sub(rSpeaking,2)};
+ var cd=$$('.cd',s).filter(function(c){return /AI পার্টনার/.test(c.textContent)})[0];if(cd)cd.onclick=function(){show('speaking',true,rSpeaking,2)};
  $$('.chip',s).forEach(function(c){c.onclick=function(){$$('.chip',s).forEach(function(x){x.classList.remove('on')});c.classList.add('on')}})})();
 function rPractice(){
  var s=$('#s-practice'),last=hist().filter(function(h){return h.mod==='Reading'&&h.file})[0],cd=$$('.cd',s).filter(function(c){return /Full Test 11/.test(c.textContent)||c.dataset.cont})[0];

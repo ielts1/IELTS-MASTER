@@ -120,10 +120,38 @@ function rListening(){
 }
 
 /* ---------- Gemini ---------- */
+var _cand=null;
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function friendly(e){var m=String(e&&e.message||e);if(/high demand|overload|UNAVAILABLE|503|busy/i.test(m))return 'Gemini সার্ভারে এখন চাপ বেশি (সাময়িক)। ১–২ মিনিট পর আবার চেষ্টা করুন।';if(/API key|invalid|PERMISSION|403|401/i.test(m))return 'API key ঠিক নেই বা অনুমতি নেই: '+m.slice(0,120);if(/quota|429|RESOURCE/i.test(m))return 'ব্যবহারের সীমা শেষ (quota)। কিছুক্ষণ পর চেষ্টা করুন।';if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'ইন্টারনেট সংযোগ দেখুন';return m.slice(0,200)}
+function candidates(k){
+ if(_cand)return Promise.resolve(_cand);
+ return fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}}).then(function(r){return r.json().then(function(j){
+  if(r.status===400||r.status===401||r.status===403){var e=new Error((j.error&&j.error.message)||('HTTP '+r.status));e.fatal=true;throw e}
+  var c=(j.models||[]).filter(function(m){return (m.supportedGenerationMethods||[]).indexOf('generateContent')>=0&&/gemini-[\d.]+-flash/.test(m.name)&&!/image|tts|live|audio|embed|robot|computer|thinking|exp|vision/.test(m.name)}).map(function(m){return {n:m.name.replace('models/',''),v:parseFloat((m.name.match(/gemini-([\d.]+)/)||[0,0])[1]),lite:/lite/.test(m.name)?1:0,pre:/preview/.test(m.name)?1:0}});
+  c.sort(function(x,y){return (y.v-x.v)||(y.lite-x.lite)||(x.pre-y.pre)});
+  var lite=c.filter(function(x){return x.lite})[0],top=c[0],first=(lite&&top&&lite.v>=top.v-0.5)?lite:top,out=[];
+  if(first)out.push(first.n);c.forEach(function(x){if(out.indexOf(x.n)<0)out.push(x.n)});
+  if(!out.length)out=[MODEL_DEF];_cand=out.slice(0,5);return _cand})}).catch(function(e){if(e.fatal)throw e;_cand=[MODEL_DEF,'gemini-2.5-flash'];return _cand});
+}
 function gem(prompt,img){
- var k=getKey();if(!k)return Promise.reject(new Error('Settings এ Gemini API Key দিন'));
- var m=LS.get('model',MODEL_DEF),parts=[{text:prompt}];if(img)parts.push({inlineData:img});
- return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:parts}]})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message);return j.candidates[0].content.parts.map(function(p){return p.text||''}).join('')});
+ var k=getKey();if(!k)return Promise.reject(new Error('আগে Settings এ গিয়ে Gemini API key দিন।'));
+ return candidates(k).catch(function(e){throw new Error(friendly(e))}).then(function(list){
+  var pm=LS.get('model','');if(pm&&list.indexOf(pm)<0)list=[pm].concat(list);
+  var parts=img?[{inline_data:{mime_type:img.mimeType,data:img.data}},{text:prompt}]:[{text:prompt}],last=null;
+  function getT(j){return ((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(function(p){return !p.thought}).map(function(p){return p.text||''}).join('')}
+  function attempt(mi,lvs,li,at){
+   if(mi>=list.length)return Promise.reject(new Error(friendly(last||new Error('অজানা সমস্যা'))));
+   var lv=lvs[li],gc={maxOutputTokens:3000};if(lv)gc.thinkingConfig={thinkingLevel:lv};
+   return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+list[mi]+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:gc})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+    if(r.ok){var t=getT(j);if(t)return t;last=new Error('খালি উত্তর');return attempt(mi+1,lvs,0,0)}
+    var msg=(j.error&&j.error.message)||('HTTP '+r.status);last=new Error(msg);
+    if(r.status===400&&/think|level/i.test(msg)&&lv)return attempt(mi,lvs,li+1,0);
+    if(r.status===401||r.status===403||/API key not valid|API_KEY_INVALID/i.test(msg))return Promise.reject(new Error(friendly(last)));
+    if((/high demand|overload|unavailable|try again/i.test(msg)||r.status===503||r.status===429)&&at===0)return sleep(2500).then(function(){return attempt(mi,lvs,li,1)});
+    return attempt(mi+1,lvs,0,0)})},function(e){last=e;return attempt(mi+1,lvs,0,0)});
+  }
+  return attempt(0,['low',null],0,0);
+ });
 }
 function jparse(t){var m=t.match(/\{[\s\S]*\}/);return JSON.parse(m[0])}
 function imgData(url){return fetch(url).then(function(r){return r.blob()}).then(function(b){return new Promise(function(res){var f=new FileReader();f.onload=function(){res({mimeType:b.type||'image/png',data:String(f.result).split(',')[1]})};f.readAsDataURL(b)})}).catch(function(){return null})}

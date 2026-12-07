@@ -50,7 +50,7 @@ input{flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid var(--
 <button class="b g" id="rp" disabled aria-label="প্রশ্নটা আবার শুনুন">🔊 আবার শুনুন</button>
 <button class="b g" id="done" disabled>উত্তর শেষ ✓</button>
 <button class="b g" id="prep" hidden>⏱ প্রস্তুতি শুরু</button>
-<span id="tm"></span>
+<button class="b g" id="rt" hidden>🔁 আবার বলুন</button><button class="b g" id="nx" hidden>⏭ স্কিপ / পরের প্রশ্ন</button><span id="tm"></span>
 </div>
 <div class="row"><input id="txt" placeholder="টাইপ করুন বা কিবোর্ডের 🎤 দিয়ে বলুন…"><button class="b g" id="snd">পাঠান</button></div>
 <div class="row" style="margin-top:12px">
@@ -204,14 +204,14 @@ function seed(k){
 const ch=$('#chips');for(const k in MODES){const b=document.createElement('button');b.className='chip';b.textContent=MODES[k][0];b.onclick=()=>start(k,b);ch.appendChild(b)}
 // Teacher mode as an extra toggle-less chip
 {const b=document.createElement('button');b.className='chip';b.textContent='Teacher মোড';b.onclick=()=>start('coach',b);ch.appendChild(b);
-MODES.coach=["Teacher","Teacher mode. Ask one Part 1/2/3 style question at a time, starting easy and varying topics (use a CARD for Part 2 style questions). After each answer give TIP in Bengali: 2-3 short points on grammar, vocabulary and fluency, one better model sentence in English, and one useful phrase to practise. Then SAY the next question."]}
+MODES.coach=["Teacher","You are a kind, patient IELTS Speaking TEACHER (not an examiner). Plain text only, no markdown. FIRST TURN: reply exactly 'SAY: <one easy Part 1 style question>'. Never use cue cards. When the candidate answers, reply with EXACTLY these labelled lines and nothing else:\nMARKED: the candidate's answer copied word for word, with every wrong, unnatural or weak word or phrase wrapped in [[double square brackets]]. If nothing is wrong use no brackets.\nCORRECT: a corrected, natural Band 7 version of the same answer in English (2-4 sentences).\nTIP: in simple Bengali, go through each mistake: what was wrong, why, and how to say it. Start with 'তুমি এরকম বলতে পারো:' and a short model sentence. If the answer was already good, praise in Bengali and give one way to make it even better.\nNEXT: the next question (vary topics, mix Part 1 and Part 3 style, getting a little harder).\nIf the candidate message starts with [SKIP], leave out MARKED and give: CORRECT: a model answer to the last question (2-4 sentences). TIP: Bengali explanation of the key phrases. NEXT: the next question. If the candidate answers the same question again (retry), evaluate the new answer in the same format."]}
 
 function st(t){$('#st').textContent=t}
 function add(cls,who,txt){const d=document.createElement('div');d.className='m '+cls;const b=document.createElement('b');b.textContent=who;d.appendChild(b);if(txt)d.appendChild(document.createTextNode(txt));$('#log').appendChild(d);d.scrollIntoView({block:'nearest'});return d}
-function reset(){gen++;lastSay='';try{$('#rp').disabled=true}catch(e){}stopL();stopSpeak();clearInterval(tI);$('#tm').textContent='';$('#log').innerHTML='';$('#rep').textContent='';msgs=[];tr=[];buf='';over=false;phase='';busy=false;$('#prep').hidden=true;$('#live').textContent=''}
+function reset(){gen++;pendingNext=null;lastQ='';try{$('#rt').hidden=true;$('#nx').hidden=true}catch(e){}lastSay='';try{$('#rp').disabled=true}catch(e){}stopL();stopSpeak();clearInterval(tI);$('#tm').textContent='';$('#log').innerHTML='';$('#rep').textContent='';msgs=[];tr=[];buf='';over=false;phase='';busy=false;$('#prep').hidden=true;$('#live').textContent=''}
 function start(k,btn){
  if(!KEY){$('#setup').hidden=false;st('আগে API key দিন।');return}
- reset();mode=k;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===btn));
+ reset();mode=k;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===btn));if(k==='coach'){$('#rt').hidden=false;$('#nx').hidden=false}
  $('#mic').disabled=false;$('#done').disabled=false;$('#fb').disabled=false;
  msgs=[{role:'user',content:'Begin the session now. '+seed(k)}];turn()}
 $('#rs').onclick=()=>{reset();mode=null;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));$('#mic').disabled=true;$('#done').disabled=true;st('কল শেষ। নতুন মোড বেছে নিন।')};
@@ -257,8 +257,9 @@ async function api(model,system,messages,max){
 async function turn(){
  busy=true;const g=gen;st('এক্সামিনার ভাবছেন…');
  try{
-  const txt=await api(FAST_MODEL,BASE+'\n\nMODE: '+MODES[mode][1],msgs,1500);
+  const txt=await api(FAST_MODEL,mode==='coach'?MODES.coach[1]:BASE+'\n\nMODE: '+MODES[mode][1],msgs,1500);
   if(g!==gen)return;
+  if(mode==='coach'&&/MARKED:|CORRECT:|NEXT:/.test(txt)){coachFB(txt,g);return}
   let txt0=txt;
   if((mode==='p2'||mode==='full'||mode==='coach')&&/CARD:/.test(txt0)){if(!CUR)pickCard();txt0=txt0.replace(/CARD:[\s\S]*?(?=\n\s*(?:SAY|TIP):|$)/,'CARD: '+cardStr(CUR)+'\n')}
   msgs.push({role:'assistant',content:txt0});
@@ -269,9 +270,28 @@ async function turn(){
   if(card){const parts=card.split('|').map(s=>s.trim());const d=add('card','📝 Cue Card','');const h=document.createElement('div');h.textContent=parts[0];const ul=document.createElement('ul');parts.slice(1).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});d.appendChild(h);d.appendChild(ul);if(mode==='coach')CUR=null;phase='prepwait';$('#prep').hidden=false}
   tr.push('Examiner: '+say+(card?' [cue card: '+card+']':''));addReplay(add('','Examiner',say),say);
   over=/that is the end|test is over|we have finished/i.test(say);
-  busy=false;speak(say,g);
+  if(mode==='coach')lastQ=say;busy=false;speak(say,g);
  }catch(e){busy=false;st((e.status===400||e.status===401||e.status===403)?'API key কাজ করছে না ('+e.message.slice(0,80)+')। “🔑 Key” চেপে ঠিক key দিন।':e.status===429?'একটু অপেক্ষা করে আবার চেষ্টা করুন।':'সমস্যা: '+e.message)}}
 
+
+let lastQ='',pendingNext=null;
+function sect(t,k,o){const m=t.match(new RegExp(k+':\\s*([\\s\\S]*?)(?=\\n\\s*(?:MARKED|CORRECT|TIP|NEXT|SAY):|$)'));return m?m[1].trim():''}
+function coachFB(txt,g){
+ msgs.push({role:'assistant',content:txt});
+ const mk=sect(txt,'MARKED'),co=sect(txt,'CORRECT'),tip=sect(txt,'TIP'),nx=sect(txt,'NEXT');
+ if(mk){const d=add('you','আপনার উত্তর (ভুলগুলো লাল)','');mk.split(/(\[\[[\s\S]*?\]\])/).forEach(p=>{if(/^\[\[/.test(p)){const b=document.createElement('strong');b.style.cssText='color:#dc2626;font-weight:800;display:inline;font-size:inherit;margin:0';b.textContent=p.slice(2,-2);d.appendChild(b)}else d.appendChild(document.createTextNode(p))})}
+ if(co){addReplay(add('tip','✅ সঠিক উত্তর',co),co)}
+ if(tip)add('tip','💡 ব্যাখ্যা',tip);
+ tr.push('Teacher feedback: '+(mk||'')+' | correct: '+co);
+ pendingNext=nx||null;busy=false;
+ $('#rt').hidden=false;$('#nx').hidden=false;
+ st('সঠিক উত্তরটা শুনুন। “আবার বলুন” চাপুন চেষ্টা করতে, অথবা “পরের প্রশ্ন”।');
+ if(co)voice(co,()=>{}); }
+function askNext(){
+ if(!mode||busy)return;stopSpeak();stopL();
+ if(pendingNext){const q=pendingNext;pendingNext=null;lastQ=q;tr.push('Teacher: '+q);addReplay(add('','Teacher',q),q);speak(q,gen);return}
+ msgs.push({role:'user',content:'[SKIP] I want to skip this question.'});add('you','আপনি','[স্কিপ করলেন]');turn()}
+function retryQ(){if(!mode||busy||!lastQ)return;stopSpeak();stopL();pendingNext=pendingNext;speak(lastQ,gen)}
 function voice(t,done){
  let fin=false;const end=()=>{if(fin)return;fin=true;done&&done()};
  const nt=NTTS();
@@ -373,7 +393,7 @@ function send(){
  buf='';$('#txt').value='';$('#live').textContent='';clearInterval(tI);$('#tm').textContent='';if(phase==='p2speak'||phase==='prepwait')phase='';
  add('you','আপনি',t);tr.push('Candidate: '+t);msgs.push({role:'user',content:t});turn()}
 $('#mic').onclick=()=>{if(!mode||busy)return;stopSpeak();listening?stopMic():startL()};
-$('#rp').onclick=()=>replay();
+$('#rp').onclick=()=>replay();$('#rt').onclick=retryQ;$('#nx').onclick=askNext;
 $('#done').onclick=finishAndSend;$('#snd').onclick=()=>{stopSpeak();finishAndSend()};
 $('#txt').addEventListener('keydown',e=>{if(e.key==='Enter')$('#snd').click()});
 $('#prep').onclick=()=>{$('#prep').hidden=true;stopL();phase='prep';let s=60;const g=gen;

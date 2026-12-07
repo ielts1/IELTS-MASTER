@@ -384,7 +384,7 @@ $('#fb').onclick=async()=>{
  if(tr.length<2)return st('আগে কিছু কথা বলুন।');
  $('#rep').textContent='ফিডব্যাক তৈরি হচ্ছে…';stopL();stopSpeak();
  const sys='You are an expert IELTS Speaking examiner and teacher. Based ONLY on the transcript (speech-to-text, so you cannot judge real pronunciation; say so briefly), write feedback in simple Bengali with English examples. Plain text, no markdown symbols. Include: 1) Estimated band (0-9, halves) for Fluency & Coherence, Lexical Resource, Grammatical Range & Accuracy, Pronunciation (rough guess), and overall. 2) Strengths. 3) Top 5 mistakes quoted from the candidate with corrections. 4) Better vocabulary/phrases to use. 5) Three concrete practice tasks for next time.';
- try{$('#rep').textContent=await api(SMART_MODEL,sys,[{role:'user',content:'TRANSCRIPT:\n'+tr.join('\n')}],3000)}
+ try{const _t=await api(SMART_MODEL,sys,[{role:'user',content:'TRANSCRIPT:\n'+tr.join('\n')}],3000);$('#rep').textContent=_t;try{const _m=_t.match(/(?:overall|ওভারঅল|সামগ্রিক)[^0-9]{0,40}([0-9](?:\.5)?)/i)||_t.match(/([0-9](?:\.5)?)\s*$/m);if(PAR)PAR.postMessage({imaster:'speaking',mode:mode,transcript:tr.slice(),text:_t,band:_m?parseFloat(_m[1]):null},'*')}catch(_e){}}
  catch(e){$('#rep').textContent='ফিডব্যাক আনা যায়নি: '+e.message}};
 if(TTS)TTS.getVoices();
 window.addEventListener('pagehide',()=>{try{stopL();stopSpeak()}catch(e){}});

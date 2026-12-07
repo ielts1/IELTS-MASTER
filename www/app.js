@@ -2,175 +2,335 @@
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var LS={get:function(k,d){try{var v=localStorage.getItem('im_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem('im_'+k,JSON.stringify(v))}catch(e){}}};
+function getKey(){try{return localStorage.getItem('ielts_gkey')||''}catch(e){return ''}}
+function setKey(v){try{localStorage.setItem('ielts_gkey',v)}catch(e){}}
+var MODEL_DEF='gemini-3.8-flash';
 var ORDER=['home','learn','practice','progress','history','settings'];
-var NOTAB=['reading','listening','speaking'];
-var cur='home',stack=[];
-function toast(m){var t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:12px;font:600 13px sans-serif;z-index:50;max-width:80%;text-align:center';document.body.appendChild(t);setTimeout(function(){t.remove()},2400)}
-function show(id,push){
- if(push!==false&&cur!==id)stack.push(cur);
+var NOTAB=['speaking'];
+var cur={id:'home',fn:null,tab:0},stack=[];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function md(s){return esc(s).replace(/\*\*([\s\S]+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+function toast(m){var t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:12px;font:600 13px sans-serif;z-index:60;max-width:80%;text-align:center';document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+var loaded={};
+function loadJS(n){return new Promise(function(res,rej){if(loaded[n])return res(window['D_'+n]);var s=document.createElement('script');s.src='data/'+n+'.js';s.onload=function(){loaded[n]=1;res(window['D_'+n])};s.onerror=function(){rej(new Error('ডেটা লোড হয়নি'))};document.head.appendChild(s)})}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+var BN='০১২৩৪৫৬৭৮৯';function bn(n){return String(n).replace(/\d/g,function(d){return BN[d]})}
+function fdate(ts){return new Date(ts).toLocaleDateString('bn-BD',{day:'numeric',month:'short',year:'numeric'})}
+function ftime(ts){return new Date(ts).toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'})}
+var BACKSVG='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+function head(t,s){return '<div class="top"><button class="ib" data-back type="button" aria-label="পেছনে">'+BACKSVG+'</button><div class="wl"><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</div></div>'}
+function wireBack(r){$$('[data-back]',r).forEach(function(b){b.onclick=back})}
+
+/* ---------- navigation ---------- */
+function show(id,push,fn,tab){
+ if(push!==false&&(cur.id!==id||cur.fn!==fn))stack.push(cur);
+ var ti=tab!=null?tab:(ORDER.indexOf(id)>=0?ORDER.indexOf(id):cur.tab);
+ cur={id:id,fn:fn||null,tab:ti};
  $$('.scr').forEach(function(s){s.hidden=s.id!=='s-'+id});
- cur=id;var i=ORDER.indexOf(id);
- $$('nav .tab').forEach(function(t,k){t.classList.toggle('on',k===i)});
+ $$('nav .tab').forEach(function(t,k){t.classList.toggle('on',k===ti)});
  $('nav').style.display=NOTAB.indexOf(id)>=0?'none':'';
- window.scrollTo(0,0);render(id);
+ window.scrollTo(0,0);
+ if(fn)fn();else render(id);
 }
-function back(){show(stack.length?stack.pop():'home',false)}
+function back(){var p=stack.pop();if(!p)p={id:'home',fn:null,tab:0};show(p.id,false,p.fn,p.tab)}
+function sub(fn,tab){show('sub',true,fn,tab)}
 $$('nav .tab').forEach(function(t,k){t.onclick=function(){stack=[];show(ORDER[k],false)}});
+function render(id){var f={home:rHome,learn:rLearn,progress:rProgress,history:rHistory,settings:rSettings,practice:rPractice}[id];if(f)f()}
 
-/* ---------- history / stats ---------- */
-function hist(){return LS.get('hist',[])}
-function addHist(h){var a=hist();a.unshift(h);LS.set('hist',a.slice(0,300));var d=LS.get('days',[]),t=new Date().toISOString().slice(0,10);if(d.indexOf(t)<0){d.push(t);LS.set('days',d)}}
-function fdate(ts){return new Date(ts).toLocaleDateString('bn-BD',{day:'numeric',month:'short'})}
+/* ---------- history ---------- */
+function hist(){return LS.get('hist',[]).filter(function(h){return h.ts})}
+function addHist(h){h.id=Date.now()+'_'+Math.floor(Math.random()*1000);var a=LS.get('hist',[]);a.unshift(h);LS.set('hist',a.slice(0,300));var d=LS.get('days',[]),t=today();if(d.indexOf(t)<0){d.push(t);LS.set('days',d)}}
 function avg(m){var a=hist().filter(function(h){return h.band&&(!m||h.mod===m)}).map(function(h){return h.band});return a.length?Math.round(a.reduce(function(x,y){return x+y},0)/a.length*2)/2:null}
-function streak(){var d=LS.get('days',[]),n=0,x=new Date();for(;;){var s=x.toISOString().slice(0,10);if(d.indexOf(s)>=0){n++;x.setDate(x.getDate()-1)}else if(n===0){x.setDate(x.getDate()-1);if(d.indexOf(x.toISOString().slice(0,10))<0)break}else break}return n}
-function histRow(h){return '<div class="rr"><div class="ct"><b>'+h.title+'</b><span>'+fdate(h.ts)+' · '+h.sub+'</span></div>'+(h.band?'<div class="bd">'+h.band.toFixed(1)+'</div>':'')+'</div>'}
-function fill(el,rows){el.innerHTML=rows.length?rows.map(histRow).join(''):'<div class="empty">এখনও কোনো রেকর্ড নেই। একটা টেস্ট শুরু করুন।</div>'}
+function streak(){var d=LS.get('days',[]),n=0,x=new Date();function s(){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
+ if(d.indexOf(s())<0)x.setDate(x.getDate()-1);while(d.indexOf(s())>=0){n++;x.setDate(x.getDate()-1)}return n}
+setInterval(function(){if(document.hidden)return;var m=LS.get('study',{}),t=today();m[t]=(m[t]||0)+0.5;LS.set('study',m);var d=LS.get('days',[]);if(d.indexOf(t)<0&&m[t]>=2){d.push(t);LS.set('days',d)}},30000);
+function studyToday(){return Math.floor((LS.get('study',{})[today()]||0))}
+function hm(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h?(bn(h)+' ঘ. '+(r?bn(r)+' মি.':'')):bn(r)+' মি.'}
+function histRow(h){return '<div class="rr" data-h="'+h.id+'" style="cursor:pointer"><div class="ct"><b>'+esc(h.title)+'</b><span>'+fdate(h.ts)+' · '+esc(h.sub||'')+'</span></div>'+(h.band?'<div class="bd">'+h.band.toFixed(1)+'</div>':'')+'</div>'}
+function wireHist(r){$$('[data-h]',r).forEach(function(e){e.onclick=function(){var id=e.dataset.h;sub(function(){rDetail(id)},4)}})}
+function fill(el,rows){el.innerHTML=rows.length?rows.map(histRow).join(''):'<div class="empty">এখনও কোনো রেকর্ড নেই। একটা টেস্ট শেষ করলে এখানে দেখা যাবে।</div>';wireHist(el)}
 
-/* ---------- renderers ---------- */
-function render(id){
- var f={home:rHome,progress:rProgress,history:rHistory,settings:rSettings,reading:rReading,listening:rListening,writing:rWriting,speaking:rSpeaking,learn:rLearn,practice:function(){}}[id];if(f)f()}
+/* ---------- dialogs ---------- */
+function dlg(html,onok,okText){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center';
+ o.innerHTML='<div class="cd" style="width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px;display:flex;flex-direction:column;gap:12px">'+html+'<div style="display:flex;gap:10px"><button class="btn o" type="button" data-x>বাতিল</button><button class="btn" type="button" data-ok style="flex:1">'+(okText||'সেভ')+'</button></div></div>';
+ $('#app').appendChild(o);function close(){o.remove()}
+ $('[data-x]',o).onclick=close;o.onclick=function(e){if(e.target===o)close()};$('[data-ok]',o).onclick=function(){if(onok(o)!==false)close()};return o}
+
+/* ---------- home ---------- */
+function examInfo(){var d=LS.get('exam','');if(!d)return null;var left=Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/864e5);return {date:d,left:left}}
 function rHome(){
  var s=$('#s-home'),b=$$('.band .bx b',s),tg=LS.get('target',7);b[0].textContent=tg.toFixed(1);var o=avg();b[1].textContent=o?o.toFixed(1):'—';
  var h=$('.hint',s);if(h)h.style.display='none';
- var g=LS.get('goal',90),sm=$$('.two .sm',s);$('b',sm[0]).textContent='0 / '+g+' মি.';$('.pb i',sm[0]).style.width='0';
- var st=streak();$('b',sm[1]).textContent=st+' দিন';$('.pb i',sm[1]).style.width=Math.min(100,st*14)+'%';
- var last=hist()[0],cc=$$('.cd',s).filter(function(c){return $('.cont',c)})[0];
- if(last){$('.ct b',cc).textContent='Continue · '+last.title;$('.ct span',cc).textContent=last.sub}else{$('.ct b',cc).textContent='শুরু করুন';$('.ct span',cc).textContent='Practice থেকে একটা টেস্ট বেছে নিন'}
- $('.btn',cc).onclick=function(){show('practice')};
+ var g=LS.get('goal',90),sm=$$('.two .sm',s),st=studyToday();$('b',sm[0]).textContent=hm(st)+' / '+hm(g);$('.pb i',sm[0]).style.width=Math.min(100,st/g*100)+'%';
+ var sk=streak();$('b',sm[1]).textContent=bn(sk)+' দিন';$('.pb i',sm[1]).style.width=Math.min(100,sk*14)+'%';
+ var ex=$('#exc');if(!ex){ex=document.createElement('div');ex.id='exc';ex.className='cd';ex.style.cursor='pointer';$('.band',s).parentNode.after(ex)}
+ var e=examInfo();ex.innerHTML=e?'<div class="cont"><div class="ct"><b>পরীক্ষার তারিখ: '+fdate(e.date)+'</b><span>'+(e.left>0?bn(e.left)+' দিন বাকি · লক্ষ্য Band '+tg.toFixed(1):(e.left===0?'আজই পরীক্ষা! শুভকামনা।':'পরীক্ষার তারিখ পেরিয়ে গেছে'))+'</span></div></div>':'<div class="cont"><div class="ct"><b>পরীক্ষার তারিখ সেট করুন</b><span>Settings → Exam Date, তাহলে প্ল্যান দেখাবে</span></div></div>';
+ ex.onclick=function(){show('settings',false)};
+ var last=hist()[0],cc=$$('.cd',s).filter(function(c){return $('.cont',c)&&!c.id})[0];
+ if(last){$('.ct b',cc).textContent='সর্বশেষ · '+last.title;$('.ct span',cc).textContent=last.sub+(last.band?' · Band '+last.band.toFixed(1):'')}else{$('.ct b',cc).textContent='শুরু করুন';$('.ct span',cc).textContent='Practice থেকে একটা টেস্ট বেছে নিন'}
+ var bt=$('.btn',cc);bt.textContent=last?'দেখুন':'শুরু';bt.onclick=function(){last?sub(function(){rDetail(last.id)},0):show('practice')};
  var mods=['Listening','Reading','Writing','Speaking'];
- $$('.mod .mr',s).forEach(function(r,i){var a=avg(mods[i]);$('.sc b',r).textContent=a?a.toFixed(1):'—';$('.sc span',r).textContent=a?Math.round(a/9*100)+'%':'';$('.pb i',r).style.width=a?(a/9*100)+'%':'0';r.onclick=function(){goMod(mods[i])}});
+ $$('.mod .mr',s).forEach(function(r,i){var a=avg(mods[i]);$('.sc b',r).textContent=a?a.toFixed(1):'—';$('.sc span',r).textContent=a?bn(Math.round(a/9*100))+'%':'';$('.pb i',r).style.width=a?(a/9*100)+'%':'0';r.onclick=function(){goMod(mods[i])}});
  $('.mock .btn',s).onclick=function(){show('practice')};
- var rl=$('.rl',s);fill(rl,hist().slice(0,3));
+ fill($('.rl',s),hist().slice(0,3));
  $$('.sec a',s).forEach(function(a){a.onclick=function(e){e.preventDefault();show(/History/.test(a.textContent)?'history':'learn')}});
- $$('.rec .cd',s).forEach(function(c){c.onclick=function(){show('learn')}});
+ $$('.rec .cd',s).forEach(function(c,i){c.onclick=function(){i?openHub():sub(function(){rLessons('para')},1)}});
+ var n=LS.get('name','');$('.wl b',s).textContent=n||'আপনার নাম';$('.av',s).textContent=(n||'স').charAt(0);
 }
-function goMod(m){show({Listening:'listening',Reading:'reading',Writing:'writing',Speaking:'speaking'}[m])}
-function rLearn(){
- var s=$('#s-learn');
- $$('.tile,.hero .btn',s).forEach(function(t){t.onclick=function(){toast('এই অংশের কনটেন্ট শীঘ্রই যোগ হবে')}});
-}
-function rPractice(){}
-(function(){var s=$('#s-practice');$$('.mod .mr',s).forEach(function(r,i){r.onclick=function(){goMod(['Listening','Reading','Writing','Speaking'][i])}});$('.mock .btn',s).onclick=function(){toast('Full Mock Test শীঘ্রই আসছে – আপাতত চারটি মডিউল আলাদা দিন')};
- var cd=$$('.cd',s).filter(function(c){return /AI পার্টনার/.test(c.textContent)})[0];if(cd)cd.onclick=function(){show('speaking')};
- var ct=$$('.cd',s).filter(function(c){return /Full Test 11/.test(c.textContent)})[0];if(ct){var b=$('.btn',ct);if(b)b.onclick=function(){openTest('full',11)}}
+function goMod(m){if(m==='Reading')sub(rReading,2);else if(m==='Listening')sub(rListening,2);else if(m==='Writing')sub(rWritingHome,2);else sub(rSpeaking,2)}
+
+/* ---------- practice ---------- */
+(function(){var s=$('#s-practice');$$('.mod .mr',s).forEach(function(r,i){r.onclick=function(){goMod(['Listening','Reading','Writing','Speaking'][i])}});
+ $('.mock .btn',s).onclick=function(){toast('Full Mock Test শীঘ্রই আসছে – আপাতত চারটি মডিউল আলাদা দিন')};
+ var cd=$$('.cd',s).filter(function(c){return /AI পার্টনার/.test(c.textContent)})[0];if(cd)cd.onclick=function(){sub(rSpeaking,2)};
  $$('.chip',s).forEach(function(c){c.onclick=function(){$$('.chip',s).forEach(function(x){x.classList.remove('on')});c.classList.add('on')}})})();
+function rPractice(){
+ var s=$('#s-practice'),last=hist().filter(function(h){return h.mod==='Reading'&&h.file})[0],cd=$$('.cd',s).filter(function(c){return /Full Test 11/.test(c.textContent)||c.dataset.cont})[0];
+ if(cd){cd.dataset.cont=1;$('.ct b',cd).textContent=last?last.title:'Full Test 11';$('.ct span',cd).textContent=last?'আবার চেষ্টা করুন':'Reading · Full Test';var b=$('.btn',cd);if(b)b.onclick=function(){openTest(last?last.file:'full-test-11.html',last?last.title:'Full Test 11')}}
+}
 
-/* ---------- Reading (real tests from ielts-rep) ---------- */
+/* ---------- viewer (iframe overlay) ---------- */
+function openViewer(url,title){$('#vtitle').textContent=title;$('#vf').src=url;$('#viewer').hidden=false}
+function closeViewer(){$('#viewer').hidden=true;$('#vf').src='about:blank'}
+$('#vback').onclick=closeViewer;
+function openHub(){openViewer('data/hub.html','Learn Speaking')}
+function openTest(file,title){openViewer('reading/'+file,title)}
+window.addEventListener('message',function(e){var d=e.data;if(!d||!d.imaster)return;
+ if(d.imaster==='home'){closeViewer();stack=[];show('home',false)}
+ else if(d.imaster==='result'){addHist({mod:'Reading',title:d.title,sub:'Reading',band:Number(d.band)||null,correct:d.correct,total:d.total,wrong:d.total-d.correct,file:d.file,ts:Date.now()});toast('রেজাল্ট সেভ হয়েছে: Band '+(Number(d.band)||0).toFixed(1))}
+ else if(d.imaster==='speaking'){addHist({mod:'Speaking',title:'Speaking · '+({p1:'Part 1',p2:'Part 2',p3:'Part 3',full:'Full Test',coach:'Coach'}[d.mode]||'Practice'),sub:'AI examiner',band:d.band||null,transcript:d.transcript,text:d.text,ts:Date.now()});toast('ফিডব্যাক হিস্টোরিতে সেভ হয়েছে')}});
+
+/* ---------- Reading ---------- */
 var rtab='full';
-function openTest(kind,n){
- var nn=('0'+n).slice(-2),url='reading/'+(kind==='full'?'full-test-':'test-')+nn+'.html',title=(kind==='full'?'Full Test ':'Single Test ')+n;
- $('#vtitle').textContent=title;$('#vf').src=url;$('#viewer').hidden=false;
- addHist({mod:'Reading',title:title,sub:'Reading · শুরু করা হয়েছে',ts:Date.now()});
-}
-$('#vback').onclick=function(){$('#viewer').hidden=true;$('#vf').src='about:blank'};
 function rReading(){
- var s=$('#s-reading'),F=window.FULL_TESTS||[],S=window.SINGLE_TESTS||[];
- var list=(rtab==='full'?F.slice().reverse():S.slice()).map(function(t){var k=rtab;return '<div class="mr" data-k="'+k+'" data-n="'+t.n+'"><div class="ic" style="background:var(--rb);color:var(--rc);font-weight:800">'+t.n+'</div><div class="ct"><b>'+(k==='full'?'Full Test '+t.n:(t.t||'Test '+t.n))+'</b><span>'+(k==='full'?'3 passage · 40 প্রশ্ন · ':'')+t.d+'</span></div><div class="sc"><span>›</span></div></div>'}).join('');
- s.innerHTML='<div class="in"><div class="top"><button class="ib" id="rb" type="button" aria-label="পেছনে"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="wl"><b>Reading</b><small>Single '+S.length+' · Full '+F.length+'</small></div></div><div class="chips"><div class="chip'+(rtab==='full'?' on':'')+'" data-t="full">Full Test</div><div class="chip'+(rtab==='single'?' on':'')+'" data-t="single">Single Test</div></div><div class="cd mod">'+list+'</div></div>';
- $('#rb',s).onclick=back;
- $$('.chip',s).forEach(function(c){c.onclick=function(){rtab=c.dataset.t;rReading()}});
- $$('.mr',s).forEach(function(r){r.onclick=function(){openTest(r.dataset.k,+r.dataset.n)}});
+ var s=$('#s-sub'),F=window.FULL_TESTS||[],S=window.SINGLE_TESTS||[],H=hist().filter(function(h){return h.mod==='Reading'});
+ function bestOf(file){var b=H.filter(function(h){return h.file===file&&h.band}).map(function(h){return h.band});return b.length?Math.max.apply(0,b):null}
+ var list=(rtab==='full'?F.slice().reverse():S.slice()).map(function(t){var k=rtab,f=(k==='full'?'full-test-':'test-')+('0'+t.n).slice(-2)+'.html',bb=bestOf(f);return '<div class="mr" data-f="'+f+'" data-t="'+(k==='full'?'Full Test '+t.n:'Single Test '+t.n)+'"><div class="ic" style="background:var(--rb);color:var(--rc);font-weight:800">'+t.n+'</div><div class="ct"><b>'+(k==='full'?'Full Test '+t.n:(t.t||'Test '+t.n))+'</b><span>'+(k==='full'?'3 passage · 40 প্রশ্ন · ':'')+t.d+'</span></div><div class="sc">'+(bb?'<b>'+bb.toFixed(1)+'</b>':'<span>›</span>')+'</div></div>'}).join('');
+ s.innerHTML='<div class="in">'+head('Reading','Single '+bn(S.length)+' · Full '+bn(F.length))+'<div class="chips"><div class="chip'+(rtab==='full'?' on':'')+'" data-t="full">Full Test</div><div class="chip'+(rtab==='single'?' on':'')+'" data-t="single">Single Test</div></div><div class="cd mod">'+list+'</div></div>';
+ wireBack(s);$$('.chip',s).forEach(function(c){c.onclick=function(){rtab=c.dataset.t;rReading()}});
+ $$('.mr',s).forEach(function(r){r.onclick=function(){openTest(r.dataset.f,r.dataset.t)}});
 }
 
-/* ---------- Listening (pack system) ---------- */
+/* ---------- Listening ---------- */
 function rListening(){
- var s=$('#s-listening'),packs=window.LISTENING_TESTS||[];
- var body=packs.length?packs.map(function(p){return '<div class="mr" data-u="'+p.url+'" data-t="'+p.title+'"><div class="ic" style="background:var(--lb);color:var(--lc)"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></svg></div><div class="ct"><b>'+p.title+'</b><span>'+(p.sub||'')+'</span></div><div class="sc"><span>›</span></div></div>'}).join(''):'<div class="empty"><b>এখনও কোনো Listening টেস্ট যোগ করা হয়নি।</b><br>অডিও ও প্রশ্ন যোগ করলে (listening/ ফোল্ডার, README দেখুন) এখানে নিজে থেকে দেখা যাবে।</div>';
- s.innerHTML='<div class="in"><div class="top"><button class="ib" id="lb" type="button" aria-label="পেছনে"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="wl"><b>Listening</b><small>Practice ও Full Test</small></div></div><div class="cd mod">'+body+'</div></div>';
- $('#lb',s).onclick=back;
- $$('.mr[data-u]',s).forEach(function(r){r.onclick=function(){$('#vtitle').textContent=r.dataset.t;$('#vf').src=r.dataset.u;$('#viewer').hidden=false;addHist({mod:'Listening',title:r.dataset.t,sub:'Listening · শুরু করা হয়েছে',ts:Date.now()})}});
+ var s=$('#s-sub'),packs=window.LISTENING_TESTS||[];
+ var body=packs.length?packs.map(function(p){return '<div class="mr" data-u="'+esc(p.url)+'" data-t="'+esc(p.title)+'"><div class="ic" style="background:var(--lb);color:var(--lc)"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></svg></div><div class="ct"><b>'+esc(p.title)+'</b><span>'+esc(p.sub||'')+'</span></div><div class="sc"><span>›</span></div></div>'}).join(''):'<div class="empty"><b>এখনও কোনো Listening টেস্ট যোগ করা হয়নি।</b><br>টেস্ট পেলে যোগ করা হবে, তখন এখানে নিজে থেকে দেখা যাবে।</div>';
+ s.innerHTML='<div class="in">'+head('Listening','Practice ও Full Test')+'<div class="cd mod">'+body+'</div></div>';wireBack(s);
+ $$('.mr[data-u]',s).forEach(function(r){r.onclick=function(){openViewer(r.dataset.u,r.dataset.t)}});
 }
 
 /* ---------- Gemini ---------- */
-function gem(prompt){
- var k=LS.get('key','');if(!k)return Promise.reject(new Error('Settings এ Gemini API Key দিন'));
- var m=LS.get('model','gemini-2.5-flash');
- return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message);return j.candidates[0].content.parts.map(function(p){return p.text}).join('')});
+function gem(prompt,img){
+ var k=getKey();if(!k)return Promise.reject(new Error('Settings এ Gemini API Key দিন'));
+ var m=LS.get('model',MODEL_DEF),parts=[{text:prompt}];if(img)parts.push({inlineData:img});
+ return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:parts}]})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message);return j.candidates[0].content.parts.map(function(p){return p.text||''}).join('')});
 }
 function jparse(t){var m=t.match(/\{[\s\S]*\}/);return JSON.parse(m[0])}
-function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function imgData(url){return fetch(url).then(function(r){return r.blob()}).then(function(b){return new Promise(function(res){var f=new FileReader();f.onload=function(){res({mimeType:b.type||'image/png',data:String(f.result).split(',')[1]})};f.readAsDataURL(b)})}).catch(function(){return null})}
 
 /* ---------- Writing ---------- */
-var WQ='Some people believe that online learning is better than classroom study. To what extent do you agree or disagree?';
-function rWriting(){
- var s=$('#s-writing'),draft=LS.get('wdraft','');
- s.innerHTML='<div class="in"><div class="top"><button class="ib" id="wb" type="button" aria-label="পেছনে"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="wl"><b>Writing Task 2</b><small>৪০ মি.</small></div></div><div class="cd"><b style="font-size:14px">প্রশ্ন</b><div class="note" style="margin-top:6px"><input class="ki" id="wq" value="'+esc(LS.get('wq',WQ))+'"></div></div><textarea class="ed" id="wt" placeholder="এখানে লিখুন…">'+esc(draft)+'</textarea><div class="cont" style="justify-content:space-between"><span class="note">Words: <b id="wc">0</b> / ২৫০+</span><button class="btn" id="wgo" type="button">AI ফিডব্যাক নিন</button></div><div id="wfb"></div><div class="note">এটি AI-এর অনুমান, অফিসিয়াল IELTS স্কোর নয়। আপনার Gemini API key দিয়ে কাজ করে।</div></div>';
- var t=$('#wt',s),wc=function(){var n=(t.value.trim().match(/\S+/g)||[]).length;$('#wc',s).textContent=n;LS.set('wdraft',t.value)};t.oninput=wc;wc();
- $('#wq',s).onchange=function(){LS.set('wq',this.value)};$('#wb',s).onclick=back;
- $('#wgo',s).onclick=function(){
-  var b=this;if((t.value.match(/\S+/g)||[]).length<30)return toast('আগে কমপক্ষে ৩০ শব্দ লিখুন');
-  b.disabled=true;b.textContent='বিশ্লেষণ হচ্ছে…';
-  gem('You are an IELTS Writing Task 2 examiner. Question: "'+$('#wq',s).value+'". Essay:\n"""\n'+t.value+'\n"""\nReturn ONLY JSON: {"overall":number,"criteria":[{"name":"Task Response","band":number,"note":"..."},{"name":"Coherence & Cohesion","band":number,"note":"..."},{"name":"Lexical Resource","band":number,"note":"..."},{"name":"Grammatical Range & Accuracy","band":number,"note":"..."}]}. Notes: 1-2 short sentences in simple Bengali with English terms kept.').then(function(r){
-   var j=jparse(r);addHist({mod:'Writing',title:'Writing Task 2',sub:'AI ফিডব্যাক',band:j.overall,ts:Date.now()});
-   $('#wfb',s).innerHTML='<div class="sec">AI Feedback</div><div class="cd" style="display:flex;flex-direction:column;gap:14px"><div class="bx t"><small>Estimated Band</small><b>'+j.overall.toFixed(1)+'</b></div>'+j.criteria.map(function(c){return '<div class="crit"><div class="r"><span>'+esc(c.name)+'</span><span>'+Number(c.band).toFixed(1)+'</span></div><div class="pb"><i style="width:'+(c.band/9*100)+'%;background:var(--wc)"></i></div><p>'+esc(c.note)+'</p></div>'}).join('')+'</div>';
-  }).catch(function(e){toast(e.message)}).then(function(){b.disabled=false;b.textContent='AI ফিডব্যাক নিন'});
- };
+function rWritingHome(){
+ var s=$('#s-sub');
+ s.innerHTML='<div class="in">'+head('Writing','Task বেছে নিন')+'<div class="cd mod"><div class="mr" data-k="1"><div class="ic" style="background:var(--wb);color:var(--wc);font-weight:800">1</div><div class="ct"><b>Task 1</b><span>Chart, Graph, Table, Map, Process · ৪৮টি</span></div><div class="sc"><span>›</span></div></div><div class="mr" data-k="2"><div class="ic" style="background:var(--wb);color:var(--wc);font-weight:800">2</div><div class="ct"><b>Task 2</b><span>Essay · ৪৮টি প্রশ্ন</span></div><div class="sc"><span>›</span></div></div></div></div>';
+ wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var k=r.dataset.k;sub(function(){rWritingList(k)},2)}});
 }
+var wf='All';
+function rWritingList(k){
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing Task '+k,'লোড হচ্ছে…')+'</div>';wireBack(s);
+ loadJS(k==='1'?'w1':'w2').then(function(D){
+  var types=['All'].concat(D.map(function(x){return x.ty}).filter(function(v,i,a){return a.indexOf(v)===i}));
+  if(types.indexOf(wf)<0)wf='All';
+  var H=hist().filter(function(h){return h.mod==='Writing'});
+  var items=D.map(function(x,i){return {x:x,i:i}}).filter(function(o){return wf==='All'||o.x.ty===wf});
+  s.innerHTML='<div class="in">'+head('Writing Task '+k,bn(D.length)+'টি প্রশ্ন')+'<div class="chips">'+types.map(function(t){return '<div class="chip'+(t===wf?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</div>'}).join('')+'</div><div class="cd mod">'+items.map(function(o){var b=H.filter(function(h){return h.wid===k+'_'+o.i&&h.band}).map(function(h){return h.band});return '<div class="mr" data-i="'+o.i+'"><div class="ct"><b>'+esc(o.x.ti)+'</b><span>'+esc(o.x.n)+' · '+esc(o.x.ty)+'</span></div><div class="sc">'+(b.length?'<b>'+Math.max.apply(0,b).toFixed(1)+'</b>':'<span>›</span>')+'</div></div>'}).join('')+'</div></div>';
+  wireBack(s);$$('.chip',s).forEach(function(c){c.onclick=function(){wf=c.dataset.t;rWritingList(k)}});
+  $$('.mr',s).forEach(function(r){r.onclick=function(){var i=+r.dataset.i;sub(function(){rWritingEdit(k,i)},2)}});
+ }).catch(function(e){toast(e.message)});
+}
+var wtimer=null;
+function rWritingEdit(k,i){
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing Task '+k,'লোড হচ্ছে…')+'</div>';wireBack(s);
+ loadJS(k==='1'?'w1':'w2').then(function(D){
+  var x=D[i],mins=k==='1'?20:40,min=k==='1'?150:250,draftKey='wd_'+k+'_'+i;
+  s.innerHTML='<div class="in">'+head('Task '+k+' · '+esc(x.ty),esc(x.n))+'<div class="cd"><b style="font-size:15px">'+esc(x.ti)+'</b><div class="note" style="margin-top:8px;font-size:14px;color:var(--tx)">'+esc(x.q)+'</div>'+(x.img?'<img src="'+x.img+'" alt="chart" style="width:100%;margin-top:12px;border-radius:12px;background:#fff">':'')+'</div><div class="cont" style="justify-content:space-between"><span class="note">Words: <b id="wc">0</b> / '+min+'+</span><button class="btn o" id="wtm" type="button" style="height:38px">⏱ '+mins+':00</button></div><textarea class="ed" id="wt" placeholder="এখানে লিখুন…" style="min-height:260px">'+esc(LS.get(draftKey,''))+'</textarea><button class="btn f" id="wgo" type="button">AI ফিডব্যাক নিন</button><div id="wfb"></div><div class="note">AI-এর অনুমান, অফিসিয়াল IELTS স্কোর নয়। Settings-এর Gemini key দিয়ে কাজ করে।</div></div>';
+  wireBack(s);
+  var t=$('#wt',s),wc=function(){var n=(t.value.trim().match(/\S+/g)||[]).length;$('#wc',s).textContent=n;LS.set(draftKey,t.value)};t.oninput=wc;wc();
+  var sec=mins*60;clearInterval(wtimer);var tb=$('#wtm',s),run=false;tb.onclick=function(){if(run)return;run=true;wtimer=setInterval(function(){sec--;if(!$('#wtm')){clearInterval(wtimer);return}tb.textContent='⏱ '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2);if(sec<=0){clearInterval(wtimer);toast('সময় শেষ!')}},1000)};
+  $('#wgo',s).onclick=function(){
+   var b=this;if((t.value.match(/\S+/g)||[]).length<30)return toast('আগে কমপক্ষে ৩০ শব্দ লিখুন');
+   b.disabled=true;b.textContent='বিশ্লেষণ হচ্ছে…';
+   var crit1=k==='1'?'Task Achievement':'Task Response';
+   (x.img?imgData(x.img):Promise.resolve(null)).then(function(img){
+    return gem('You are a strict IELTS Writing Task '+k+' examiner. Question: "'+x.q+'"'+(img?' (the chart/diagram image is attached)':'')+'. Candidate answer:\n"""\n'+t.value+'\n"""\nReturn ONLY JSON: {"overall":number,"criteria":[{"name":"'+crit1+'","band":number,"note":"..."},{"name":"Coherence & Cohesion","band":number,"note":"..."},{"name":"Lexical Resource","band":number,"note":"..."},{"name":"Grammatical Range & Accuracy","band":number,"note":"..."}],"improved":"a short improved version of the first paragraph"}. Notes: 1-2 short sentences in simple Bengali with English terms kept. Bands in 0.5 steps.',img)}).then(function(r){
+    var j=jparse(r);addHist({mod:'Writing',title:'Writing Task '+k+' · '+x.ti,sub:'Writing Task '+k,band:j.overall,wid:k+'_'+i,q:x.q,essay:t.value,fb:j,ts:Date.now()});
+    $('#wfb',s).innerHTML=fbHTML(j);toast('ফিডব্যাক হিস্টোরিতে সেভ হয়েছে');
+   }).catch(function(e){toast(e.message)}).then(function(){b.disabled=false;b.textContent='AI ফিডব্যাক নিন'});
+  };
+ }).catch(function(e){toast(e.message)});
+}
+function fbHTML(j){return '<div class="sec">AI Feedback</div><div class="cd" style="display:flex;flex-direction:column;gap:14px"><div class="bx t"><small>Estimated Band</small><b>'+Number(j.overall).toFixed(1)+'</b></div>'+j.criteria.map(function(c){return '<div class="crit"><div class="r"><span>'+esc(c.name)+'</span><span>'+Number(c.band).toFixed(1)+'</span></div><div class="pb"><i style="width:'+(c.band/9*100)+'%;background:var(--wc)"></i></div><p>'+esc(c.note)+'</p></div>'}).join('')+(j.improved?'<div class="crit"><div class="r"><span>উন্নত সংস্করণ</span></div><p>'+esc(j.improved)+'</p></div>':'')+'</div>'}
 
-/* ---------- Speaking ---------- */
-var SQ=['Let\'s talk about your hometown. Where are you from?','Do you like living there? Why?','Describe a book you recently read. You should say what it was, why you chose it, and what you learned.','Do you usually read in the morning or at night?'];
+/* ---------- Speaking (AI examiner, old app engine) ---------- */
 function rSpeaking(){
- var s=$('#s-speaking'),SR=window.SpeechRecognition||window.webkitSpeechRecognition,log=[],qi=0,rec=null;
- s.innerHTML='<div class="tb"><b>Speaking · AI examiner</b><div class="tm" id="spx" style="cursor:pointer">শেষ</div></div><div class="in" style="padding-top:16px;padding-bottom:210px"><div id="sl" style="display:flex;flex-direction:column;gap:14px"></div><div id="sfb"></div></div><div class="bot" style="flex-direction:column;align-items:center;gap:8px"><div class="rec2" id="smic" style="cursor:pointer"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></div><div class="note" id="sst">'+(SR?'মাইকে ট্যাপ করে বলুন':'এই ডিভাইসে ভয়েস নেই – নিচে টাইপ করুন')+'</div><div style="display:flex;gap:8px;width:100%"><input class="ki" id="sti" placeholder="অথবা টাইপ করুন…"><button class="btn" id="ssd" type="button">পাঠান</button></div></div>';
- var L=$('#sl',s);
- function add(c,t){L.insertAdjacentHTML('beforeend','<div class="msg '+c+'">'+esc(t)+'</div>');window.scrollTo(0,document.body.scrollHeight)}
- function ask(){if(qi<SQ.length)add('a',SQ[qi++]);else add('a','That is the end of the test. "শেষ" চাপুন ফিডব্যাকের জন্য।')}
- ask();
- function ans(t){if(!t.trim())return;log.push({q:SQ[Math.min(qi,SQ.length)-1],a:t});add('u',t);setTimeout(ask,500)}
- $('#ssd',s).onclick=function(){var i=$('#sti',s);ans(i.value);i.value=''};
- $('#smic',s).onclick=function(){
-  if(!SR)return toast('এই ডিভাইসে ভয়েস রেকর্ড নেই, টাইপ করুন');
-  if(rec){rec.stop();return}
-  rec=new SR();rec.lang='en-US';$('#sst',s).textContent='রেকর্ড হচ্ছে… থামাতে ট্যাপ করুন';
-  rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;rec.t=t};
-  rec.onend=function(){var t=rec.t||'';rec=null;$('#sst',s).textContent='মাইকে ট্যাপ করে বলুন';ans(t)};
-  rec.onerror=function(){toast('মাইক্রোফোন পাওয়া যায়নি – টাইপ করুন')};rec.start()};
- $('#spx',s).onclick=function(){
-  if(!log.length)return toast('আগে অন্তত একটা উত্তর দিন');
-  $('#sfb',s).innerHTML='<div class="empty">বিশ্লেষণ হচ্ছে…</div>';
-  gem('You are an IELTS Speaking examiner. Transcript:\n'+log.map(function(x){return 'Q: '+x.q+'\nA: '+x.a}).join('\n')+'\nReturn ONLY JSON: {"overall":number,"fluency":number,"vocabulary":number,"grammar":number,"pronunciation_estimate":number,"tip":"short Bengali tip with English terms"}').then(function(r){var j=jparse(r);addHist({mod:'Speaking',title:'Speaking Test',sub:'AI examiner',band:j.overall,ts:Date.now()});
-   $('#sfb',s).innerHTML='<div class="cd"><b style="font-size:14px">ফিডব্যাক · Band '+j.overall.toFixed(1)+'</b><div class="note" style="margin-top:6px">Fluency '+j.fluency+' · Vocabulary '+j.vocabulary+' · Grammar '+j.grammar+' · Pronunciation '+j.pronunciation_estimate+'<br>'+esc(j.tip)+'<br><i>AI অনুমান, অফিসিয়াল স্কোর নয়।</i></div></div>'}).catch(function(e){$('#sfb',s).innerHTML='';toast(e.message)});
- };
+ var s=$('#s-speaking');
+ s.innerHTML='<div class="tb"><button class="ib" data-back type="button" aria-label="পেছনে" style="width:38px;height:38px">'+BACKSVG+'</button><b>Speaking · AI examiner</b></div><iframe id="spf" src="data/speaking.html" allow="microphone; autoplay" style="display:block;width:100%;max-width:520px;margin:0 auto;border:0;height:calc(100dvh - 74px)"></iframe>';
+ wireBack(s);
 }
 
-/* ---------- Progress / History ---------- */
+/* ---------- Learn ---------- */
+var LEARN=[['Spelling Master',function(){sub(rSpelling,1)}],['Paraphrasing',function(){sub(function(){rLessons('para')},1)}],['Sentence Structures',function(){sub(rStructHome,1)}]];
+function rLearn(){
+ var s=$('#s-learn');
+ $$('.hero .btn',s).forEach(function(b){b.onclick=openHub});$('.hero',s).onclick=openHub;
+ $$('.tile',s).forEach(function(t){var n=$('b',t).textContent.trim(),f=LEARN.filter(function(l){return l[0]===n})[0];
+  var sp=$('span',t);if(n==='Spelling Master')sp.textContent='১০৬১টি শব্দ · শিখুন ও কুইজ';if(n==='Paraphrasing')sp.textContent='৬২টি পাঠ · শিখুন ও প্র্যাকটিস';if(n==='Sentence Structures')sp.textContent='১৬৬টি structure · শিখুন ও প্র্যাকটিস';
+  t.onclick=function(){f?f[1]():toast('এই অংশের কনটেন্ট দিলে যোগ করা হবে')}});
+}
+
+/* lessons: para / s100 / b50 / ws */
+var LCFG={para:{title:'Paraphrasing',data:'para',prompt:'নিজের paraphrase লিখুন (পাঠের উদাহরণ দেখে):',sys:'Check this student\'s paraphrases against the original ideas. Say which are good and fix mistakes.'},
+ s100:{title:'Sentence Structures (100)',data:'s100',prompt:'এই structure দিয়ে ২–৩টি বাক্য লিখুন:',sys:'The student is practising IELTS band 7-9 sentence structures. Check grammar and whether the structure is used correctly; give corrected versions.'},
+ b50:{title:'Band 7–9 Structures',data:'b50',prompt:'এই formula দিয়ে ২–৩টি বাক্য লিখুন:',sys:'The student is practising IELTS Writing Task 2 sentence formulas. Check grammar and formula use; give corrected versions.'},
+ ws:{title:'Writing Structures',data:'ws',prompt:'শেখা structure দিয়ে কিছু বাক্য লিখুন:',sys:'The student is practising English sentence structures. Check correctness and give improved versions.'}};
+function rStructHome(){
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Sentence Structures','শিখুন ও প্র্যাকটিস করুন')+'<div class="cd mod">'+[['s100','Sentence Structures','১০০টি structure'],['b50','Band 7–9 Formulas','৪৮টি Writing Task 2 formula'],['ws','Writing Structures','১৮টি মূল পাঠ']].map(function(a){return '<div class="mr" data-k="'+a[0]+'"><div class="ic" style="background:var(--pl);color:var(--pr)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg></div><div class="ct"><b>'+a[1]+'</b><span>'+a[2]+'</span></div><div class="sc"><span>›</span></div></div>'}).join('')+'</div></div>';
+ wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var k=r.dataset.k;sub(function(){rLessons(k)},1)}});
+}
+function ltitle(x,i){if(typeof x==='string'){var m=x.match(/\*\*([^*]+)\*\*/);return (i+1)+'. '+(m?m[1].replace(/^\d+\.\s*/,'').slice(0,70):'পাঠ')}return (x.n?x.n+'. ':'')+(x.t||'পাঠ '+(i+1))}
+function rLessons(k){
+ var c=LCFG[k],s=$('#s-sub');s.innerHTML='<div class="in">'+head(c.title,'লোড হচ্ছে…')+'</div>';wireBack(s);
+ loadJS(c.data).then(function(D){var done=LS.get('done_'+k,{});
+  s.innerHTML='<div class="in">'+head(c.title,bn(D.length)+'টি পাঠ · '+bn(Object.keys(done).length)+'টি শেষ')+'<div class="cd mod">'+D.map(function(x,i){return '<div class="mr" data-i="'+i+'"><div class="ct"><b>'+esc(ltitle(x,i))+'</b></div><div class="sc"><span>'+(done[i]?'✓':'›')+'</span></div></div>'}).join('')+'</div></div>';
+  wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var i=+r.dataset.i;sub(function(){rLesson(k,i)},1)}});
+ }).catch(function(e){toast(e.message)});
+}
+function rLesson(k,i){
+ var c=LCFG[k],s=$('#s-sub');
+ loadJS(c.data).then(function(D){var x=D[i],txt=typeof x==='string'?x:x.x,done=LS.get('done_'+k,{}),tab='learn';
+  function paint(){
+   s.innerHTML='<div class="in">'+head(esc(ltitle(x,i)),c.title+' · '+bn(i+1)+'/'+bn(D.length))+'<div class="chips"><div class="chip'+(tab==='learn'?' on':'')+'" data-t="learn">শিখুন</div><div class="chip'+(tab==='prac'?' on':'')+'" data-t="prac">প্র্যাকটিস</div></div>'+
+   (tab==='learn'?'<div class="cd" style="font-size:14.5px;line-height:1.7">'+md(txt)+'</div>':'<div class="cd" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:14px">'+c.prompt+'</b><textarea class="ed" id="pt" style="min-height:140px" placeholder="এখানে লিখুন…"></textarea><button class="btn f" id="pgo" type="button">AI দিয়ে চেক করুন</button><div id="pfb" class="note" style="font-size:14px;color:var(--tx);line-height:1.6"></div></div>')+
+   '<div style="display:flex;gap:10px"><button class="btn o" id="pv" type="button"'+(i?'':' disabled')+'>‹ আগে</button><button class="btn" id="dn" type="button" style="flex:1">'+(done[i]?'✓ শেষ করেছি':'শেষ করলাম')+'</button><button class="btn o" id="nx" type="button"'+(i<D.length-1?'':' disabled')+'>পরে ›</button></div></div>';
+   wireBack(s);$$('.chip',s).forEach(function(ch){ch.onclick=function(){tab=ch.dataset.t;paint()}});
+   $('#dn',s).onclick=function(){done[i]=!done[i];if(!done[i])delete done[i];LS.set('done_'+k,done);paint()};
+   $('#pv',s).onclick=function(){stack.pop();sub(function(){rLesson(k,i-1)},1)};$('#nx',s).onclick=function(){stack.pop();sub(function(){rLesson(k,i+1)},1)};
+   var g=$('#pgo',s);if(g)g.onclick=function(){var v=$('#pt',s).value.trim();if(!v)return;g.disabled=true;$('#pfb',s).textContent='⏳ ফিডব্যাক তৈরি হচ্ছে…';
+    gem(c.sys+'\nLesson topic: '+ltitle(x,i)+'\nReply in simple Bengali with English examples. Plain text.\n\nStudent text:\n'+v).then(function(r){$('#pfb',s).innerHTML=md(r)}).catch(function(e){$('#pfb',s).textContent=e.message}).then(function(){g.disabled=false})};
+  }paint();
+ });
+}
+
+/* ---------- Spelling Master (new design) ---------- */
+var SPV={mode:'cards',i:0,filter:'all'};
+function speak(t){
+ try{if(window.IELTSNativeTTS){window.IELTSNativeTTS.speak({text:t,lang:'en-GB',rate:.85}).catch(function(){});return}}catch(e){}
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}
+}
+function rSpelling(){
+ var s=$('#s-sub');
+ loadJS('spell').then(function(W){
+  var m=LS.get('spmast',{}),mc=Object.keys(m).length;
+  var pool=W.map(function(w,i){return i}).filter(function(i){return SPV.filter==='all'||(SPV.filter==='todo'?!m[W[i]]:!!m[W[i]])});
+  if(SPV.i>=pool.length)SPV.i=0;
+  var wi=pool[SPV.i],w=W[wi];
+  var top='<div class="in" style="gap:14px">'+head('Spelling Master',bn(mc)+' / '+bn(W.length)+' শব্দ মনে আছে')+'<div class="pb"><i style="width:'+(mc/W.length*100)+'%;background:#7C3AED"></i></div><div class="chips"><div class="chip'+(SPV.mode==='cards'?' on':'')+'" data-m="cards">কার্ড</div><div class="chip'+(SPV.mode==='quiz'?' on':'')+'" data-m="quiz">কুইজ</div><div class="chip'+(SPV.filter==='all'?' on':'')+'" data-f="all">সব</div><div class="chip'+(SPV.filter==='todo'?' on':'')+'" data-f="todo">বাকি</div><div class="chip'+(SPV.filter==='done'?' on':'')+'" data-f="done">মনে আছে</div></div>';
+  if(!pool.length){s.innerHTML=top+'<div class="empty">এই ফিল্টারে কোনো শব্দ নেই।</div></div>'}
+  else if(SPV.mode==='cards'){
+   s.innerHTML=top+'<div class="cd" style="background:linear-gradient(160deg,#4C1D95,#7C3AED);color:#fff;border:0;border-radius:28px;padding:34px 20px;text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center"><div style="font-size:13px;opacity:.8">'+bn(SPV.i+1)+' / '+bn(pool.length)+'</div><div style="font-size:40px;font-weight:800;letter-spacing:.02em;word-break:break-word">'+esc(w)+'</div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center">'+w.split('').map(function(ch){return '<span style="min-width:22px;padding:0 2px;height:32px;line-height:32px;border-radius:8px;font-size:15px;background:rgba(255,255,255,.18);font-weight:700">'+esc(ch.toUpperCase())+'</span>'}).join('')+'</div><button class="btn" id="sp" type="button" style="background:#fff;color:#6D28D9">🔊 উচ্চারণ শুনুন</button></div><div style="display:flex;gap:10px"><button class="btn o" id="pv" type="button">‹</button><button class="btn" id="mk" type="button" style="flex:1;background:'+(m[w]?'#16A34A':'var(--pr)')+'">'+(m[w]?'✓ মনে আছে':'মনে আছে ✓')+'</button><button class="btn o" id="nx" type="button">›</button></div></div>';
+   $('#sp',s).onclick=function(){speak(w)};
+   $('#mk',s).onclick=function(){if(m[w])delete m[w];else m[w]=1;LS.set('spmast',m);rSpelling()};
+   $('#pv',s).onclick=function(){SPV.i=(SPV.i-1+pool.length)%pool.length;rSpelling()};$('#nx',s).onclick=function(){SPV.i=(SPV.i+1)%pool.length;rSpelling()};
+  }else{
+   var qi=SPV.q!=null&&SPV.q<W.length&&pool.indexOf(SPV.q)>=0?SPV.q:pool[Math.floor(Math.random()*pool.length)];SPV.q=qi;var qw=W[qi];
+   s.innerHTML=top+'<div class="cd" style="text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding:26px 16px"><div class="note">শব্দটা শুনুন, তারপর বানান লিখুন</div><button class="btn" id="sp" type="button" style="background:#7C3AED">🔊 শুনুন</button><input class="ki" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="বানান লিখুন" style="text-align:center;font-size:20px;font-weight:700"><button class="btn f" id="ck" type="button">চেক করুন</button><div id="res" style="font-size:16px;font-weight:700;min-height:24px"></div></div></div>';
+   speak(qw);$('#sp',s).onclick=function(){speak(qw)};
+   var chk=false;$('#ck',s).onclick=function(){
+    if(chk){SPV.q=null;rSpelling();return}
+    var a=$('#ans',s).value.trim(),ok=a.toLowerCase()===qw.toLowerCase();
+    if(ok){m[qw]=1;LS.set('spmast',m)}
+    $('#res',s).innerHTML=ok?'<span style="color:#16A34A">✓ সঠিক!</span>':'<span style="color:#DC2626">✗ ভুল</span> · সঠিক বানান: <b>'+esc(qw)+'</b>';
+    chk=true;$('#ck',s).textContent='পরের শব্দ ›'};
+  }
+  wireBack(s);
+  $$('.chip[data-m]',s).forEach(function(c){c.onclick=function(){SPV.mode=c.dataset.m;SPV.q=null;rSpelling()}});
+  $$('.chip[data-f]',s).forEach(function(c){c.onclick=function(){SPV.filter=c.dataset.f;SPV.i=0;SPV.q=null;rSpelling()}});
+ });
+}
+
+/* ---------- History ---------- */
+var hf='All',hfrom='',hto='';
+function rHistory(){
+ var s=$('#s-history'),all=hist();
+ var f=all.filter(function(h){if(hf!=='All'&&h.mod!==hf)return false;var d=new Date(h.ts).toISOString().slice(0,10);return (!hfrom||d>=hfrom)&&(!hto||d<=hto)});
+ $$('.chip',s).forEach(function(c){var t=c.textContent.trim();if(/তারিখ/.test(t)){c.textContent=(hfrom||hto)?'📅 '+(hfrom||'…')+' → '+(hto||'…')+' ✕':'📅 তারিখ বেছে নিন';c.onclick=function(){if(hfrom||hto){hfrom=hto='';rHistory();return}dlg('<b>তারিখ বেছে নিন</b><label class="note">থেকে</label><input class="ki" type="date" id="df"><label class="note">পর্যন্ত</label><input class="ki" type="date" id="dt">',function(o){hfrom=$('#df',o).value;hto=$('#dt',o).value;rHistory()},'দেখুন')};return}
+  c.classList.toggle('on',t===hf);c.onclick=function(){hf=t;rHistory()}});
+ var box=$('.rl',s),days={};f.forEach(function(h){var d=new Date(h.ts).toISOString().slice(0,10);(days[d]=days[d]||[]).push(h)});
+ var keys=Object.keys(days).sort().reverse();
+ if(!keys.length){fill(box,[]);return}
+ box.innerHTML=keys.map(function(d){var b=days[d].filter(function(h){return h.band}).map(function(h){return h.band});return '<div style="display:flex;justify-content:space-between;padding:12px 0 4px;font-size:12.5px;font-weight:800;color:var(--mu)"><span>'+fdate(d+'T12:00:00')+'</span><span>'+(b.length?'সেদিনের সেরা Band '+Math.max.apply(0,b).toFixed(1):'')+'</span></div>'+days[d].map(histRow).join('')}).join('');
+ wireHist(box);
+}
+function rDetail(id){
+ var s=$('#s-sub'),h=LS.get('hist',[]).filter(function(x){return x.id===id})[0];
+ if(!h){s.innerHTML='<div class="in">'+head('রেকর্ড','')+'<div class="empty">রেকর্ড পাওয়া যায়নি।</div></div>';wireBack(s);return}
+ var body='<div class="cd"><div class="band"><div class="bx t"><small>Band</small><b>'+(h.band?h.band.toFixed(1):'—')+'</b></div>'+(h.total?'<div class="bx"><small>সঠিক / ভুল</small><b style="font-size:28px"><span style="color:#16A34A">'+bn(h.correct)+'</span> / <span style="color:#DC2626">'+bn(h.wrong)+'</span></b><span>মোট '+bn(h.total)+'টি প্রশ্ন</span></div>':'<div class="bx"><small>মডিউল</small><b style="font-size:24px">'+esc(h.mod)+'</b></div>')+'</div></div><div class="cd" style="font-size:13.5px;color:var(--mu)">'+esc(h.title)+'<br>তারিখ: '+fdate(h.ts)+' · সময়: '+ftime(h.ts)+'</div>';
+ if(h.mod==='Reading'&&h.file)body+='<button class="btn f" id="again" type="button">টেস্টটা আবার দিন</button>';
+ if(h.mod==='Writing'){body+='<div class="cd"><b style="font-size:14px">প্রশ্ন</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px">'+esc(h.q||'')+'</div></div><div class="cd"><b style="font-size:14px">আপনার উত্তর</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px;line-height:1.6">'+md(h.essay||'')+'</div></div>'+(h.fb?fbHTML(h.fb):'')}
+ if(h.mod==='Speaking'){body+='<div class="cd"><b style="font-size:14px">ফিডব্যাক</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px;line-height:1.6">'+md(h.text||'')+'</div></div><div class="cd"><b style="font-size:14px">আপনার কথা (ট্রান্সক্রিপ্ট)</b><div class="note" style="margin-top:6px;line-height:1.6">'+md((h.transcript||[]).join('\n'))+'</div></div>'}
+ body+='<button class="btn o" id="del" type="button" style="color:#DC2626;border-color:#DC2626">রেকর্ড মুছুন</button>';
+ s.innerHTML='<div class="in">'+head('রেকর্ডের বিস্তারিত',esc(h.mod))+body+'</div>';wireBack(s);
+ var a=$('#again',s);if(a)a.onclick=function(){openTest(h.file,h.title)};
+ $('#del',s).onclick=function(){if(confirm('এই রেকর্ড মুছবেন?')){LS.set('hist',LS.get('hist',[]).filter(function(x){return x.id!==id}));back()}};
+}
+
+/* ---------- Progress ---------- */
 function rProgress(){
  var s=$('#s-progress'),mods=['Listening','Reading','Writing','Speaking'],h=hist();
- $$('.mod .mr',s).forEach(function(r,i){var a=avg(mods[i]);$('.sc span',r).textContent=a?a.toFixed(1):'—'});
- var k=$$('.kp .cd b',s);k[0].textContent=h.length?'চালু':'০';k[1].textContent=h.length;
- var pl=$('polyline',s);if(pl){var b=h.filter(function(x){return x.band}).reverse().slice(-8);if(b.length>1){pl.setAttribute('points',b.map(function(x,i){return (10+i*(302/(b.length-1)))+','+(130-x.band/9*120)}).join(' '));pl.style.display=''}else pl.style.display='none'}
- var g=$$('.grid2 .tile span',s);if(!h.length){g[0].textContent='ডেটা জমলে দেখাবে';g[1].textContent='ডেটা জমলে দেখাবে'}
- var n=$$('.note',s);n[n.length-1].textContent='শুধু আপনার সেভ করা রেকর্ড থেকে হিসাব হয়।';
- var sub=$('.sub',s);sub.textContent='আপনার সব চেষ্টা থেকে';
+ $$('.mod .mr',s).forEach(function(r,i){var a=avg(mods[i]),n=h.filter(function(x){return x.mod===mods[i]}).length;$('.sc span',r).textContent=a?a.toFixed(1):'—';var c=$('.ct',r);c.innerHTML='<b>'+mods[i]+'</b><span>'+bn(n)+'টি টেস্ট</span>'});
+ var m=LS.get('study',{}),tot=0;Object.keys(m).forEach(function(k){tot+=m[k]});
+ var k=$$('.kp .cd',s);$('small',k[0]).textContent='মোট পড়ার সময়';$('b',k[0]).textContent=hm(tot);$('small',k[1]).textContent='টেস্ট শেষ';$('b',k[1]).textContent=bn(h.length);
+ var pl=$('polyline',s),b=h.filter(function(x){return x.band}).reverse().slice(-10);
+ if(pl){if(b.length>1){pl.setAttribute('points',b.map(function(x,i){return (10+i*(302/(b.length-1)))+','+(125-x.band/9*115)}).join(' '));pl.style.display=''}else pl.style.display='none'}
+ var bm=mods.map(function(x){return [x,avg(x)]}).filter(function(x){return x[1]}).sort(function(a,b){return b[1]-a[1]});
+ var g=$$('.grid2 .tile span',s);g[0].textContent=bm.length?bm[0][0]+' · '+bm[0][1].toFixed(1):'ডেটা জমলে দেখাবে';g[1].textContent=bm.length>1?bm[bm.length-1][0]+' · '+bm[bm.length-1][1].toFixed(1):'ডেটা জমলে দেখাবে';
+ // last 7 days + exam plan
+ var box=$('#pxtra');if(!box){box=document.createElement('div');box.id='pxtra';box.style.cssText='display:flex;flex-direction:column;gap:16px';$('.grid2',s).after(box)}
+ var days=[],i;for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var key=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);days.push([d.toLocaleDateString('bn-BD',{weekday:'short'}),Math.round(m[key]||0)])}
+ var mx=Math.max.apply(0,days.map(function(x){return x[1]}).concat([30])),best=h.filter(function(x){return x.band}).map(function(x){return x.band}),ex=examInfo(),tg=LS.get('target',7),cu=avg(),plan='';
+ plan=(ex&&ex.left>0)?('পরীক্ষা পর্যন্ত <b>'+bn(ex.left)+' দিন</b> বাকি। '+(cu?(cu>=tg?'আপনি লক্ষ্য Band-এ আছেন, ধরে রাখুন!':'এখন গড় '+cu.toFixed(1)+', লক্ষ্য '+tg.toFixed(1)+' → মাসে প্রায় '+(((tg-cu)/(ex.left/30))).toFixed(1)+' Band বাড়াতে হবে।'):'কয়েকটা টেস্ট দিলে প্ল্যান দেখাবে।')):'Settings-এ Exam Date দিলে পরীক্ষার প্ল্যান এখানে দেখাবে।';
+ box.innerHTML='<div class="cd"><b style="font-size:15px">শেষ ৭ দিনের পড়ার সময়</b><div style="display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:12px">'+days.map(function(x){return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%"><div style="font-size:10px;color:var(--mu)">'+(x[1]?bn(x[1]):'')+'</div><div style="width:100%;border-radius:6px;background:var(--pr);height:'+Math.max(3,x[1]/mx*80)+'px"></div><div style="font-size:10.5px;color:var(--mu)">'+x[0]+'</div></div>'}).join('')+'</div></div><div class="kp"><div class="cd"><small>সেরা Band</small><b>'+(best.length?Math.max.apply(0,best).toFixed(1):'—')+'</b></div><div class="cd"><small>গড় Band</small><b>'+(cu?cu.toFixed(1):'—')+'</b></div></div><div class="cd"><b style="font-size:15px">পরীক্ষার প্ল্যান</b><div class="note" style="margin-top:6px;font-size:13.5px;line-height:1.6">'+plan+'</div></div>';
+ var nn=$$('.note',s);nn[nn.length-1].style.display='none';var sb=$('.sub',s);sb.textContent='আপনার সব রেকর্ড থেকে';
 }
-var hf='All';
-function rHistory(){
- var s=$('#s-history'),f=hist().filter(function(h){return hf==='All'||h.mod===hf});
- $$('.chip',s).forEach(function(c){if(/তারিখ/.test(c.textContent))return;c.classList.toggle('on',c.textContent.trim()===hf);c.onclick=function(){hf=c.textContent.trim()==='Mock'?'Mock':c.textContent.trim();rHistory()}});
- fill($('.rl',s),f);
-}
+
+/* ---------- Settings ---------- */
 function rSettings(){
  var s=$('#s-settings'),rows=$$('.st',s);
  function setv(r,v){var sp=$('span',r);if(sp)sp.textContent=v}
  rows.forEach(function(r){var n=$('b',r).textContent.trim();
-  if(n==='নাম'){setv(r,LS.get('name','আপনার নাম'));r.onclick=function(){var v=prompt('আপনার নাম',LS.get('name',''));if(v!==null){LS.set('name',v);rSettings()}}}
-  if(n==='Target Band'){setv(r,LS.get('target',7).toFixed(1));r.onclick=function(){var v=parseFloat(prompt('Target Band (যেমন 7.0)',LS.get('target',7)));if(v>=4&&v<=9){LS.set('target',v);rSettings()}}}
-  if(n==='Daily Goal'){setv(r,LS.get('goal',90)+' মি.');r.onclick=function(){var v=parseInt(prompt('দিনে কত মিনিট?',LS.get('goal',90)));if(v>0){LS.set('goal',v);rSettings()}}}
+  if(n==='Exam Type'){r.style.display='none'}
+  if(n==='নাম'){setv(r,LS.get('name','আপনার নাম'));r.onclick=function(){dlg('<b>আপনার নাম</b><input class="ki" id="v" value="'+esc(LS.get('name',''))+'">',function(o){LS.set('name',$('#v',o).value.trim());rSettings()})}}
+  if(n==='Target Band'){setv(r,LS.get('target',7).toFixed(1));r.onclick=function(){dlg('<b>Target Band</b><select class="ki" id="v">'+[5,5.5,6,6.5,7,7.5,8,8.5,9].map(function(x){return '<option'+(x===LS.get('target',7)?' selected':'')+'>'+x.toFixed(1)+'</option>'}).join('')+'</select>',function(o){LS.set('target',parseFloat($('#v',o).value));rSettings()})}}
+  if(n==='Daily Goal'){setv(r,hm(LS.get('goal',90)));r.onclick=function(){var g=LS.get('goal',90);dlg('<b>দিনে কতক্ষণ পড়বেন?</b><div style="display:flex;gap:10px;align-items:center"><input class="ki" id="gh" type="number" min="0" max="16" value="'+Math.floor(g/60)+'"><span>ঘণ্টা</span><input class="ki" id="gm" type="number" min="0" max="59" value="'+(g%60)+'"><span>মিনিট</span></div>',function(o){var v=(+$('#gh',o).value||0)*60+(+$('#gm',o).value||0);if(v<5){toast('কমপক্ষে ৫ মিনিট দিন');return false}LS.set('goal',v);rSettings()})}}
   if(n==='Theme'){setv(r,{light:'Light',dark:'Dark',auto:'Auto'}[LS.get('theme','auto')]);r.onclick=function(){var o=['light','dark','auto'],t=o[(o.indexOf(LS.get('theme','auto'))+1)%3];LS.set('theme',t);theme();rSettings()}}
-  if(n==='Gemini API Key'){setv(r,LS.get('key','')?'••••'+LS.get('key','').slice(-4):'যোগ করুন');r.onclick=function(){var v=prompt('Gemini API Key',LS.get('key',''));if(v!==null){LS.set('key',v.trim());rSettings()}}}
-  if(n==='Backup'){r.onclick=function(){var d={};Object.keys(localStorage).forEach(function(k){if(k.indexOf('im_')===0)d[k]=localStorage[k]});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='ielts-master-backup.json';a.click()}}
-  if(n==='Restore'){r.onclick=function(){var i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=function(){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);Object.keys(d).forEach(function(k){if(k.indexOf('im_')===0)localStorage[k]=d[k]});toast('Restore হয়েছে');theme();rSettings()}catch(e){toast('ফাইলটি ঠিক নেই')}};fr.readAsText(i.files[0])};i.click()}}
+  if(n==='Gemini API Key'){setv(r,getKey()?'••••'+getKey().slice(-4):'যোগ করুন');r.onclick=function(){dlg('<b>Gemini API Key</b><input class="ki" id="v" value="'+esc(getKey())+'" placeholder="AIza…"><div class="note">aistudio.google.com থেকে নিন। শুধু এই ডিভাইসে থাকে।</div>',function(o){setKey($('#v',o).value.trim());rSettings()})}}
+  if(n==='Backup'){r.onclick=function(){var d={};Object.keys(localStorage).forEach(function(k){if(k.indexOf('im_')===0||k==='ielts_gkey')d[k]=localStorage[k]});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='ielts-master-backup.json';a.click()}}
+  if(n==='Restore'){r.onclick=function(){var i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=function(){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);Object.keys(d).forEach(function(k){if(k.indexOf('im_')===0||k==='ielts_gkey')localStorage[k]=d[k]});toast('Restore হয়েছে');theme();rSettings()}catch(e){toast('ফাইলটি ঠিক নেই')}};fr.readAsText(i.files[0])};i.click()}}
   if(n==='Privacy'){r.onclick=function(){toast('আপনার ডেটা শুধু এই ডিভাইসে থাকে। শুধু AI ফিডব্যাকের সময় লেখা/উত্তর Gemini-তে যায়।')}}
-  if(n==='ভাষা'||n==='Audio'||n==='Exam Type'||n==='About'){r.onclick=function(){toast('শীঘ্রই')}}
+  if(n==='ভাষা'||n==='Audio'||n==='About'){r.onclick=function(){toast('শীঘ্রই')}}
   if(/AI ফিডব্যাক চালু/.test(n)){var tg=$('.tg',r);tg.classList.toggle('off',!LS.get('ai',true));r.onclick=function(){LS.set('ai',!LS.get('ai',true));rSettings()}}
  });
- var nm=$('#s-home .wl b');
+ // Exam date row (after Target Band)
+ var er=$('#exrow');if(!er){var tr=rows.filter(function(r){return $('b',r).textContent.trim()==='Target Band'})[0];er=document.createElement('div');er.id='exrow';er.className='st';er.innerHTML='<b>Exam Date</b><span></span>';tr.after(er)}
+ var e=examInfo();$('span',er).textContent=e?fdate(e.date)+' · '+(e.left>0?bn(e.left)+' দিন বাকি':'পেরিয়ে গেছে'):'সেট করুন';
+ er.onclick=function(){dlg('<b>পরীক্ষার তারিখ</b><input class="ki" type="date" id="v" value="'+esc(LS.get('exam',''))+'">',function(o){LS.set('exam',$('#v',o).value);rSettings()})};
+ var pc=$('#explan');if(!pc){pc=document.createElement('div');pc.id='explan';pc.className='cd';er.parentNode.after(pc)}
+ var cu=avg(),tg=LS.get('target',7);
+ pc.innerHTML=e&&e.left>0?'<b style="font-size:15px">পরীক্ষার প্ল্যান</b><div class="note" style="margin-top:6px;font-size:13.5px;line-height:1.65">আজ থেকে <b>'+bn(e.left)+' দিন</b> বাকি (প্রায় '+bn(Math.ceil(e.left/7))+' সপ্তাহ)।<br>লক্ষ্য Band: <b>'+tg.toFixed(1)+'</b> · এখনকার গড়: <b>'+(cu?cu.toFixed(1):'—')+'</b><br>'+(cu&&cu<tg?'প্রতি সপ্তাহে প্রায় <b>'+((tg-cu)/Math.max(1,e.left/7)).toFixed(2)+'</b> Band বাড়াতে হবে। প্রতিদিন '+hm(LS.get('goal',90))+' পড়লে ভালো।':'প্রতিদিন '+hm(LS.get('goal',90))+' পড়া চালিয়ে যান।')+'</div>':'<div class="note">Exam Date দিলে এখানে পরীক্ষার প্ল্যান দেখাবে।</div>';
 }
 function theme(){var t=LS.get('theme','auto'),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);$('#app').classList.toggle('dk',d);document.body.classList.toggle('dk',d);var m=$('meta[name=theme-color]');if(m)m.content=d?'#0B1220':'#2563EB'}
 theme();
-var oh=rHome;rHome=function(){oh();var n=LS.get('name','');$('#s-home .wl b').textContent=n||'আপনার নাম';$('#s-home .av').textContent=(n||'স').charAt(0)};
-if(history.pushState){document.addEventListener('keydown',function(e){if(e.key==='Escape')back()})}
-document.addEventListener('backbutton',function(){if(!$('#viewer').hidden)$('#vback').click();else back()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')back()});
+document.addEventListener('backbutton',function(){if(!$('#viewer').hidden)closeViewer();else if(stack.length)back();else if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.exitApp()});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 show('home',false);
 })();

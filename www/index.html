@@ -84,7 +84,7 @@ textarea.ed{width:100%;box-sizing:border-box;border:1px solid var(--ln);backgrou
 input.ki{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:12px;padding:10px;font:inherit}
 .scr[hidden]{display:none}
 </style></head>
-<body><div class="app" id="app"><section class="scr" id="s-home" hidden><div class="in">
+<body><div class="app" id="app"><section class="scr" id="s-sub" hidden></section><section class="scr" id="s-home" hidden><div class="in">
 <div class="top"><div class="av">স</div><div class="wl"><small>Welcome back</small><b>আপনার নাম</b></div><button class="ib" type="button" aria-label="খুঁজুন"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
 <div class="cd"><div class="band"><div class="bx t"><small>Target Band</small><b>7.0</b><span>আপনার লক্ষ্য</span></div><div class="bx"><small>Overall Estimated</small><b>6.0</b><span>প্র্যাকটিসের ভিত্তিতে</span></div></div></div>
 <div class="hint">নিচের সংখ্যাগুলো নমুনা। আসল অ্যাপে শুধু আপনার সেভ করা রেকর্ড দেখাবে।</div>
@@ -164,4 +164,4 @@ input.ki{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:
 <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
 </nav></div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ ফিরে যান</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
-<script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="app.js"></script></body></html>
+<script src="tts-bridge.js" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="app.js"></script></body></html>

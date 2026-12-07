@@ -52,6 +52,9 @@ jobs:
           cat > tts-bridge.js <<'BRIDGE_EOF'
           import { TextToSpeech } from '@capacitor-community/text-to-speech';
           import { SpeechRecognition } from '@capacitor-community/speech-recognition';
+          import { App } from '@capacitor/app';
+          App.addListener('backButton', () => { document.dispatchEvent(new Event('backbutton')); });
+          window.Capacitor && (window.Capacitor.Plugins = window.Capacitor.Plugins || {}, window.Capacitor.Plugins.App = App);
 
           // ---- Native voice (Android Text-to-Speech) ----
           let tok = 0;

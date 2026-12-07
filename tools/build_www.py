@@ -11,7 +11,7 @@ def body(fn):
     return re.sub(r'<nav>.*?</nav>','',m,flags=re.S).strip()
 nav=re.search(r'<nav>.*?</nav>',main,re.S).group(0)
 names={'home':'Main','learn':'learn','practice':'practice','reading':'reading','listening':'listening','writing':'writing','speaking':'speaking','progress':'progress','history':'history','settings':'settings'}
-secs=''.join(f'<section class="scr" id="s-{k}" hidden>{body(v+".dc.html")}</section>' for k,v in names.items())
+secs='<section class="scr" id="s-sub" hidden></section>'+''.join(f'<section class="scr" id="s-{k}" hidden>{body(v+".dc.html")}</section>' for k,v in names.items())
 extra='''
 html,body{margin:0;background:var(--bg,#F4F6FB)}
 body.dk{background:#0B1220}
@@ -40,6 +40,6 @@ html=f'''<!doctype html>
 <style>{css}{dark}{extra}</style></head>
 <body><div class="app" id="app">{secs}{nav}</div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ ফিরে যান</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
-<script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="app.js"></script></body></html>'''
+<script src="tts-bridge.js" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="app.js"></script></body></html>'''
 open('www/index.html','w').write(html)
 print(len(html))

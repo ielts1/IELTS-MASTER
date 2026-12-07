@@ -3029,7 +3029,7 @@ function submitTest(auto=false) { /* highlight on review */
   const band=ieltsReadingBand(correct,total);
   const resultStore=getDashResults();
   resultStore[String(current.id)]={correct,total:current.questions.length,percent:current.questions.length?Math.round(correct/current.questions.length*100):0,band,title:current.title,completedAt:new Date().toISOString()};
-  setDashResults(resultStore);
+  setDashResults(resultStore);try{parent!==window&&parent.postMessage({imaster:"result",mod:"Reading",title:current.title,id:String(current.id),band:band,correct:correct,total:current.questions.length,file:location.pathname.split("/").pop()},"*")}catch(e){}
   localStorage.removeItem("ielts_answers_"+current.id);
   preserveMarksForReview();
   [0,1,2].forEach(p=>localStorage.removeItem("ielts_marks_"+current.id+"_p"+p));localStorage.removeItem("ielts_marks_"+current.id);
@@ -3319,6 +3319,7 @@ $("#topHome").onclick=()=>goLibrary();$("#resultLibrary").onclick=()=>goLibrary(
 })();
 
 
+/*IM-HOOK*/(function(){if(window.parent===window)return;var P=function(m){try{parent.postMessage(m,"*")}catch(e){}};document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#topHome,#navHome,#resultLibrary");if(b){e.preventDefault();e.stopImmediatePropagation();P({imaster:"home"})}},true);})();
 </script>
 </body>
 </html>

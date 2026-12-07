@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IELTS Speaking লাইভ</title>
+<style>
+:root{--bg:#faf8f4;--fg:#1d1b18;--mut:#6b665e;--card:#fff;--bd:#e3ded4;--ac:#c2410c;--on:#fff;--you:#fde9dc;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1816;--fg:#f3efe8;--mut:#a39d92;--card:#262320;--bd:#3a3631;--ac:#fb923c;--on:#1a1816;--you:#3a2a20;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Noto Sans Bengali","Segoe UI",sans-serif;max-width:680px;padding:16px}
+h1{font-size:20px;margin:4px 0 2px}p.s{color:var(--mut);margin:0 0 12px;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:10px 14px;border-radius:999px;font:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+#log{display:flex;flex-direction:column;gap:8px;min-height:140px;margin-bottom:12px}
+.m{padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);max-width:92%;white-space:pre-wrap}
+.m.you{align-self:flex-end;background:var(--you)}
+.m b{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.m.tip{border-color:var(--ac);align-self:stretch;max-width:100%}
+.m.card{border:2px dashed var(--ac);align-self:stretch;max-width:100%}
+.m ul{margin:6px 0 0;padding-left:20px}
+#live{color:var(--mut);min-height:24px;font-style:italic;margin-bottom:6px}
+#st{font-size:14px;color:var(--mut);margin-bottom:8px;min-height:22px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button.b{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--ac);color:var(--on)}
+button.b.g{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+button:disabled{opacity:.5;cursor:default}
+#mic{width:64px;height:64px;border-radius:50%;font-size:26px;padding:0}
+#mic.rec{animation:p 1.2s infinite}@keyframes p{50%{transform:scale(1.08)}}
+#rp{min-height:64px}
+.rpm{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;margin-left:8px;padding:4px 6px;vertical-align:middle}
+#tm{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+input{flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit}
+#rep{white-space:pre-wrap;margin-top:12px}
+.box{padding:12px;border-radius:12px;border:1px solid var(--ac);margin-bottom:12px;background:var(--card);font-size:14px}
+</style></head><body>
+<h1>🎙️ IELTS Speaking লাইভ পার্টনার</h1>
+<p class="s">একটি মোড চাপলেই কল শুরু। এক্সামিনার প্রশ্ন করবে, আপনি মুখে উত্তর দেবেন।</p>
+
+<div id="setup" class="box" hidden>
+<b>প্রথমবার সেটআপ:</b> আপনার Google Gemini API key দিন (aistudio.google.com থেকে নেওয়া, শুরু হয় AIza দিয়ে)। key শুধু আপনার ব্রাউজারে থাকবে।
+<div class="row" style="margin-top:8px"><input id="key" type="password" placeholder="AIza…" autocomplete="off"><button class="b" id="savek">সেভ</button></div>
+</div>
+
+<div class="chips" id="chips"></div>
+<div id="log"></div>
+<div id="live"></div>
+<div id="st">একটি মোড বেছে নিন।</div>
+<div class="row" style="margin-bottom:10px">
+<button class="b" id="mic" disabled aria-label="মাইক">🎤</button>
+<button class="b g" id="rp" disabled aria-label="প্রশ্নটা আবার শুনুন">🔊 আবার শুনুন</button>
+<button class="b g" id="done" disabled>উত্তর শেষ ✓</button>
+<button class="b g" id="prep" hidden>⏱ প্রস্তুতি শুরু</button>
+<span id="tm"></span>
+</div>
+<div class="row"><input id="txt" placeholder="টাইপ করুন বা কিবোর্ডের 🎤 দিয়ে বলুন…"><button class="b g" id="snd">পাঠান</button></div>
+<div class="row" style="margin-top:12px">
+<button class="b g" id="fb" disabled>📊 ফিডব্যাক ও ব্যান্ড স্কোর</button>
+<button class="b g" id="rs">⏹ কল শেষ</button>
+<button class="b g" id="ck">🔑 Key</button>
+</div>
+<div id="rep"></div>
+
+<script>
+// ===== সেটিংস: দরকারে মডেলের নাম এখানে বদলান =====
+const FAST_MODEL='gemini-3.8-flash';   // কথোপকথনের জন্য
+const SMART_MODEL='gemini-3.8-flash'; // ফিডব্যাকের জন্য
+// ==================================================
+const $=s=>document.querySelector(s);
+const PAR=(()=>{try{return window.parent&&window.parent!==window?window.parent:null}catch(e){return null}})();
+const NTTS=()=>window.IELTSNativeTTS||(PAR&&PAR.IELTSNativeTTS)||null;
+const NSR=()=>window.IELTSNativeSR||(PAR&&PAR.IELTSNativeSR)||null;
+const ISNAT=()=>{try{const C=window.Capacitor||(PAR&&PAR.Capacitor);return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}};
+function NativeRec(){
+ const self=this;self.lang='en-GB';self.continuous=true;self.interimResults=true;self.onresult=null;self.onend=null;self.onerror=null;
+ let active=false,ended=false,last='',tmr=null,fast=0,t0=0;
+ const emit=(text,fin)=>{if(text&&self.onresult)self.onresult({resultIndex:0,results:[Object.assign([{transcript:text}],{isFinal:fin})]})};
+ const flush=()=>{const t=last.trim();if(t){emit(t,true);last='';return t}return ''};
+ self.flush=flush;
+ const begin=async()=>{
+  const n=NSR();if(!n){active=false;self.onerror&&self.onerror({error:'service-not-allowed'});return}
+  t0=Date.now();
+  try{await n.start(self.lang,
+   txt=>{if(!active)return;const v=String(txt||'').trim();if(!v)return;last=v;emit(v,false)},
+   status=>{if(status!=='stopped'||!active||ended)return;clearTimeout(tmr);
+    tmr=setTimeout(()=>{if(!active||ended)return;ended=true;const t=flush();
+     if(t){fast=0}else if(Date.now()-t0<1500){fast++}else{fast=0}
+     if(fast>=4){active=false;self.onerror&&self.onerror({error:'audio-capture'});return}
+     self.onend&&self.onend()},350)})}
+  catch(e){active=false;const m=String(e&&e.message||e);self.onerror&&self.onerror({error:/permission|denied/i.test(m)?'not-allowed':'service-not-allowed'})}};
+ self.start=()=>{if(active&&!ended)return;active=true;ended=false;last='';begin()};
+ self.stop=()=>{clearTimeout(tmr);flush();active=false;ended=true;const n=NSR();try{if(n)n.stop()}catch(e){}};
+}
+const HASGUM=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+function wavB64(i16,rate){
+ const n=i16.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const w=(o,s)=>{for(let k=0;k<s.length;k++)v.setUint8(o+k,s.charCodeAt(k))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ new Int16Array(buf,44,n).set(i16);
+ const u=new Uint8Array(buf);let s='';for(let k=0;k<u.length;k+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(k,k+0x8000));
+ return btoa(s)}
+async function transcribe(b64){
+ const m=await pickModel();
+ const sys='You are a speech-to-text engine for an IELTS speaking practice app. Transcribe the English speech in the audio exactly as spoken (keep hesitations and grammar mistakes, do not correct or improve anything). Output ONLY the transcript text, with no quotes, labels or commentary. If there is no clear human speech, output exactly: [silence]';
+ const contents=[{role:'user',parts:[{inline_data:{mime_type:'audio/wav',data:b64}},{text:'Transcribe this audio.'}]}];
+ for(const lv of ['minimal','low',null]){
+  try{const t=String(await call(m,sys,contents,900,lv,40000)).trim();return /^\[?\s*silence\s*\]?\.?$/i.test(t)?'':t}
+  catch(e){if(/খালি উত্তর/.test(e.message))return '';if(e.status===400&&/think|level/i.test(e.message)&&lv!==null)continue;throw e}
+ }
+ return ''}
+function AudioRec(){
+ const self=this,RATE=16000,SIL_MS=1100;
+ self.lang='en-GB';self.continuous=true;self.interimResults=true;self.onresult=null;self.onend=null;self.onerror=null;
+ let active=false,dead=false,stream=null,ac=null,proc=null,src=null,all=[],allLen=0,speech=false,vc=0,lastVoice=0,recent=[],sent=0,pend=0,bad=false,chain=Promise.resolve(),inRate=48000;
+ const emit=t=>{if(dead||!t)return;if(self.onresult)self.onresult({resultIndex:0,results:[Object.assign([{transcript:t}],{isFinal:true})]})};
+ const setS=t=>{try{if(listening&&!busy&&!dead)st(t)}catch(e){}};
+ const down=f=>{const r=inRate/RATE,n=Math.floor(f.length/r),o=new Int16Array(n);
+  for(let i=0;i<n;i++){const a=Math.floor(i*r),b=Math.min(f.length,Math.floor((i+1)*r));let s=0,c=0;for(let k=a;k<b;k++){s+=f[k];c++}let x=c?s/c:0;x=Math.max(-1,Math.min(1,x));o[i]=x<0?x*32768:x*32767}
+  return o};
+ const trim=sec=>{const max=RATE*sec;while(allLen>max&&all.length>1){allLen-=all.shift().length}};
+ const take=()=>{const o=new Int16Array(allLen);let p=0;for(const c of all){o.set(c,p);p+=c.length}all=[];allLen=0;return o};
+ const queue=pcm=>{
+  if(pcm.length<RATE*0.5)return chain;
+  sent++;
+  pend++;setS('✍️ টেক্সটে রূপান্তর হচ্ছে…');
+  const b64=wavB64(pcm,RATE);
+  chain=chain.then(async()=>{
+   let t='',err=null;
+   for(let a=0;a<2&&!dead;a++){try{t=await transcribe(b64);err=null;break}catch(e){err=e;await new Promise(r=>setTimeout(r,1200))}}
+   if(err&&!dead){bad=true;try{st('⚠️ কথা টেক্সটে রূপান্তর করা যায়নি ('+(err.message||err)+')। ইন্টারনেট/Key দেখুন, অথবা নিচের বক্সে লিখুন।')}catch(x){}}
+   else{bad=false;emit(t)}
+  }).catch(()=>{}).then(()=>{pend--;if(!pend&&!bad)setS('🎤 আপনার কথা শুনছি… থামলে লেখা উঠবে, শেষ হলে “উত্তর শেষ” চাপুন।')});
+  return chain};
+ const cut=()=>{speech=false;vc=0;return queue(take())};
+ const onAudio=e=>{
+  if(!active)return;
+  const f=e.inputBuffer.getChannelData(0);
+  let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];
+  const rms=Math.sqrt(s/f.length),now=performance.now();
+  recent.push(rms);if(recent.length>18)recent.shift();
+  const thr=Math.max(0.012,Math.min.apply(null,recent)*2.5+0.004),voiced=rms>thr;
+  const d=down(f);all.push(d);allLen+=d.length;
+  if(!speech){
+   if(voiced){vc++;if(vc>=2){speech=true;lastVoice=now;trim(0.9)}}else{vc=0;trim(20)}
+  }else{
+   if(voiced)lastVoice=now;
+   if(now-lastVoice>SIL_MS||allLen>RATE*40)cut();
+  }};
+ const teardown=()=>{try{if(proc){proc.onaudioprocess=null;proc.disconnect()}}catch(e){}try{src&&src.disconnect()}catch(e){}try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{ac&&ac.close()}catch(e){}proc=src=stream=ac=null};
+ self.start=()=>{
+  if(active)return;active=true;dead=false;all=[];allLen=0;speech=false;vc=0;recent=[];sent=0;
+  (async()=>{
+   try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(!active){try{s.getTracks().forEach(t=>t.stop())}catch(e){}return}
+    stream=s;const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();
+    try{if(ac.state==='suspended')await ac.resume()}catch(e){}
+    inRate=ac.sampleRate;src=ac.createMediaStreamSource(stream);proc=ac.createScriptProcessor(4096,1,1);
+    proc.onaudioprocess=onAudio;src.connect(proc);proc.connect(ac.destination);
+   }catch(e){
+    active=false;const n=String(e&&(e.name||e.message)||'');
+    teardown();
+    if(self.onerror)self.onerror({error:/NotAllowed|Permission|denied|Security/i.test(n)?'not-allowed':'audio-capture'});
+   }
+  })()};
+ self.stop=()=>{active=false;dead=true;teardown()};
+ self.flush=()=>'';
+ self.flushAsync=()=>{if(!active&&!allLen)return chain;if(active&&!speech&&sent>0){all=[];allLen=0;return chain}return cut()};
+ self.busyNow=()=>pend>0||(speech&&performance.now()-lastVoice<SIL_MS+300);
+}
+const SR=(ISNAT()&&HASGUM)?AudioRec:((ISNAT()&&NSR())?NativeRec:(window.SpeechRecognition||window.webkitSpeechRecognition));
+let lastSay='';
+function stopSpeak(){try{if(TTS)TTS.cancel()}catch(e){}try{const n=NTTS();if(n)n.stop()}catch(e){}}
+const TTS=window.speechSynthesis;
+let KEY='';try{KEY=localStorage.getItem('ielts_gkey')||''}catch(e){}
+let mode=null,msgs=[],tr=[],rec=null,listening=false,buf='',sil=null,busy=false,over=false,phase='',tI=null,gen=0;
+if(!KEY)$('#setup').hidden=false;
+$('#savek').onclick=()=>{const k=$('#key').value.trim();if(!k)return;KEY=k;try{localStorage.setItem('ielts_gkey',k)}catch(e){}$('#setup').hidden=true;$('#key').value='';st('Key সেভ হয়েছে। এবার মোড বেছে নিন।')};
+$('#ck').onclick=()=>{$('#setup').hidden=false};
+
+const BASE=`You are a professional, friendly British IELTS Speaking examiner running a live spoken session. Use natural spoken English only, no markdown. Reply ONLY with these labelled lines: "SAY:" (exactly what you speak aloud; 1-2 short sentences), optional "CARD:" (a Part 2 cue card: topic sentence, then 4 bullet points, all separated by " | "), optional "TIP:" (Bengali feedback, only if the mode asks for it). Ask one question at a time and follow up naturally on the candidate's answers like a real examiner. Never reveal scores during the test. When a part or the whole test is completely finished, say it clearly using the words "that is the end".`;
+const MODES={
+p1:["Part 1","Run Part 1 only. Greet briefly, ask the candidate's name, then two familiar topics (home, studies/work, hobbies, etc.) with 3-4 questions each. After about 8 questions, thank them and finish. No TIP."],
+p2:["Part 2","Run Part 2 only. First turn: output a CARD, and SAY: Here is your topic. You have one minute to prepare, then please speak for up to two minutes. After the long answer, ask one short rounding-off question, then finish after their reply. No TIP."],
+p3:["Part 3","Run Part 3 only: abstract discussion questions on one theme, one at a time, probing why/how and comparisons, following up on what the candidate says. About 6 questions, then finish. No TIP."],
+full:["Full Test","Run a complete test: Part 1 (about 6 questions), then Part 2 (give a CARD with the preparation instruction; after the long answer ask one rounding-off question), then Part 3 (about 4 related abstract questions), then finish. No TIP."]};
+
+const P1=["hometown","home and accommodation","work","studies","daily routine","weather","food and cooking","shopping","friends","family","hobbies","sports and exercise","music","movies","reading","technology","social media","travel","transport","festivals and holidays","clothes","neighbours","health","sleep","birthdays","gifts","photography","art","museums","languages","handwriting","time management","mornings","parks and nature","pets","the internet","news","the environment","public transport","going out","teachers","memory","money","colours","weekends","cities vs countryside","jobs and ambitions","celebrations","indoor activities","getting up early"];
+const P2=["a person who helped you","a place you visited and enjoyed","a memorable event","an object you value","a skill you learned","a book or film you liked","a time you were late","a gift you gave or received","a piece of good advice","a busy day","a teacher you remember","a park or garden","an interesting conversation","a time you waited","a famous person you admire","a useful app or website","a trip by public transport","a family member you are close to","a time you helped someone","a place you want to visit","a house or flat you would like to live in","a hobby you enjoy","a restaurant you liked","a time you were very happy","a decision you made","a historical building","a piece of clothing","a sporting event","something you want to learn","a neighbour"];
+const CARDS=[{"t":"Describe a tall building in your city that you like or dislike.","p":["Where it is","What it is used for","What it looks like","And explain why you like or dislike it"]},{"t":"Describe a Useful Website.","p":["What the website is","How you came across it","What kind of content it contains","And explain why you find it useful"]},{"t":"Describe a good law in your country.","p":["What the law is","How you came to know about it","Who it affects","And explain why you think it is a good law"]},{"t":"Describe a time when you forgot an appointment.","p":["What the appointment was for","Who you had made the appointment with","Why you forgot about it","And explain what happened afterwards"]},{"t":"Describe a Skill You Learned.","p":["What the skill is","How you learned it","Why you learned it","And explain how it has been useful to you"]},{"t":"Describe an important letter you received.","p":["Who it was from","When you received it","What it was about","And explain why it was important to you"]},{"t":"Describe a Place You Visited and Recommended to Others to Live In.","p":["Where is the place located?","How did you get there?","What does the place look like?","Why did you recommend this place to others as a good place to live?","And explain why you like this place and would like to visit it again"]},{"t":"Describe a Foreign Country You Would Like to Visit in the Future.","p":["Which country would you like to visit?","What do you know about this country?","Who would you like to visit this country with?","What places or attractions would you like to explore there?","And explain why you would like to visit this country in the future"]},{"t":"Describe a quiet place where you like to go to.","p":["where it is","when you usually go there","why do you like this quiet place","and what you did do when you went there last time"]},{"t":"Describe an enjoyable place you visited in the countryside.","p":["when you visited this place","who was with you","why the place was enjoyable","and say if you would like to go back there in the future"]},{"t":"Describe a place in a village that you visited.","p":["Where it is","When you visited this place","What you did there","And how you feel about this place"]},{"t":"Describe a City That You Think is Very Interesting.","p":["Where is it?","What is it famous for?","How did you know this city?","And explain why you think it is very interesting"]},{"t":"Describe an important river/lake in your country.","p":["Where it is located","How big/long it is","What it looks like","And explain why it is important"]},{"t":"Describe a Time You Wanted to Visit a New Place.","p":["Where you wanted to go","Why you wanted to go there","What you did to prepare for the trip","And explain how you felt when you were there"]},{"t":"Describe a Cafe You Like to Visit.","p":["Where it is","What kinds of food and drinks it serves","What you do there","And explain why you like to go there"]},{"t":"Describe an Important or Happy Event That You Celebrated.","p":["What it was","Where it happened","Why it was important","How people felt about it"]},{"t":"Describe a Time When You Organized a Happy Event Successfully.","p":["What the event was","How you prepared for it","Who helped you to organize it","And explain why you think it was a successful event"]},{"t":"Describe an Item of Clothing That Someone Gave You.","p":["What the clothing was","Who gave it to you","When you got it","And explain why this person gave you the clothing"]},{"t":"Describe a Traditional Product in Your Country.","p":["What it is","When you tried this product for the first time","What it is made of","And explain how you feel about it"]},{"t":"Describe Something That Surprised You and Made You Feel Happy.","p":["What it is","How you found out about it","What you did","And explain whether it made you happy"]},{"t":"Describe an Invention That Is Useful in Your Daily Life.","p":["What the invention is","What it can do","How popular it is","Whether it is difficult or easy to use","And explain why it is useful"]},{"t":"Describe an Invention That Has Changed the World in a Positive Way.","p":["What it is","What benefits it has brought","How it influences people of different ages","And explain how it changed people's lives"]},{"t":"Describe an Impressive English Lesson You Had and Enjoyed / Describe a Subject That You Really.","p":["What it was about","When you had it","What the teacher did","And why you enjoyed the lesson"]},{"t":"Describe a Course That Impressed You a Lot.","p":["What the course was about","Where you took the course","What you did during the course","And explain why it impressed you a lot"]},{"t":"Describe Something That Was Broken in Your Home and Then Repaired.","p":["What it is","How it was broken","How you got it repaired","And how you felt about it"]},{"t":"Describe a Special Cake You Received from Others.","p":["When it happened","Where it happened","Who you got the cake from","And explain why it's a special cake"]},{"t":"Describe an Interesting Song.","p":["What the song is","What story the song tells","Whether the song is popular","And explain why you think it is interesting"]},{"t":"Describe a Line That You Remember from a Poem or a Song.","p":["What it is","Which song or poem it is from","How you know it","And explain how you feel about it"]},{"t":"Describe a Toy You Liked in Childhood.","p":["What kind of toy it was","When you got it","Whether you shared it with others","How you felt about it"]},{"t":"Describe Something That You Can't Live Without (Not a Computer or Phone).","p":["What it is","What you do with it","How it helps you in your life","And explain why you can't live without it"]},{"t":"Describe an Energetic Person You Know.","p":["Who this person is","How you know this person","What this person does to stay active and energetic","And explain how you feel about this person"]},{"t":"Describe a Popular or Well-Known Person in Your Country.","p":["Who this person is","What this person has achieved","Why this person is well-known","And explain why you admire this person"]},{"t":"Describe a Person You Follow on Social Media.","p":["Who this person is","How you came to know about this person","What kind of content they share on social media","And explain why you decided to follow this person"]},{"t":"Describe an Interesting Neighbour.","p":["How long you have known this neighbour","What you think of this person","Whether you spend time with this neighbour often","And explain what kind of relationship you have with this person"]},{"t":"Describe Someone You Really Like to Spend Time With.","p":["Who this person is","What you usually do together","How often you spend time with this person","And explain why you enjoy spending time with this person"]},{"t":"Describe an Interesting Conversation You Had with Your Friend.","p":["Who you had the conversation with","Where you were at the time","What the conversation was about","And explain why you found the conversation interesting"]},{"t":"Describe a Job That Is Useful to Society.","p":["What the job is","How you know about this job","What types of people do this job","And explain why you think this job is useful to society"]},{"t":"Describe a Person Whose Job Is Important to Society.","p":["Who this person is","What job he or she does","How you know this person","And explain why his or her job is important to society"]},{"t":"Describe a Person You Only Met Once and Want to Know More About.","p":["Who this person is","When you met him or her","Why you want to know more about him or her","And explain how you feel about this person"]},{"t":"Describe a Family Member You Want to Work With in the Future.","p":["Who this family member is","Whether you have worked together before","What kind of work you would like to do together","And explain how you feel about this family member"]},{"t":"Describe an Interesting Old Person You Met.","p":["Who this person is","When and where you met this person","What you did together","And explain why you think this person is interesting"]},{"t":"Describe a Time When You Were Stuck in a Traffic Jam.","p":["When and where it happened","How long you were stuck in the traffic jam","What you did while waiting","And explain how you felt during the experience"]},{"t":"Describe a Special Day Out That Cost You Little Money.","p":["When the day was","Where you went","How much money you spent","And explain how you felt about the day"]},{"t":"Describe an Occasion When You Lost Something in Public.","p":["What you lost","When and where you lost it","What you did to find it","And explain how you felt about losing it"]},{"t":"Describe a Time You Used Your Cellphone/Smartphone to Do Something Important.","p":["What happened","When it happened","How important your mobile phone was","And explain how you felt about the experience"]},{"t":"Describe a Time When You Answered a Phone Call from Someone You Didn't Know in a Public Place.","p":["Where it happened","What the person said","How you communicated with them","And explain how you felt about the experience"]},{"t":"Describe a Car Journey That You Remember Well.","p":["Where you went","What you did during the journey","Who you travelled with","And explain how you felt about the journey"]},{"t":"Describe an Occasion When You Helped a Family Member or Relative with Something.","p":["When it happened","Who you helped","How you helped them","And explain how you felt about the experience"]},{"t":"Describe a Time You Were Very Busy.","p":["When it happened","Where you were","What you were doing","And explain why you were so busy"]},{"t":"Describe a time when you made a promise to someone.","p":["What the promise was","To whom you made the promise","Whether it was easy or difficult to keep","And explain why you made the promise"]},{"t":"Describe an Occasion When Someone Gave You Positive Advice or Suggestions About Your Work or.","p":["Who the person was","What he or she said","How the advice or suggestion affected you","And explain how you felt about the advice or suggestion"]},{"t":"Describe a Time When Someone Asked for Your Opinion.","p":["Who asked for your opinion","Why he or she wanted to know your opinion","What opinion you gave","And explain how you felt when he or she asked for your opinion"]},{"t":"Describe a Time When You Helped a Child.","p":["When it happened","How you helped him or her","Why you helped him or her","And explain how you felt about it"]},{"t":"Describe an Occasion When You Lost Your Way.","p":["Where you were","What happened","How you felt","And explain how you found your way"]},{"t":"Describe a Rule You Dislike and Think Should Be Changed.","p":["What the rule is","Why you dislike it","How other people feel about the rule","And explain whether you have followed the rule or not"]},{"t":"Describe a Rule That Is Important in Your School or at Work.","p":["What the rule is about","What happens when people break the rule","Why you think it is an important rule","And explain how you feel about the rule"]},{"t":"Describe An Ambition That You Haven't Achieved.","p":["What is it?","Why you haven’t achieved it?","What did you do?","And how do you feel about it?"]},{"t":"Describe something you do to keep fit and healthy.","p":["What it is","When you do it","Who you do it with","Why it is important to keep fit and healthy","And explain why it can help you keep fit and healthy"]},{"t":"Describe a time that something changed your life in good ways.","p":["When and where it happened","What happened","How you felt about it","And explain how it changed your life in good ways"]},{"t":"Describe one of your grandparent’s job / Describe a job your grandparent did.","p":["what job it was","when and where your grandparent did the job","how long he or she did the job","and explain how you think about this job"]},{"t":"Describe A Important or Difficult Decision That You Made And Had A Good Result.","p":["What the decision was","When you made that decision","Why it was difficult to make","And explain how you felt about the good result"]},{"t":"Describe A Long Walk You Ever Had.","p":["When did this happen?","Where do you walk?","Who were you with?","Explain how you felt about this walk"]},{"t":"Describe a skill that you learned from older people.","p":["What the skill is","Who you learned it from","How you learned it","And how you feel about it"]},{"t":"Describe something you changed at home that saved your time.","p":["What it is","When you usually do it","Why you do it","And explain how you think it saves your time"]},{"t":"Describe a thing you did to learn another language.","p":["What you did","What language you learned","How it helped you learn the language","And how you felt about it"]},{"t":"Describe a story someone told you and you remember.","p":["What the story was about","Who told you this story","Why you remember it","And how you feel about it"]},{"t":"Describe a contest or competition you would like to participate in.","p":["What the contest/competition is about","Where the contest/competition will take place","When it will be held","And explain why you would like to participate"]},{"t":"Describe a Positive Change That You Have Made Recently in Your Daily Routine.","p":["What the change is","How you have changed the routine","Why you think it is a positive change","And explain how you feel about the change"]},{"t":"Describe a Time When You Got Up Early.","p":["When it was","What you did","Why you got up early","And how you felt about it"]},{"t":"Describe an Area of Science (Biology, Robotics, etc.) That You Are Interested in and Would Like to.","p":["What it is","What you learn from it","When you became interested in it","And explain how this area of science helps you"]},{"t":"Describe a Puzzle (Jigsaw, Crossword, etc.) You Have Played.","p":["What it is like","How easy or difficult it is","How long it takes you to solve","And how you feel about it"]},{"t":"Describe a Movie You Watched Recently and Would Like to Watch Again.","p":["What type of movie it was","What it was about","Where you watched it","And explain why you would like to watch it again"]},{"t":"Describe a Free-Time Activity That You Like Doing / Describe an Interesting Activity That You Enjoy.","p":["What kind of activity you do","Where you do it","When you do it","Who you do it with","And explain why you like doing this activity"]},{"t":"Describe a Person You Know Who Is from a Different Culture.","p":["Who he/she is","Where he/she is from","How you knew him/her","And explain how you feel about him/her"]},{"t":"Describe a Moment When Local News Was Interesting to People Living in a Village or City.","p":["Where you heard the news","Who told you about it","Who was involved in the news","And explain why the news was interesting to people living in that area"]},{"t":"Describe a time when you had to get up very early in the morning.","p":["When it happened","Why you had to get up so early","What you did after getting up","And explain how you felt about getting up so early"]},{"t":"Describe a situation when you gave someone advice.","p":["Who you gave the advice to","What the situation was","What advice you gave","And explain how you felt about the advice you gave"]},{"t":"Describe a child who loves drawing or painting.","p":["Who the child is","How you know the child","What the child likes to draw or paint","And explain why the child enjoys drawing or painting so much"]},{"t":"Describe something your family member did that made you feel proud.","p":["Which family member it was","What they did","When and where they did it","And explain why you felt proud of their achievement"]},{"t":"Describe a perfect job.","p":["What your ideal job would be","What skills or qualifications are required for this job","What the main responsibilities of the job would be","And explain why you think this job would be perfect for you"]},{"t":"Describe a time when you were not allowed to use your mobile phone.","p":["When and where this happened","Why you were not allowed to use your mobile phone","What you did instead of using your phone","And explain how you felt about not being allowed to use your mobile phone"]},{"t":"Describe a quiet place.","p":["Where this place is located","How you came to know about this place","What you usually do there","And explain why you consider this place quiet"]},{"t":"Describe a story, book, or movie that features animals.","p":["What the story, book, or movie is called","What it is about","What kinds of animals appear in it","And explain how you felt when you read or watched it"]},{"t":"Describe a famous person you would like to meet.","p":["Who this person is and what they are known for","How you first learned about this person","What achievements or qualities make them famous","And explain why you would like to meet them in person"]},{"t":"Describe a Shopping Mall That You Know Well.","p":["Where the shopping mall is located","How often you visit it","What kinds of things you can buy there","And explain how you feel about this shopping mall"]},{"t":"Describe an application (APK) you use frequently.","p":["What application it is","How you discovered it","What you use it for","And explain why you find it useful"]},{"t":"Describe a place you have visited and would recommend to others (not your hometown).","p":["Where it is","When you visited it","What you did there","And explain why you would recommend it to others read it"]},{"t":"Describe a movie that you have watched and found interesting or enjoyable.","p":["What the movie is called","What the movie is about","When and where you watched it","Who you watched it with"]},{"t":"Describe someone you know who enjoys growing plants.","p":["Who this person is","How you know this person","What kinds of plants they grow","Where they grow these plants","And explain why you think this person enjoys growing plants"]},{"t":"Describe a tall building in your city that you find interesting or impressive.","p":["Where the building is located","What the building looks like","What it is mainly used for","Whether you have ever visited it","And explain why you find this building interesting or impressive"]},{"t":"Describe a food that people enjoy eating on special occasions.","p":["What the food is","On which special occasions people usually eat it","How it is prepared","And explain why people consider it special for these occasions"]},{"t":"Describe an invention that has had a significant impact on the world.","p":["What the invention is","When and how you first learned about it","What it is mainly used for","And explain how it has changed people's lives around the world"]},{"t":"Describe an environmental law or policy that you think is useful.","p":["What the law or policy is","How you first learned about it","Who it affects","And explain why you think it is useful"]},{"t":"Describe a cooking skill you have or would like to learn.","p":["What the cooking skill is","How and where you can learn this skill","What equipment or tools you would need to learn it","And explain why you think learning this skill would be useful in your daily life"]},{"t":"Describe a Memorable Journey.","p":["Where you went","How you travelled","Who you went with","And explain why the journey was so memorable"]},{"t":"Describe a Book You Read.","p":["What the book is","Who wrote it","What it is about","And explain why you liked it so much"]},{"t":"Describe an Inspiring Person.","p":["Who this person is","How you know them","What they do","And explain how they have inspired you"]},{"t":"Describe a Prize You Have Received.","p":["What the prize was","When you received it","What you did to win it","And explain how you felt about receiving it"]},{"t":"Describe a City You Would Like to Visit.","p":["Where the city is located","How you know about it","What you would like to do there","And explain why you want to visit this city"]},{"t":"Describe a Piece of Clothing You Enjoy Wearing.","p":["What it is","Where you bought it","How often you wear it","And explain why you enjoy wearing it"]},{"t":"Describe a Movie That Made You Laugh.","p":["What the movie is","When you watched it","Who you watched it with","And explain why it made you laugh"]},{"t":"Describe a Childhood Friend.","p":["Who the person is","How you met","What you played together","And explain why you remember this person so well"]},{"t":"Describe an Important Decision.","p":["What the decision was","When you made it","How you made the decision","And explain why it was important to you"]},{"t":"Describe a Piece of Technology.","p":["What it is","What you use it for","How often you use it","And explain why it is important to you"]},{"t":"Describe a Quiet Place.","p":["Where it is","How you came to know about it","What you do there","And explain why you like it so much"]},{"t":"Describe a Traditional Festival.","p":["What the festival is","When it is celebrated","What people do during the festival","And explain why it is important"]},{"t":"Describe a Time You Helped Someone.","p":["Who you helped","How you helped them","Why you helped them","And explain how you felt about it"]},{"t":"Describe an important event that you celebrated.","p":["What the event was","Who was with you","What you did","And explain why it was important to you"]},{"t":"Describe a Time You Were Very Busy.","p":["When it was","What you had to do","How you managed your time","And explain how you felt about it"]},{"t":"Describe a Foreign Country You Want to Visit.","p":["Which country it is","How you know about it","What you would do there","And explain why you want to visit it"]},{"t":"Describe an Interesting Old Person.","p":["Who the person is","How you met them","What you did or talked about together","And explain why you find this person interesting"]},{"t":"Describe a Rule You Agree With.","p":["What the rule is","Why the rule exists","What happens if someone breaks it","And explain why you agree with this rule"]},{"t":"Describe a Time You Were Late.","p":["When it happened","What the event was","Why you were late","And explain how you felt about being late"]},{"t":"Describe a Successful Small Business.","p":["What the business is","Where it is located","Who runs it","And explain why you think it is successful"]},{"t":"Describe a Historical Building.","p":["What the building is","Where it is located","What it looks like","And explain why you visited it and what you learned from the visit"]},{"t":"Describe a Mistake You Made.","p":["What the mistake was","When you made it","What the consequences were","And explain what you learned from this mistake"]},{"t":"Describe a Favourite Song.","p":["What the song or piece of music is","What kind of music it is","Where you first heard it","And explain why you like it"]},{"t":"Describe a Gift You Gave.","p":["What the gift was","Who you gave it to","How you chose it","And explain why it took you a long time to choose it"]},{"t":"Describe a Skill You Want to Learn.","p":["What the skill is","How you plan to learn it","Why you want to learn it","And explain how it will benefit you"]},{"t":"Describe a Positive Change.","p":["What the change was","When it happened","How it happened","And explain why it was a positive change"]},{"t":"Describe an Interesting Animal.","p":["What the animal was","Where you saw it","What it looked like","And explain why you found it interesting"]},{"t":"Describe good Advice You Received.","p":["Who gave you the advice","What the advice was","When you received it","And explain why you think it was good advice"]},{"t":"Describe a Piece of Good News.","p":["What the news was","How you heard it","Who you shared it with","And explain how you felt about it"]},{"t":"Describe a time when you were lost in a new place.","p":["Where you were","How you got lost","How you found your way","And explain how you felt at that time"]},{"t":"Describe a family member you spend a lot of time with.","p":["Who this person is","What you usually do together","What kind of person they are","And explain why you spend a lot of time with them"]},{"t":"Describe a product you bought that you were very happy with.","p":["What the product is","When and where you bought it","Why you bought it","And explain why you are happy with it"]},{"t":"Describe an interesting conversation you had with someone.","p":["Who the person was","Where the conversation took place","What you talked about","And explain why you found the conversation interesting"]},{"t":"Describe a time you saw a lot of people.","p":["Where it was","Who you were with","What people were doing","And explain how you felt about the situation"]},{"t":"Describe a piece of clothing you received as a gift.","p":["What it was","Who gave it to you","When you received it","And explain why you liked it"]},{"t":"Describe an important river in your country.","p":["What the river is","How you know about it","What it looks like","And explain why it is important"]},{"t":"Describe a time you used a map to find a place.","p":["Where you went","Why you used a map","Who was with you","And explain how you felt about the experience"]},{"t":"Describe a subject you disliked in the past but have become interested in now.","p":["What the subject was","Why you disliked it","Why you like it now","And explain how you learn about it nowadays"]},{"t":"Describe a daily routine that you enjoy.","p":["What the routine is","When and where you usually do it","Who you usually do it with","And explain why you enjoy this routine"]},{"t":"Describe an interesting house or apartment that you have visited.","p":["Where it is located","Whose house or apartment it is","What it looks like","And explain why you found it interesting"]},{"t":"Describe a time when you were extremely tired.","p":["When it happened","Where you were","What you had done to become so tired","And explain how you felt afterwards"]},{"t":"Describe a piece of good advice that you gave to someone.","p":["Who you gave the advice to","What the advice was","Why you gave this advice","And explain how the person reacted to it"]},{"t":"Describe a place outside your home where you like to go to read and write.","p":["Where the place is located","How often you go there","Who you usually go there with","And explain why you enjoy reading and writing there"]},{"t":"Describe a time when you forgot something important.","p":["What you forgot","When it happened","Why you forgot it","And explain what happened as a result"]},{"t":"Describe a competition that you would like to take part in.","p":["What kind of competition it is","How you learned about it","What you would need to do to prepare for it","And explain why you would like to participate in it"]},{"t":"Describe a goal that you would like to achieve in the future.","p":["What the goal is","When you hope to achieve it","How you plan to achieve it","And explain why this goal is important to you"]},{"t":"Describe a successful person whom you know personally or know about.","p":["Who the person is","How you know about them","What they do","And explain why you consider them successful"]},{"t":"Describe a time when you were surprised to meet someone you knew.","p":["Who the person was","Where you met them","When it happened","And explain why you were surprised to see them"]},{"t":"Describe a law that has been introduced to protect the environment.","p":["What the law is","How you first learned about it","Who benefits from it","And explain how you feel about this law"]},{"t":"Describe a creative person whose work you admire.","p":["Who the person is","How you know about them","What creative things they do","And explain why you admire their work"]},{"t":"Describe a time when you had to wait in a long queue.","p":["When it happened","Where you were","Why you had to wait in the queue","And explain how you felt about the experience"]},{"t":"Describe a short journey that you often make.","p":["Where you go","How often you make this journey","Why you go there","And explain how you feel about making this journey"]},{"t":"Describe what you do to maintain a healthy lifestyle.","p":["What you do to stay healthy","How often you follow these habits","Why you started following this routine","And explain how it makes you feel"]},{"t":"Describe a difficult challenge that you successfully overcame.","p":["What the challenge was","When you faced it","How you managed to overcome it","And explain how you felt afterwards"]},{"t":"Describe a foreign language, other than English, that you would like to learn.","p":["What the language is","How you would learn it","Why you want to learn it","And explain how it would be useful to you"]},{"t":"Describe a place you visited that was full of beautiful colours.","p":["Where the place was","Why you went there","What you saw there","And explain why you liked the place"]},{"t":"Describe a time when you received poor service at a restaurant or a shop.","p":["When and where it happened","What the service was like","How you reacted","And explain how you felt about the experience"]},{"t":"Describe a historical figure you would like to know more about.","p":["Who the person is","When they lived","What they did","And explain why you would like to know more about them"]},{"t":"Describe a party that you particularly enjoyed.","p":["Whose party it was","Where it was held","What people did during the party","And explain why you enjoyed it"]},{"t":"Describe a friend whom you think is a good leader.","p":["Who this friend is","How you met them","How they behave towards others","And explain why you think they are a good leader"]},{"t":"Describe a time when you solved a problem using the internet.","p":["What the problem was","How you found the solution","How long it took you to solve it","And explain how you felt about the experience"]},{"t":"Describe an exciting book that you have read recently.","p":["What the book is","Who the author is","What the book is about","And explain why you found it exciting"]},{"t":"Describe an outdoor activity that you did recently in a new place.","p":["What the activity was","Where you did it","Who you did it with","And explain why you enjoyed it"]},{"t":"Describe a movie that you watched recently and found disappointing.","p":["What the movie was","Why you decided to watch it","What it was about","And explain why it disappointed you"]},{"t":"Describe a time when you successfully organised a happy event.","p":["What the event was","Who you organised it for","How you organised it","And explain why it was successful"]},{"t":"Describe an invention that has significantly changed the way people live.","p":["What the invention is","How it has changed people's lives","What benefits it has brought","And explain whether it has any disadvantages"]},{"t":"Describe a skill that takes a long time to learn and master.","p":["What the skill is","How you can learn it","Why it takes a long time to master","And explain how you feel about learning this skill"]},{"t":"Describe a time when you felt proud of a family member.","p":["Who the person is","When it happened","What they did","And explain why you felt proud of them"]},{"t":"Describe an unusual meal that you have had.","p":["When you had it","Where you had it","What the meal consisted of","And explain why you found it unusual"]},{"t":"Describe a long walk that you went on.","p":["When you went on this walk","Where you walked","Who you were with","And explain how you felt about the experience"]},{"t":"Describe a water sport that you would like to try in the future.","p":["What the sport is","Where you would like to try it","What preparations you would need to make","And explain why you want to try this sport"]},{"t":"Describe an important letter or email that you received.","p":["Who sent it","When you received it","What it was about","And explain why it was important to you"]},{"t":"Describe a piece of local news that attracted a lot of public interest.","p":["What the news was about","Where you heard about it","Who was involved","And explain why people were interested in it"]},{"t":"Describe a time when you had to use your imagination to do something.","p":["What the situation was","Why you had to use your imagination","What you did","And explain how you felt about the result"]},{"t":"Describe someone you know who speaks a foreign language fluently.","p":["Who the person is","What language they speak","How they learned it","And explain why you think they speak it well"]},{"t":"Describe a time when you worked as part of a team to complete a project.","p":["What the project was","Who you worked with","What your role was","And explain how you felt about working with this team"]},{"t":"Describe a time when you had a problem with a piece of equipment.","p":["What the equipment was","What problem you experienced with it","How you managed to fix it","And explain how you felt about the experience"]},{"t":"Describe a promise you made to someone.","p":["Who you made the promise to","What the promise was","Whether you kept the promise or not","And explain how you felt about keeping it"]},{"t":"Describe a person you know who loves growing plants.","p":["Who this person is","What kinds of plants they grow","Where they grow them","And explain why they enjoy growing plants"]},{"t":"Describe an old friend you got in contact with again.","p":["Who this friend is","How you got in contact with them again","What you did or talked about","And explain how you felt about reconnecting with them"]},{"t":"Describe a noisy place you have been to.","p":["Where the place was","Why you went there","Why it was so noisy","And explain how you felt about being there"]},{"t":"Describe a time when you moved to a new home or school.","p":["When you moved","Where you moved to","Why you moved","And explain how you felt about the move"]},{"t":"Describe a popular place for sports that you have been to.","p":["Where it is located","What it looks like","What people do there","And explain why it is popular"]},{"t":"Describe an occasion when you got up extremely early.","p":["When it happened","Why you got up so early","What you did","And explain how you felt about getting up so early"]},{"t":"Describe an occasion when you lost something important.","p":["What you lost","How you lost it","What you did to find it","And explain how you felt about losing it"]},{"t":"Describe a famous city that you think is interesting.","p":["What the city is","Where it is located","What it is famous for","And explain why you find it interesting"]},{"t":"Describe a time when you saw a lot of plastic waste.","p":["Where you saw the plastic waste","When you saw it","What you did after seeing it","And explain how you felt about it"]},{"t":"Describe an English lesson you enjoyed.","p":["When the lesson took place","What it was about","What the teacher did","And explain why you enjoyed the lesson"]},{"t":"Describe an interesting old object that your family has kept for a long time.","p":["What the object is","Where it came from","How long your family has had it","And explain why your family keeps it"]},{"t":"Describe a time when you saved money for something.","p":["What you saved money for","How long you saved money","How you managed to save the money","And explain how you felt when you finally bought it"]},{"t":"Describe an ambition that you have not yet achieved.","p":["What the ambition is","Why you have this ambition","What you have done so far to achieve it","And explain why you have not achieved it yet"]},{"t":"Describe a success you achieved in your life.","p":["What the success was","When you achieved it","How you achieved it","And explain how you felt about this success"]}];
+let CUR=null;
+function cardStr(c){return c.t+' | '+c.p.join(' | ')}
+function pickCard(){const idx=(window.__DC&&window.__DC.length)?window.__DC:CARDS.map((_,i)=>i);const i=pick(idx,'ielts_cards_d'+idx[0],1)[0];CUR=CARDS[i];return CUR}
+function pick(arr,key,n){let h=[];try{h=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+ let pool=arr.filter(x=>!h.includes(x));if(pool.length<n){h=[];pool=arr.slice()}
+ const out=[];while(out.length<n){out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+ try{localStorage.setItem(key,JSON.stringify(h.concat(out)))}catch(e){}return out}
+function seed(k){
+ const a=()=>pick(P1,'ielts_p1',2).join(' and '),b=()=>pick(P2,'ielts_p2',1)[0];
+ if(k==='p1')return 'Use these two Part 1 topics, in this order: '+a()+'. Ask fresh, specific questions, not the most predictable ones.';
+ if(k==='p2'){CUR=pickCard();return 'The cue card is fixed. Output it exactly as: CARD: '+cardStr(CUR)+' . Part 3 does not apply here.'}
+ if(k==='p3'){CUR=pickCard();return 'The Part 3 discussion theme is the broader abstract side of this Part 2 topic: '+CUR.t+' . Start with a broad question on this theme. Do not output a CARD.'}
+ if(k==='full'){CUR=pickCard();return 'Part 1 topics: '+a()+'. The Part 2 cue card is fixed; when you reach Part 2 output it exactly as: CARD: '+cardStr(CUR)+' . Part 3 must discuss the broader abstract theme related to that card.'}
+ return 'Mix of topics for this session; start with Part 1 style on: '+a()+'. Whenever you give a Part 2 style question, output a CARD (it will be replaced by a real card).'}
+const ch=$('#chips');for(const k in MODES){const b=document.createElement('button');b.className='chip';b.textContent=MODES[k][0];b.onclick=()=>start(k,b);ch.appendChild(b)}
+// Teacher mode as an extra toggle-less chip
+{const b=document.createElement('button');b.className='chip';b.textContent='Teacher মোড';b.onclick=()=>start('coach',b);ch.appendChild(b);
+MODES.coach=["Teacher","Teacher mode. Ask one Part 1/2/3 style question at a time, starting easy and varying topics (use a CARD for Part 2 style questions). After each answer give TIP in Bengali: 2-3 short points on grammar, vocabulary and fluency, one better model sentence in English, and one useful phrase to practise. Then SAY the next question."]}
+
+function st(t){$('#st').textContent=t}
+function add(cls,who,txt){const d=document.createElement('div');d.className='m '+cls;const b=document.createElement('b');b.textContent=who;d.appendChild(b);if(txt)d.appendChild(document.createTextNode(txt));$('#log').appendChild(d);d.scrollIntoView({block:'nearest'});return d}
+function reset(){gen++;lastSay='';try{$('#rp').disabled=true}catch(e){}stopL();stopSpeak();clearInterval(tI);$('#tm').textContent='';$('#log').innerHTML='';$('#rep').textContent='';msgs=[];tr=[];buf='';over=false;phase='';busy=false;$('#prep').hidden=true;$('#live').textContent=''}
+function start(k,btn){
+ if(!KEY){$('#setup').hidden=false;st('আগে API key দিন।');return}
+ reset();mode=k;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===btn));
+ $('#mic').disabled=false;$('#done').disabled=false;$('#fb').disabled=false;
+ msgs=[{role:'user',content:'Begin the session now. '+seed(k)}];turn()}
+$('#rs').onclick=()=>{reset();mode=null;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));$('#mic').disabled=true;$('#done').disabled=true;st('কল শেষ। নতুন মোড বেছে নিন।')};
+
+const BASEURL='https://generativelanguage.googleapis.com/v1beta/';
+let MODEL='';
+async function pickModel(){
+ if(MODEL)return MODEL;
+ try{
+  const r=await fetch(BASEURL+'models?pageSize=200',{headers:{'x-goog-api-key':KEY}});
+  const j=await r.json();
+  if(!r.ok){const e=new Error(j.error&&j.error.message||'error');e.status=r.status;throw e}
+  const c=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash/.test(m.name)&&!/image|tts|live|audio|embed|robot|computer|thinking|exp|vision/.test(m.name)).map(m=>({n:m.name.replace('models/',''),v:parseFloat((m.name.match(/gemini-([\d.]+)/)||[0,0])[1]),lite:/lite/.test(m.name),pre:/preview/.test(m.name)}));
+  c.sort((x,y)=>(y.v-x.v)||(y.lite-x.lite)||(x.pre-y.pre));
+  const lite=c.filter(x=>x.lite)[0],top=c[0];
+  MODEL=(lite&&top&&lite.v>=top.v-0.5?lite:top)?.n||'';
+ }catch(e){if(e.status===400||e.status===401||e.status===403)throw e}
+ if(!MODEL)MODEL=FAST_MODEL;
+ return MODEL}
+async function call(model,system,contents,max,level,ms){
+ let to;const tmo=new Promise((_,rej)=>{to=setTimeout(()=>{const x=new Error('সময় শেষ (ইন্টারনেট ধীর বা সার্ভার ব্যস্ত)। আবার মোড চাপুন।');x.status=0;rej(x)},ms)});
+ const gc={maxOutputTokens:max};if(level)gc.thinkingConfig={thinkingLevel:level};
+ try{
+  const r=await Promise.race([fetch(BASEURL+'models/'+model+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:gc})}),tmo]);
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error&&j.error.message||'error');e.status=r.status;throw e}
+  const c=j.candidates&&j.candidates[0];
+  const t=c&&c.content&&c.content.parts?c.content.parts.filter(p=>!p.thought).map(p=>p.text||'').join(''):'';
+  if(!t)throw new Error('খালি উত্তর এসেছে, আবার চেষ্টা করুন।');
+  return t
+ }finally{clearTimeout(to)}}
+async function api(model,system,messages,max){
+ const contents=messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
+ const t0=Date.now();const iv=setInterval(()=>{const el=$('#st');if(/ভাবছেন|তৈরি/.test(el.textContent))el.textContent='এক্সামিনার ভাবছেন… '+Math.round((Date.now()-t0)/1000)+' সেকেন্ড'},1000);
+ try{
+  const m=await pickModel();
+  for(const lv of ['minimal','low',null]){
+   try{return await call(m,system,contents,max,lv,45000)}
+   catch(e){if(e.status===400&&/think|level/i.test(e.message)&&lv!==null)continue;throw e}
+  }
+ }finally{clearInterval(iv)}}
+
+async function turn(){
+ busy=true;const g=gen;st('এক্সামিনার ভাবছেন…');
+ try{
+  const txt=await api(FAST_MODEL,BASE+'\n\nMODE: '+MODES[mode][1],msgs,1500);
+  if(g!==gen)return;
+  let txt0=txt;
+  if((mode==='p2'||mode==='full'||mode==='coach')&&/CARD:/.test(txt0)){if(!CUR)pickCard();txt0=txt0.replace(/CARD:[\s\S]*?(?=\n\s*(?:SAY|TIP):|$)/,'CARD: '+cardStr(CUR)+'\n')}
+  msgs.push({role:'assistant',content:txt0});
+  const say=(txt0.match(/SAY:\s*([\s\S]*?)(?=\n\s*(?:CARD|TIP):|$)/)||[])[1]?.trim()||txt0.replace(/^(SAY|CARD|TIP):/gm,'').trim();
+  const card=(txt0.match(/CARD:\s*([\s\S]*?)(?=\n\s*(?:SAY|TIP):|$)/)||[])[1]?.trim();
+  const tip=(txt0.match(/TIP:\s*([\s\S]*?)(?=\n\s*(?:SAY|CARD):|$)/)||[])[1]?.trim();
+  if(tip)add('tip','💡 টিপস',tip);
+  if(card){const parts=card.split('|').map(s=>s.trim());const d=add('card','📝 Cue Card','');const h=document.createElement('div');h.textContent=parts[0];const ul=document.createElement('ul');parts.slice(1).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});d.appendChild(h);d.appendChild(ul);if(mode==='coach')CUR=null;phase='prepwait';$('#prep').hidden=false}
+  tr.push('Examiner: '+say+(card?' [cue card: '+card+']':''));addReplay(add('','Examiner',say),say);
+  over=/that is the end|test is over|we have finished/i.test(say);
+  busy=false;speak(say,g);
+ }catch(e){busy=false;st((e.status===400||e.status===401||e.status===403)?'API key কাজ করছে না ('+e.message.slice(0,80)+')। “🔑 Key” চেপে ঠিক key দিন।':e.status===429?'একটু অপেক্ষা করে আবার চেষ্টা করুন।':'সমস্যা: '+e.message)}}
+
+function voice(t,done){
+ let fin=false;const end=()=>{if(fin)return;fin=true;done&&done()};
+ const nt=NTTS();
+ if(nt&&ISNAT()){
+  try{if(TTS)TTS.cancel()}catch(e){}
+  nt.speak({text:t,lang:'en-GB',rate:.95,pitch:1,volume:1}).then(end).catch(e=>{add('tip','ℹ️','ফোনের Text-to-Speech সেবা চালু নেই। Android Settings → Text-to-speech output থেকে English voice নির্বাচন করুন।');st('ভয়েস চালু করা যায়নি।');end()});
+  return}
+ if(!TTS||!window.SpeechSynthesisUtterance){add('tip','ℹ️','এই ব্রাউজারে ভয়েস সুবিধা নেই। APK-তে Native Text-to-Speech ব্যবহার হবে।');return end()}
+ TTS.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;
+ const vs=TTS.getVoices();const v=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
+ u.onend=end;u.onerror=end;TTS.speak(u)}
+function speak(t,g){
+ if(!t){after(g);return}
+ lastSay=t;$('#rp').disabled=false;st('🔊 এক্সামিনার বলছেন…');
+ voice(t,()=>after(g))}
+function replay(text){
+ const t=text||lastSay;
+ if(!mode||!t)return;
+ if(busy){st('এক্সামিনার এখনো ভাবছেন, একটু অপেক্ষা করুন।');return}
+ if(phase==='prep'||phase==='p2speak'){
+  const ph=phase;stopL();stopSpeak();st('🔊 আবার শোনাচ্ছি…');
+  voice(t,()=>{if(phase===ph&&ph==='p2speak')startL()});return}
+ const g=++gen;clearTimeout(sil);stopL();stopSpeak();st('🔊 আবার শোনাচ্ছি…');
+ voice(t,()=>after(g))}
+function addReplay(d,text){const b=document.createElement('button');b.type='button';b.className='rpm';b.textContent='🔊';b.setAttribute('aria-label','আবার শুনুন');b.onclick=()=>replay(text);d.appendChild(b);return d}
+function after(g){if(g!==gen)return;
+ if(over){st('✅ শেষ। এখন “ফিডব্যাক” বাটনে চাপ দিন।');return}
+ if(phase==='prepwait'){st('কার্ডটি পড়ুন, তারপর “প্রস্তুতি শুরু” চাপুন।');return}
+ startL()}
+function startL(){
+ if(!SR){st('এই ব্রাউজারে স্পিচ রিকগনিশন সাপোর্ট নেই। Chrome ব্যবহার করুন।');try{$('#txt').focus()}catch(e){}return}
+ if(listening)return;
+ st('মাইক অনুমতি চাওয়া হচ্ছে…');
+ const doStart=()=>{
+  buf='';$('#live').textContent='';
+  try{if(rec){rec.onend=null;rec.onerror=null;rec.stop()}}catch(e){}
+  rec=new SR();rec.lang='en-GB';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)buf+=r[0].transcript+' ';else it+=r[0].transcript}
+   $('#live').textContent=(buf+it).trim();clearTimeout(sil);if(phase!=='p2speak')sil=setTimeout(autoSend,SR===AudioRec?1500:2800)};
+  rec.onend=()=>{if(listening){try{rec.start()}catch(e){setTimeout(()=>{if(listening)try{rec.start()}catch(x){}},400)}}};
+  rec.onerror=e=>{
+   const err=e.error||'';
+   if(err==='aborted'||err==='no-speech')return;
+   listening=false;$('#mic').classList.remove('rec');
+   if(err==='not-allowed'||err==='service-not-allowed'){
+    st('মাইক ব্লক করা আছে। ফোনের Settings → Apps → এই অ্যাপ → Permissions → Microphone চালু করুন, তারপর আবার 🎤 চাপুন।');
+   }else if(err==='network'){
+    st('নেটওয়ার্ক সমস্যা (স্পিচ সার্ভিসের জন্য ইন্টারনেট লাগে)। আবার চেষ্টা করুন।');
+   }else if(err==='audio-capture'){
+    st('মাইক ধরা যাচ্ছে না। অন্য অ্যাপ মাইক ব্যবহার করছে কিনা দেখুন।');
+   }else{
+    st('মাইক সমস্যা ('+err+')। আবার 🎤 চাপুন অথবা কিবোর্ডে লিখুন।');
+   }
+   try{$('#txt').focus()}catch(x){}
+  };
+  listening=true;
+  try{rec.start();$('#mic').classList.add('rec');st(SR===AudioRec?'🎤 রেকর্ড হচ্ছে… বলুন। থামলে লেখা উঠবে, শেষ হলে “উত্তর শেষ” চাপুন।':'🎤 আপনার কথা শুনছি… শেষ হলে চুপ থাকুন বা “উত্তর শেষ” চাপুন।')}
+  catch(e){listening=false;$('#mic').classList.remove('rec');st('মাইক শুরু করা যায়নি। আবার চাপুন।')}
+ };
+ if(SR===NativeRec){
+  NSR().ensure().then(r=>{
+   if(r==='ok'){doStart();return}
+   listening=false;$('#mic').classList.remove('rec');
+   st(r==='denied'?'মাইক অনুমতি দিন। যদি আগে Deny করে থাকেন তাহলে Settings → Apps → IELTS Master → Permissions → Microphone চালু করুন।':'এই ফোনে Speech Recognition সেবা পাওয়া যায়নি। Google অ্যাপ আপডেট করুন, অথবা নিচের বক্সে টাইপ করুন।');
+   try{$('#txt').focus()}catch(x){}
+  });return}
+ if(SR!==AudioRec&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+   try{stream.getTracks().forEach(t=>t.stop())}catch(e){}
+   doStart();
+  }).catch(err=>{
+   listening=false;$('#mic').classList.remove('rec');
+   const n=(err&&(err.name||err.message))||'';
+   if(/NotAllowed|Permission|denied/i.test(n)){
+    st('মাইক অনুমতি দিন। Allow চাপুন। যদি আগে Deny করে থাকেন তাহলে Settings → Apps → Permissions → Microphone চালু করুন।');
+   }else if(/NotFound|DevicesNotFound/i.test(n)){
+    st('কোনো মাইক্রোফোন পাওয়া যায়নি।');
+   }else{
+    st('মাইক খোলা যায়নি ('+n+')। Settings থেকে Microphone permission চালু করুন।');
+   }
+   try{$('#txt').focus()}catch(x){}
+  });
+ }else{
+  if(!window.isSecureContext){
+   st('মাইক চালাতে HTTPS বা অ্যাপ (APK) দরকার। এখন কিবোর্ডের 🎤 দিয়ে বলুন, তারপর “পাঠান” চাপুন।');
+   try{$('#txt').focus()}catch(e){}
+   return;
+  }
+  doStart();
+ }
+}
+function autoSend(){if(rec&&rec.busyNow&&rec.busyNow()){sil=setTimeout(autoSend,700);return}finishAndSend()}
+function finishAndSend(){if(rec&&rec.flushAsync&&listening){st('✍️ টেক্সটে রূপান্তর হচ্ছে…');const r=rec;r.flushAsync().then(()=>{if(rec===r)send()})}else send()}
+function stopMic(){if(rec&&rec.flushAsync){const r=rec;st('✍️ টেক্সটে রূপান্তর হচ্ছে…');r.flushAsync().then(()=>{if(rec===r){stopL();st('মাইক বন্ধ। কথা ঠিক থাকলে “উত্তর শেষ” চাপুন।')}})}else stopL()}
+function stopL(){listening=false;clearTimeout(sil);try{rec&&rec.stop()}catch(e){}$('#mic').classList.remove('rec')}
+function send(){
+ if(busy||!mode)return;try{if(rec&&rec.flush)rec.flush()}catch(e){}const t=(buf+' '+$('#txt').value).trim()||$('#live').textContent.trim();stopL();
+ if(!t){if(!over){startL();setTimeout(()=>{if(listening&&!buf)st('⚠️ কোনো কথা ধরা পড়েনি। মাইকের কাছে স্পষ্ট করে বলুন, তারপর “উত্তর শেষ” চাপুন।')},2500)}return}
+ buf='';$('#txt').value='';$('#live').textContent='';clearInterval(tI);$('#tm').textContent='';if(phase==='p2speak'||phase==='prepwait')phase='';
+ add('you','আপনি',t);tr.push('Candidate: '+t);msgs.push({role:'user',content:t});turn()}
+$('#mic').onclick=()=>{if(!mode||busy)return;stopSpeak();listening?stopMic():startL()};
+$('#rp').onclick=()=>replay();
+$('#done').onclick=finishAndSend;$('#snd').onclick=()=>{stopSpeak();finishAndSend()};
+$('#txt').addEventListener('keydown',e=>{if(e.key==='Enter')$('#snd').click()});
+$('#prep').onclick=()=>{$('#prep').hidden=true;stopL();phase='prep';let s=60;const g=gen;
+ const tick=()=>{$('#tm').textContent=(phase==='prep'?'প্রস্তুতি ':'বলুন ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+ st('প্রস্তুতি নিন… নোট করতে পারেন।');tick();clearInterval(tI);
+ tI=setInterval(()=>{if(g!==gen)return clearInterval(tI);s--;tick();if(s<=0){if(phase==='prep'){phase='p2speak';s=120;st('এখন ২ মিনিট বলুন।');startL();tick()}else{clearInterval(tI);send()}}},1000)};
+$('#fb').onclick=async()=>{
+ if(tr.length<2)return st('আগে কিছু কথা বলুন।');
+ $('#rep').textContent='ফিডব্যাক তৈরি হচ্ছে…';stopL();stopSpeak();
+ const sys='You are an expert IELTS Speaking examiner and teacher. Based ONLY on the transcript (speech-to-text, so you cannot judge real pronunciation; say so briefly), write feedback in simple Bengali with English examples. Plain text, no markdown symbols. Include: 1) Estimated band (0-9, halves) for Fluency & Coherence, Lexical Resource, Grammatical Range & Accuracy, Pronunciation (rough guess), and overall. 2) Strengths. 3) Top 5 mistakes quoted from the candidate with corrections. 4) Better vocabulary/phrases to use. 5) Three concrete practice tasks for next time.';
+ try{$('#rep').textContent=await api(SMART_MODEL,sys,[{role:'user',content:'TRANSCRIPT:\n'+tr.join('\n')}],3000)}
+ catch(e){$('#rep').textContent='ফিডব্যাক আনা যায়নি: '+e.message}};
+if(TTS)TTS.getVoices();
+window.addEventListener('pagehide',()=>{try{stopL();stopSpeak()}catch(e){}});
+</script></body></html>

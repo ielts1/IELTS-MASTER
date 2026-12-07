@@ -178,12 +178,12 @@ function rSpeaking(){
 }
 
 /* ---------- Learn ---------- */
-var LEARN=[['Spelling Master',function(){sub(rSpelling,1)}],['Paraphrasing',function(){sub(function(){rLessons('para')},1)}],['Sentence Structures',function(){sub(rStructHome,1)}]];
+var LEARN=[['Vocabulary Builder',function(){sub(rVocab,1)}],['Spelling Master',function(){sub(rSpelling,1)}],['Paraphrasing',function(){sub(function(){rLessons('para')},1)}],['Sentence Structures',function(){sub(rStructHome,1)}]];
 function rLearn(){
  var s=$('#s-learn');
  $$('.hero .btn',s).forEach(function(b){b.onclick=openHub});$('.hero',s).onclick=openHub;
  $$('.tile',s).forEach(function(t){var n=$('b',t).textContent.trim(),f=LEARN.filter(function(l){return l[0]===n})[0];
-  var sp=$('span',t);if(n==='Spelling Master')sp.textContent='১০৬১টি শব্দ · শিখুন ও কুইজ';if(n==='Paraphrasing')sp.textContent='৬২টি পাঠ · শিখুন ও প্র্যাকটিস';if(n==='Sentence Structures')sp.textContent='১৬৬টি structure · শিখুন ও প্র্যাকটিস';
+  var sp=$('span',t);if(n==='Vocabulary Builder')sp.textContent='শব্দ · উচ্চারণ · অর্থ · উদাহরণ';if(n==='Spelling Master')sp.textContent='১০৬১টি শব্দ · শিখুন ও কুইজ';if(n==='Paraphrasing')sp.textContent='৬২টি পাঠ · শিখুন ও প্র্যাকটিস';if(n==='Sentence Structures')sp.textContent='১৬৬টি structure · শিখুন ও প্র্যাকটিস';
   t.onclick=function(){f?f[1]():toast('এই অংশের কনটেন্ট দিলে যোগ করা হবে')}});
 }
 
@@ -213,7 +213,7 @@ function rLesson(k,i){
    '<div style="display:flex;gap:10px"><button class="btn o" id="pv" type="button"'+(i?'':' disabled')+'>‹ আগে</button><button class="btn" id="dn" type="button" style="flex:1">'+(done[i]?'✓ শেষ করেছি':'শেষ করলাম')+'</button><button class="btn o" id="nx" type="button"'+(i<D.length-1?'':' disabled')+'>পরে ›</button></div></div>';
    wireBack(s);$$('.chip',s).forEach(function(ch){ch.onclick=function(){tab=ch.dataset.t;paint()}});
    $('#dn',s).onclick=function(){done[i]=!done[i];if(!done[i])delete done[i];LS.set('done_'+k,done);paint()};
-   $('#pv',s).onclick=function(){stack.pop();sub(function(){rLesson(k,i-1)},1)};$('#nx',s).onclick=function(){stack.pop();sub(function(){rLesson(k,i+1)},1)};
+   $('#pv',s).onclick=function(){show('sub',false,function(){rLesson(k,i-1)},1)};$('#nx',s).onclick=function(){show('sub',false,function(){rLesson(k,i+1)},1)};
    var g=$('#pgo',s);if(g)g.onclick=function(){var v=$('#pt',s).value.trim();if(!v)return;g.disabled=true;$('#pfb',s).textContent='⏳ ফিডব্যাক তৈরি হচ্ছে…';
     gem(c.sys+'\nLesson topic: '+ltitle(x,i)+'\nReply in simple Bengali with English examples. Plain text.\n\nStudent text:\n'+v).then(function(r){$('#pfb',s).innerHTML=md(r)}).catch(function(e){$('#pfb',s).textContent=e.message}).then(function(){g.disabled=false})};
   }paint();
@@ -254,6 +254,70 @@ function rSpelling(){
   wireBack(s);
   $$('.chip[data-m]',s).forEach(function(c){c.onclick=function(){SPV.mode=c.dataset.m;SPV.q=null;rSpelling()}});
   $$('.chip[data-f]',s).forEach(function(c){c.onclick=function(){SPV.filter=c.dataset.f;SPV.i=0;SPV.q=null;rSpelling()}});
+ });
+}
+
+
+/* ---------- Vocabulary Builder (design 1: card list, flashcard, quiz) ---------- */
+var VF={f:'all',q:'',n:40};
+var SPSVG='<svg viewBox="0 0 24 24" style="width:%spx;height:%spx;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function spkb(sz,solid,attr){return '<button class="ib" type="button" '+attr+' aria-label="উচ্চারণ শুনুন" style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;border:0;flex:none;'+(solid?'background:var(--pr);color:var(--pt)':'background:var(--pl);color:var(--pr)')+'">'+SPSVG.replace(/%s/g,Math.round(sz*.5))+'</button>'}
+function hlw(e,w){var i=e.toLowerCase().indexOf(w.toLowerCase());if(i<0)return esc(e);return esc(e.slice(0,i))+'<b style="color:var(--pr)">'+esc(e.slice(i,i+w.length))+'</b>'+esc(e.slice(i+w.length))}
+function vpool(D){var m=LS.get('vmast',{}),h=LS.get('vhard',{});return D.filter(function(x){return VF.f==='all'||(VF.f==='new'&&!m[x.w])||(VF.f==='done'&&m[x.w])||(VF.f==='hard'&&h[x.w])}).filter(function(x){var q=VF.q.trim().toLowerCase();return !q||x.w.toLowerCase().indexOf(q)>=0||(x.m||'').indexOf(q)>=0})}
+function rVocab(){
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Vocabulary','লোড হচ্ছে…')+'</div>';wireBack(s);
+ loadJS('vocab').then(function(D){
+  var m=LS.get('vmast',{}),h=LS.get('vhard',{}),mc=D.filter(function(x){return m[x.w]}).length,P=vpool(D),shown=P.slice(0,VF.n);
+  var chips=[['all','সব'],['new','নতুন'],['done','শেখা ✓'],['hard','কঠিন ★']];
+  s.innerHTML='<div class="in">'+head('Vocabulary',window.D_vocab_sample?'নমুনা শব্দ · আসল শব্দ আপনার PDF থেকে':bn(mc)+' / '+bn(D.length)+' শেখা হয়েছে')+'<div class="pb"><i style="width:'+(D.length?mc/D.length*100:0)+'%;background:var(--lc)"></i></div>'+
+  '<div class="cd" style="display:flex;gap:10px;align-items:center;padding:8px 14px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--mu)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="ki" id="vq" placeholder="শব্দ বা বাংলা অর্থ খুঁজুন" value="'+esc(VF.q)+'" style="border:0;background:transparent;padding:6px 0"></div>'+
+  '<div class="chips">'+chips.map(function(c){return '<div class="chip'+(VF.f===c[0]?' on':'')+'" data-f="'+c[0]+'">'+c[1]+'</div>'}).join('')+'</div>'+
+  '<div style="display:flex;gap:10px"><button class="btn" id="vfc" type="button" style="flex:1">ফ্ল্যাশকার্ড</button><button class="btn o" id="vqz" type="button" style="flex:1">কুইজ</button></div>'+
+  (shown.length?shown.map(function(x){return '<div class="cd" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1;font-size:22px;font-weight:800;word-break:break-word">'+esc(x.w)+'</div>'+(m[x.w]?'<span style="color:var(--lc);font-weight:800">✓</span>':'')+'<button class="ib" type="button" data-star="'+esc(x.w)+'" aria-label="কঠিন" style="width:38px;height:38px;border-radius:50%;color:'+(h[x.w]?'#F59E0B':'var(--mu)')+'">'+(h[x.w]?'★':'☆')+'</button>'+spkb(42,false,'data-s="'+esc(x.w)+'"')+'</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="background:var(--pl);color:var(--pr);border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px">'+esc(x.p)+'</span><span style="font-size:16px;font-weight:700">'+esc(x.m)+'</span></div><div style="font-size:14px;line-height:1.5;color:var(--mu);border-left:3px solid var(--ln);padding-left:10px;display:flex;gap:8px;align-items:flex-start"><span style="flex:1">'+hlw(x.e,x.w)+'</span>'+spkb(32,false,'data-e="'+esc(x.w)+'"')+'</div></div>'}).join(''):'<div class="empty">কোনো শব্দ পাওয়া যায়নি।</div>')+
+  (P.length>shown.length?'<button class="btn o" id="vmore" type="button">আরও দেখুন ('+bn(P.length-shown.length)+')</button>':'')+'</div>';
+  wireBack(s);
+  var byw={};D.forEach(function(x){byw[x.w]=x});
+  $$('[data-s]',s).forEach(function(b){b.onclick=function(){speak(b.dataset.s)}});
+  $$('[data-e]',s).forEach(function(b){b.onclick=function(){speak(byw[b.dataset.e].e)}});
+  $$('[data-star]',s).forEach(function(b){b.onclick=function(){var w=b.dataset.star;if(h[w])delete h[w];else h[w]=1;LS.set('vhard',h);rVocab()}});
+  $$('.chip',s).forEach(function(c){c.onclick=function(){VF.f=c.dataset.f;VF.n=40;rVocab()}});
+  var q=$('#vq',s);q.oninput=function(){VF.q=q.value;VF.n=40;clearTimeout(q.t);q.t=setTimeout(function(){rVocab();var n=$('#vq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},350)};
+  var mo=$('#vmore',s);if(mo)mo.onclick=function(){VF.n+=40;rVocab()};
+  $('#vfc',s).onclick=function(){if(!P.length)return toast('কোনো শব্দ নেই');sub(function(){rVCard(0)},1)};
+  $('#vqz',s).onclick=function(){if(D.length<4)return toast('কুইজের জন্য কমপক্ষে ৪টা শব্দ লাগবে');sub(function(){rVQuiz(null)},1)};
+ }).catch(function(e){toast(e.message)});
+}
+function rVCard(i){
+ var s=$('#s-sub');loadJS('vocab').then(function(D){
+  var P=vpool(D);if(!P.length){back();return}if(i>=P.length)i=0;if(i<0)i=P.length-1;var x=P[i],m=LS.get('vmast',{}),h=LS.get('vhard',{});
+  s.innerHTML='<div class="in">'+head('Flashcard',bn(i+1)+' / '+bn(P.length))+'<div class="pb"><i style="width:'+((i+1)/P.length*100)+'%"></i></div>'+
+  '<div class="cd" style="border-radius:28px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center"><div style="font-size:42px;font-weight:800;word-break:break-word">'+esc(x.w)+'</div>'+spkb(64,true,'id="s1"')+'<div style="background:var(--pl);color:var(--pr);border-radius:99px;padding:6px 16px;font-weight:700;font-size:16px">উচ্চারণ: '+esc(x.p)+'</div><div style="height:1px;background:var(--ln);align-self:stretch"></div><div><div class="note" style="font-weight:700">বাংলা অর্থ</div><div style="font-size:22px;font-weight:800;margin-top:4px">'+esc(x.m)+'</div></div><div style="height:1px;background:var(--ln);align-self:stretch"></div><div style="text-align:left;align-self:stretch"><div class="note" style="font-weight:700;display:flex;align-items:center;justify-content:space-between">English Example '+spkb(34,false,'id="s2"')+'</div><div style="font-size:16.5px;line-height:1.55;margin-top:6px">'+hlw(x.e,x.w)+'</div></div></div>'+
+  '<div style="display:flex;gap:10px"><button class="btn o" id="hd" type="button" style="flex:1">'+(h[x.w]?'★ কঠিন':'আবার দেখব')+'</button><button class="btn" id="kn" type="button" style="flex:1;background:'+(m[x.w]?'#16A34A':'var(--pr)')+'">'+(m[x.w]?'✓ জানি':'জানি ✓')+'</button></div><div style="display:flex;gap:10px"><button class="btn o" id="pv" type="button" style="flex:1">‹ আগের</button><button class="btn o" id="nx" type="button" style="flex:1">পরের ›</button></div></div>';
+  wireBack(s);function go(k){show('sub',false,function(){rVCard(k)},1)}
+  $('#s1',s).onclick=function(){speak(x.w)};$('#s2',s).onclick=function(){speak(x.e)};
+  $('#kn',s).onclick=function(){if(m[x.w])delete m[x.w];else{m[x.w]=1;delete h[x.w];LS.set('vhard',h)}LS.set('vmast',m);go(i+1<P.length?i+1:0)};
+  $('#hd',s).onclick=function(){h[x.w]=1;delete m[x.w];LS.set('vhard',h);LS.set('vmast',m);go(i+1<P.length?i+1:0)};
+  $('#pv',s).onclick=function(){go(i-1)};$('#nx',s).onclick=function(){go(i+1)};
+  setTimeout(function(){speak(x.w)},250);
+ });
+}
+var VQ={t:'listen',n:0,ok:0,total:10};
+function rVQuiz(reset){
+ var s=$('#s-sub');if(reset===null){VQ.n=0;VQ.ok=0}
+ loadJS('vocab').then(function(D){
+  if(VQ.n>=VQ.total){s.innerHTML='<div class="in">'+head('কুইজ শেষ','')+'<div class="cd" style="text-align:center;padding:30px"><div class="note">আপনার স্কোর</div><div style="font-size:44px;font-weight:800;color:var(--pr)">'+bn(VQ.ok)+' / '+bn(VQ.total)+'</div></div><button class="btn f" id="ag" type="button">আবার খেলুন</button></div>';wireBack(s);$('#ag',s).onclick=function(){show('sub',false,function(){rVQuiz(null)},1)};addHist({mod:'Vocabulary',title:'Vocabulary কুইজ',sub:'Vocabulary · '+VQ.ok+'/'+VQ.total,correct:VQ.ok,total:VQ.total,wrong:VQ.total-VQ.ok,ts:Date.now()});return}
+  var x=D[Math.floor(Math.random()*D.length)],opts=[x];while(opts.length<4){var y=D[Math.floor(Math.random()*D.length)];if(opts.indexOf(y)<0)opts.push(y)}
+  opts.sort(function(){return Math.random()-.5});var L=VQ.t==='listen';
+  s.innerHTML='<div class="in">'+head('কুইজ','শুনুন, তারপর বাছুন · '+bn(VQ.n+1)+' / '+bn(VQ.total))+'<div class="chips"><div class="chip'+(L?' on':'')+'" data-t="listen">শুনে অর্থ</div><div class="chip'+(L?'':' on')+'" data-t="word">অর্থ দেখে শব্দ</div></div>'+
+  '<div class="cd" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px"><div class="note">'+(L?'শব্দটা শুনুন':'এই অর্থের শব্দ কোনটা?')+'</div>'+(L?spkb(76,true,'id="qs"'):'<div style="font-size:24px;font-weight:800;text-align:center">'+esc(x.m)+'</div>')+'</div>'+
+  '<div style="display:flex;flex-direction:column;gap:10px">'+opts.map(function(o,k){return '<div class="opt" data-k="'+k+'"><u></u>'+esc(L?o.m:o.w)+'</div>'}).join('')+'</div><div id="qr"></div></div>';
+  wireBack(s);$$('.chip',s).forEach(function(c){c.onclick=function(){VQ.t=c.dataset.t;VQ.n=0;VQ.ok=0;rVQuiz()}});
+  if(L){$('#qs',s).onclick=function(){speak(x.w)};setTimeout(function(){speak(x.w)},250)}
+  var done=false;$$('.opt',s).forEach(function(o){o.onclick=function(){if(done)return;done=true;var ok=opts[+o.dataset.k]===x;if(ok)VQ.ok++;
+   $$('.opt',s).forEach(function(e){if(opts[+e.dataset.k]===x){e.style.cssText='border-color:#16A34A;background:rgba(22,163,74,.12)';e.insertAdjacentHTML('beforeend','<b style="margin-left:auto;color:#16A34A">✓</b>')}});
+   if(!ok)o.style.cssText='border-color:#DC2626;background:rgba(220,38,38,.1)';
+   $('#qr',s).innerHTML='<div class="cd"><b style="color:'+(ok?'#16A34A':'#DC2626')+'">'+(ok?'✓ সঠিক!':'✗ ভুল')+'</b><div class="note" style="margin-top:6px;font-size:13.5px;color:var(--tx)"><b>'+esc(x.w)+'</b> · উচ্চারণ: '+esc(x.p)+' · '+esc(x.m)+'<br>'+hlw(x.e,x.w)+'</div></div><button class="btn f" id="nq" type="button" style="margin-top:10px">পরের প্রশ্ন ›</button>';
+   $('#nq',s).onclick=function(){VQ.n++;rVQuiz()};$('#nq',s).scrollIntoView({block:'nearest'})}});
  });
 }
 

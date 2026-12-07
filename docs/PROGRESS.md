@@ -37,3 +37,4 @@ Done: Settings (name, target, Exam Date + plan, daily goal hours+minutes, Exam T
 Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, Idea Generation (owner will supply); Listening tests (owner has none); Full Mock Test; verify APK build in Actions.
 
 - 2026-12-07: Speaking Teacher mode now shows in-place corrected answer (red) ; Key button removed from Speaking. Vocabulary Builder design (list/flashcard/quiz) added to canvas, files in designs/plan-v1/vocab-*.dc.html. Waiting: owner approval + PDF (word, Bangla pronunciation, Bangla meaning, English example) to import.
+- 2026-12-07: Vocabulary Builder built in app (design 1 card list + flashcard + quiz + TTS), data in www/data/vocab.js (6 SAMPLE words, set window.D_vocab_sample=false when real PDF data is imported; format {w,p,m,e}). Also fixed back-stack bug in lesson prev/next.

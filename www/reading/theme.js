@@ -124,6 +124,7 @@ function buildResult(){
   var msg=!wv?'Excellent! Every answer was correct.':pretty(weak.q||weak.t)+' is where most marks slipped.';
   var byP='';if(pts)byP='<div class="im-h">By passage</div><div class="im-pass">'+pts.map(function(p,i){var t=0,c=0;rows.forEach(function(r){if(r.n>=p.s&&r.n<=p.e){t++;if(r.ok)c++}});var f=t?c/t:0;var col=f>=.7?'#16A34A':f>=.45?'#F59E0B':'#2563EB';return '<div class="im-pc"><div>Passage '+(i+1)+'</div><b>'+c+' / '+t+'</b><i><u style="width:'+(f*100)+'%;background:'+col+'"></u></i></div>'}).join('')+'</div>';
   var box=$('#imRes');if(!box){box=document.createElement('div');box.id='imRes';rv.insertBefore(box,rv.firstChild)}
+  var oldAct=$('#imAct',box);if(oldAct){var keep=$('#imKeep')||(function(){var k=document.createElement('div');k.id='imKeep';k.style.display='none';rv.appendChild(k);return k})();while(oldAct.firstChild)keep.appendChild(oldAct.firstChild)}
   box.innerHTML='<div class="im-rh"><b>'+esc(TN)+' — Report</b></div>'+
   '<div class="im-hero"><div class="im-ring">'+ring(+band||1)+'<span><b>'+esc(band)+'</b><small>Band score</small></span></div><div class="im-ht"><div class="im-chips"><span class="c1">Reading</span><span>'+((window.__imMode==='practice'?'Practice':'Exam')+(isFull?' · Full test':' · Single test'))+'</span></div><h2>Test complete</h2><p>'+esc(msg)+'</p></div></div>'+
   '<div class="im-stats"><div><small>Correct</small><b>'+corr+'<em> / '+total+'</em></b></div><div><small>Accuracy</small><b>'+Math.round(corr/total*100)+'%</b></div><div><small>Time</small><b>'+esc(tstr)+'</b></div></div>'+

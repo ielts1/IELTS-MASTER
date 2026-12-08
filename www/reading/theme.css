@@ -216,3 +216,4 @@ body.dark #imStart{background:#0B1220;color:#F1F5F9}body.dark .ims-top{backgroun
 .summary-gap-num,.q-number{background:#fff!important;color:#111!important;border:1.5px solid #111;border-radius:7px}
 body.dark .summary-gap-num,body.dark .q-number{background:transparent!important;color:#F1F5F9!important;border-color:#F1F5F9}
 .im-pal-in button.cur{outline:2px solid rgba(15,23,42,.35)}
+body.reviewing .im-clear{display:none!important}

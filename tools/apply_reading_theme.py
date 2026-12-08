@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inject theme.css/theme.js into every reading test page (idempotent). Usage: apply_reading_theme.py [files...]"""
 import glob,os,re,sys
-V='12'
+V='14'
 d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','www','reading')
 files=sys.argv[1:] or sorted(glob.glob(os.path.join(d,'*.html')))
 n=0

@@ -54,23 +54,55 @@ var io=null;function watch(){if(io)io.disconnect();if(!('IntersectionObserver' i
 ['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(upd,40)},true)});
 var t0=null;new MutationObserver(function(){clearTimeout(t0);t0=setTimeout(function(){if(!items.length)build();watch();upd()},150)}).observe(qp,{childList:true,subtree:true});
 setInterval(function(){if(!items.length&&G('typeof current!=="undefined"&&current&&current.questions'))build();upd()},1200);
-/* ---------- start card ---------- */
-var tm=$('#timeModal'),sel=null;
+/* ---------- start screen (full page, replaces old time modal) ---------- */
+var tm=$('#timeModal');
 function nameOf(){try{var n=JSON.parse(localStorage.getItem('im_name')||'""');return n||''}catch(e){return ''}}
-function initStart(){
- var box=$('.time-modal',tm);if(!box)return;
- if(!$('.im-hello',box)){
-  var h=document.createElement('div');h.className='im-hello';box.insertBefore(h,box.firstChild);
-  var lb=document.createElement('div');lb.className='im-lbl';lb.textContent='সময় বেছে নিন';var opts=$('.time-options',box);box.insertBefore(lb,opts);
-  var go=document.createElement('button');go.type='button';go.className='im-go';go.textContent='Start Test →';box.insertBefore(go,opts.nextSibling);
-  go.onclick=function(){if(!sel)return;window.__imGo=true;window.__imT0=Date.now();sel.click();window.__imGo=false}}
- var n=nameOf();$('.im-hello',box).innerHTML='<span class="im-av">'+esc((n||'S').charAt(0).toUpperCase())+'</span><div><small>'+(n?'Welcome, '+esc(n):'Welcome')+'</small><b>'+esc(TN)+'</b></div>';
- var vis=$$('.time-option',box).filter(function(b){return b.style.display!=='none'});
- sel=vis.filter(function(b){return b.dataset.minutes==='60'})[0]||vis.filter(function(b){return b.dataset.minutes==='20'})[0]||vis[0]||null;
- $$('.time-option',box).forEach(function(b){b.classList.toggle('pick',b===sel)})}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.time-option');if(!b||window.__imGo)return;e.preventDefault();e.stopImmediatePropagation();sel=b;$$('.time-option').forEach(function(x){x.classList.toggle('pick',x===b)})},true);
-if(tm)new MutationObserver(function(){if(!tm.classList.contains('hidden'))setTimeout(initStart,0)}).observe(tm,{attributes:true,attributeFilter:['class']});
-if(tm&&!tm.classList.contains('hidden'))setTimeout(initStart,50);
+var QT={true_false_not_given:'True / False / Not Given',tfng:'True / False / Not Given',yes_no_not_given:'Yes / No / Not Given',ynng:'Yes / No / Not Given',mcq:'Multiple Choice',multiple_choice:'Multiple Choice',multiple_choice_multiple:'Multiple Choice (Multiple)'};
+function qtypes(){var t=G('TESTS[0]');var seen=[],out=[];if(!t)return out;
+ [].concat(t.groups||[],t.questions||[]).forEach(function(x){var k=x&&(x.questionType||x.type);if(k&&seen.indexOf(k)<0){seen.push(k);out.push(QT[k]||pretty(k))}});return out}
+window.__imMode='exam';
+function buildStart(){
+ if($('#imStart'))return;
+ var n=nameOf(),mins=isFull?60:20;
+ var d=document.createElement('div');d.id='imStart';
+ d.innerHTML='<div class="ims-top"><b>IELTS Master</b><button type="button" class="ims-home" aria-label="Home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button></div>'+
+ '<div class="ims-body"><div class="ims-hello"><span class="ims-av" id="imsAv"></span><div><small id="imsWel"></small><h1>'+esc(TN)+'</h1><p>IELTS Academic Reading</p></div></div>'+
+ '<label class="ims-l" for="imsName">Candidate Name</label><div class="ims-in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="imsName" type="text" autocomplete="name" maxlength="40" placeholder="Enter your name"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></div><div class="ims-err" id="imsErr">Please write your name first</div>'+
+ '<div class="ims-l">Select Mode</div><div class="ims-modes">'+
+ '<button type="button" class="ims-m on" data-m="exam"><i class="ck">✓</i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="14" r="7"/><path d="M12 10v4l2 2M9 2h6M12 2v3"/></svg><b>Exam Mode</b><span>'+mins+' Mins • Strict simulation • Live timer</span></button>'+
+ '<button type="button" class="ims-m" data-m="practice"><i class="ck">✓</i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5c3-1 6-1 10 1 4-2 7-2 10-1v14c-3-1-6-1-10 1-4-2-7-2-10-1z"/><path d="M12 6v14"/></svg><b>Practice Mode</b><span>Untimed • Answer explanations</span></button></div>'+
+ '<div class="ims-l">Question Types in this Test</div><div class="ims-types">'+qtypes().map(function(t){return '<span>• '+esc(t)+'</span>'}).join('')+'</div>'+
+ '<button type="button" class="ims-go" id="imsGo">Start Test <span>→</span></button><button type="button" class="ims-cancel" id="imsCancel">Cancel</button></div>';
+ document.body.appendChild(d);
+ var inp=$('#imsName',d);inp.value=n;
+ function who(){var v=inp.value.trim();$('#imsAv').textContent=(v||'S').charAt(0).toUpperCase();$('#imsWel').textContent=v?'Welcome, '+v:'Welcome'}
+ who();inp.oninput=function(){who();$('#imsErr').style.display='none';inp.parentNode.classList.remove('bad')};
+ $$('.ims-m',d).forEach(function(b){b.onclick=function(){window.__imMode=b.dataset.m;$$('.ims-m',d).forEach(function(x){x.classList.toggle('on',x===b)})}});
+ function home(){var h=$('#topHome');if(h)h.click()}
+ $('.ims-home',d).onclick=home;$('#imsCancel',d).onclick=home;
+ $('#imsGo',d).onclick=function(){
+  var v=inp.value.trim();if(!v){$('#imsErr').style.display='block';inp.parentNode.classList.add('bad');inp.focus();return}
+  try{localStorage.setItem('im_name',JSON.stringify(v))}catch(e){}
+  window.__imName=v;
+  var want=window.__imMode==='exam'?String(mins):'0';
+  var opt=$$('.time-option',tm).filter(function(b){return b.dataset.minutes===want})[0]||$$('.time-option',tm).filter(function(b){return b.dataset.minutes==='0'})[0];
+  if(!opt)return;
+  window.__imGo=true;window.__imT0=Date.now();opt.click();window.__imGo=false;
+  document.body.classList.add('im-started');d.remove();
+  if(window.__imMode==='practice'){var tt=$('#timer');clearInterval(window.__imTi);window.__imTi=setInterval(function(){var rv=$('#resultView');if(rv&&!rv.classList.contains('hidden')){clearInterval(window.__imTi);return}var s=Math.floor((Date.now()-window.__imT0)/1000);if(tt)tt.textContent=pad(Math.floor(s/60))+':'+pad(s%60)},1000)}
+ }}
+function pad(n){return (n<10?'0':'')+n}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.time-option');if(!b||window.__imGo)return;e.preventDefault();e.stopImmediatePropagation()},true);
+if(tm)new MutationObserver(function(){if(!tm.classList.contains('hidden')&&!document.body.classList.contains('im-started'))buildStart()}).observe(tm,{attributes:true,attributeFilter:['class']});
+if(tm&&!tm.classList.contains('hidden'))buildStart();
+/* ---------- clear all answers button ---------- */
+if(ta){var cb=document.createElement('button');cb.type='button';cb.id='imClear';cb.className='im-clear';cb.textContent='Clear';ta.appendChild(cb);
+ cb.onclick=function(){if(!confirm('সব উত্তর মুছে ফেলবেন?'))return;
+  var id=curId();if(id)try{localStorage.removeItem('ielts_answers_'+id)}catch(e){}
+  $$('#questions input,#questions select,#questions textarea').forEach(function(i){if(i.type==='radio'||i.type==='checkbox')i.checked=false;else i.value='';['input','change'].forEach(function(ev){i.dispatchEvent(new Event(ev,{bubbles:true}))})});
+  $$('#questions .selected,#questions .active').forEach(function(x){x.classList.remove('selected');x.classList.remove('active')});
+  if(id)try{localStorage.removeItem('ielts_answers_'+id)}catch(e){}
+  upd()}}
 /* ---------- result report ---------- */
 var rv=$('#resultView'),building=false;
 function pretty(t){return String(t||'').replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase()})}
@@ -93,7 +125,7 @@ function buildResult(){
   var byP='';if(pts)byP='<div class="im-h">By passage</div><div class="im-pass">'+pts.map(function(p,i){var t=0,c=0;rows.forEach(function(r){if(r.n>=p.s&&r.n<=p.e){t++;if(r.ok)c++}});var f=t?c/t:0;var col=f>=.7?'#16A34A':f>=.45?'#F59E0B':'#2563EB';return '<div class="im-pc"><div>Passage '+(i+1)+'</div><b>'+c+' / '+t+'</b><i><u style="width:'+(f*100)+'%;background:'+col+'"></u></i></div>'}).join('')+'</div>';
   var box=$('#imRes');if(!box){box=document.createElement('div');box.id='imRes';rv.insertBefore(box,rv.firstChild)}
   box.innerHTML='<div class="im-rh"><b>'+esc(TN)+' — Report</b></div>'+
-  '<div class="im-hero"><div class="im-ring">'+ring(+band||1)+'<span><b>'+esc(band)+'</b><small>Band score</small></span></div><div class="im-ht"><div class="im-chips"><span class="c1">Reading</span><span>'+(isFull?'Practice · Full test':'Practice · Single test')+'</span></div><h2>Test complete</h2><p>'+esc(msg)+'</p></div></div>'+
+  '<div class="im-hero"><div class="im-ring">'+ring(+band||1)+'<span><b>'+esc(band)+'</b><small>Band score</small></span></div><div class="im-ht"><div class="im-chips"><span class="c1">Reading</span><span>'+((window.__imMode==='practice'?'Practice':'Exam')+(isFull?' · Full test':' · Single test'))+'</span></div><h2>Test complete</h2><p>'+esc(msg)+'</p></div></div>'+
   '<div class="im-stats"><div><small>Correct</small><b>'+corr+'<em> / '+total+'</em></b></div><div><small>Accuracy</small><b>'+Math.round(corr/total*100)+'%</b></div><div><small>Time</small><b>'+esc(tstr)+'</b></div></div>'+
   '<div class="im-act" id="imAct"></div>'+byP+
   '<div class="im-h">Answer review</div><div class="im-flt"><button data-f="all" class="on">All <em>'+total+'</em></button><button data-f="ok">Correct <em>'+corr+'</em></button><button data-f="bad">Wrong <em>'+wrong+'</em></button><button data-f="skip">Skipped <em>'+skip+'</em></button></div><div id="imList"></div>';

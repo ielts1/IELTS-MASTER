@@ -409,20 +409,20 @@ function rHistory(){
   else if(h.mod==='Writing'&&h.wid){var p=h.wid.split('_');sub(function(){rWritingEdit(p[0],+p[1])},2)}
   else if(h.mod==='Speaking')show('practice');else show('learn')}});
 }
-function rDetail(id){
- var s=$('#s-sub'),h=LS.get('hist',[]).filter(function(x){return x.id===id})[0];
+function rDetail(id,rec,adm){
+ var s=$('#s-sub'),h=rec||LS.get('hist',[]).filter(function(x){return x.id===id})[0];
  if(!h){s.innerHTML='<div class="in">'+head('রেকর্ড','')+'<div class="empty">রেকর্ড পাওয়া যায়নি।</div></div>';wireBack(s);return}
  var body='<div class="cd"><div class="band"><div class="bx t"><small>Band</small><b>'+(h.band?h.band.toFixed(1):'—')+'</b></div>'+(h.total?'<div class="bx"><small>সঠিক / ভুল</small><b style="font-size:28px"><span style="color:#16A34A">'+bn(h.correct)+'</span> / <span style="color:#DC2626">'+bn(h.wrong)+'</span></b><span>মোট '+bn(h.total)+'টি প্রশ্ন</span></div>':'<div class="bx"><small>মডিউল</small><b style="font-size:24px">'+esc(h.mod)+'</b></div>')+'</div></div><div class="cd" style="font-size:13.5px;color:var(--mu)">'+esc(h.title)+'<br>তারিখ: '+fdate(h.ts)+' · সময়: '+ftime(h.ts)+'</div>';
- if(h.mod==='Reading'&&h.file)body+='<button class="btn f" id="again" type="button">টেস্টটা আবার দিন</button>';
+ if(!adm&&h.mod==='Reading'&&h.file)body+='<button class="btn f" id="again" type="button">টেস্টটা আবার দিন</button>';
  if(h.items){var ks=Object.keys(h.items).sort(function(a,b){return a-b}),ct=ks.filter(function(k){return h.items[k].ok}).length;body+='<div class="sec">প্রশ্ন অনুযায়ী ফলাফল</div><div class="chips"><div class="chip on" data-q="all">সব ('+bn(ks.length)+')</div><div class="chip" data-q="bad">ভুল ('+bn(ks.length-ct)+')</div><div class="chip" data-q="ok">সঠিক ('+bn(ct)+')</div></div><div class="cd rl" id="qlist">'+ks.map(function(k){var it=h.items[k];return '<div class="rr" data-ok="'+(it.ok?1:0)+'" style="align-items:flex-start"><div class="ic" style="width:36px;height:36px;border-radius:10px;background:'+(it.ok?'rgba(22,163,74,.15)':'rgba(220,38,38,.12)')+';color:'+(it.ok?'#16A34A':'#DC2626')+';font-weight:800;font-size:15px">'+(it.ok?'✓':'✗')+'</div><div class="ct"><b>Q'+k+'</b><span style="display:block;margin-top:2px">আপনার উত্তর: <b style="color:'+(it.ok?'#16A34A':'#DC2626')+'">'+esc(it.yours||'(উত্তর দেননি)')+'</b></span>'+(it.ok?'':'<span style="display:block">সঠিক উত্তর: <b style="color:#16A34A">'+esc(it.show)+'</b></span>')+'</div></div>'}).join('')+'</div>'}else if(h.mod==='Reading')body+='<div class="note">এই পুরনো রেকর্ডে প্রশ্নভিত্তিক বিবরণ সেভ করা নেই। নতুন টেস্ট দিলে দেখা যাবে।</div>';
  if(h.qa){body+='<div class="sec">প্রশ্ন অনুযায়ী ফলাফল</div><div class="cd rl">'+h.qa.map(function(it,i){return '<div class="rr" style="align-items:flex-start"><div class="ic" style="width:36px;height:36px;border-radius:10px;background:'+(it.ok?'rgba(22,163,74,.15)':'rgba(220,38,38,.12)')+';color:'+(it.ok?'#16A34A':'#DC2626')+';font-weight:800">'+(it.ok?'✓':'✗')+'</div><div class="ct"><b>'+esc(it.w)+'</b><span style="display:block">সঠিক: '+esc(it.m)+'</span>'+(it.ok?'':'<span style="display:block">আপনার উত্তর: <b style="color:#DC2626">'+esc(it.c)+'</b></span>')+'</div></div>'}).join('')+'</div>'}
  if(h.mod==='Writing'){body+='<div class="cd"><b style="font-size:14px">প্রশ্ন</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px">'+esc(h.q||'')+'</div></div><div class="cd"><b style="font-size:14px">আপনার উত্তর</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px;line-height:1.6">'+md(h.essay||'')+'</div></div>'+(h.fb?fbHTML(h.fb,h.essay):'')}
  if(h.mod==='Speaking'){body+='<div class="cd"><b style="font-size:14px">ফিডব্যাক</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px;line-height:1.6">'+md(h.text||'')+'</div></div><div class="cd"><b style="font-size:14px">আপনার কথা (ট্রান্সক্রিপ্ট)</b><div class="note" style="margin-top:6px;line-height:1.6">'+md((h.transcript||[]).join('\n'))+'</div></div>'}
- body+='<button class="btn o" id="del" type="button" style="color:#DC2626;border-color:#DC2626">রেকর্ড মুছুন</button>';
+ if(!adm)body+='<button class="btn o" id="del" type="button" style="color:#DC2626;border-color:#DC2626">রেকর্ড মুছুন</button>';
  s.innerHTML='<div class="in">'+head('রেকর্ডের বিস্তারিত',esc(h.mod))+body+'</div>';wireBack(s);
  var a=$('#again',s);if(a)a.onclick=function(){openTest(h.file,h.title)};
  $$('[data-q]',s).forEach(function(c){c.onclick=function(){$$('[data-q]',s).forEach(function(x){x.classList.remove('on')});c.classList.add('on');$$('#qlist .rr',s).forEach(function(r){r.style.display=(c.dataset.q==='all'||(c.dataset.q==='ok')===(r.dataset.ok==='1'))?'':'none'})}});
- $('#del',s).onclick=function(){if(confirm('এই রেকর্ড মুছবেন?')){LS.set('hist',LS.get('hist',[]).filter(function(x){return x.id!==id}));back()}};
+ if($('#del',s))$('#del',s).onclick=function(){if(confirm('এই রেকর্ড মুছবেন?')){LS.set('hist',LS.get('hist',[]).filter(function(x){return x.id!==id}));back()}};
 }
 
 /* ---------- Progress ---------- */
@@ -480,7 +480,7 @@ function rAdmin(){
 function rAdminUser(u){
  show('sub',true,function(){var s=$('#s-sub');s.innerHTML='<div class="in">'+head(esc(u.name||u.email),esc(u.email||''))+'<div id="ad">'+SKH+'</div></div>';wireBack(s);
   IMSync.userHist(u.uid).then(function(a){
-   $('#ad',s).outerHTML=a.length?a.map(function(h){return '<div class="cd"><b>'+esc(h.title||h.mod)+'</b><div class="note" style="font-size:13px;margin-top:4px">'+fdate(h.ts)+' · '+ftime(h.ts)+(h.band?' · Band '+Number(h.band).toFixed(1):'')+(h.total!=null?' · সঠিক '+bn(h.correct)+'/'+bn(h.total):'')+'</div></div>'}).join(''):'<div class="cd note">কোনো রেকর্ড নেই</div>'}).catch(function(e){$('#ad',s).textContent='লোড হয়নি: '+((e&&e.code)||e)})},1)}
+   $('#ad',s).outerHTML=a.length?a.map(function(h,i){return '<div class="cd" data-i="'+i+'" style="cursor:pointer"><b>'+esc(h.title||h.mod)+'</b><div class="note" style="font-size:13px;margin-top:4px">'+fdate(h.ts)+' · '+ftime(h.ts)+(h.band?' · Band '+Number(h.band).toFixed(1):'')+(h.total!=null?' · সঠিক '+bn(h.correct)+'/'+bn(h.total):'')+' · <span style="color:var(--pr,#2563EB);font-weight:700">রিপোর্ট দেখুন ›</span></div></div>'}).join(''):'<div class="cd note">কোনো রেকর্ড নেই</div>';$$('[data-i]',s).forEach(function(c){c.onclick=function(){var h=a[+c.dataset.i];sub(function(){rDetail(h.id,h,true)},5)}})}).catch(function(e){$('#ad',s).textContent='লোড হয়নি: '+((e&&e.code)||e)})},1)}
 function rSettings(){
  var s=$('#s-settings'),rows=$$('.st',s);
  function setv(r,v){var sp=$('span',r);if(sp)sp.textContent=v}

@@ -58,7 +58,7 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 ## 2026-12-08 — Shared AI (Gemini proxy)
 - `worker/gemini-proxy.js` (Cloudflare Worker) holds GEMINI_API_KEY, verifies Firebase ID token, forwards only models list + generateContent. Deploy steps: `worker/README-bn.md`.
 - Client: `IMAI.fetch()` in auth.js (uses `window.IM_AI_PROXY` if set, else user's own key). app.js gem() + speaking.html use it. When proxy is set the Settings "Gemini API Key" row is hidden.
-- TODO: set `window.IM_AI_PROXY` in www/auth.js once the worker URL is known. Until then old own-key mode works.
+- DONE: IM_AI_PROXY set to https://ielts-ai.sagarpaulsagar07.workers.dev (worker verified returns unauthorized without login). TODO: per-user daily limit + backup AI (Groq), rotate Gemini key (it was shown in a screenshot).
 
 ## 2026-12-08 — In-app AI setup wizard
 - Home card "ফিডব্যাকের জন্য AI সেটআপ করুন" (shown when no key and no proxy). Wizard: opens aistudio.google.com/apikey, user pastes key + names the AI, key is validated against Google, stored in localStorage (ielts_gkey, NOT synced to cloud so admin can't see it). Card disappears; Settings row "AI সেটআপ" shows "✓ চালু · name".

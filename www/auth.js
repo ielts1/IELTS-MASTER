@@ -7,7 +7,7 @@ var native=!!(window.Capacitor&&(Capacitor.isNativePlatform?Capacitor.isNativePl
 function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function s(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 var auth=null,gate=null;
-window.IM_AI_PROXY='';/* paste the Cloudflare Worker URL here (see worker/README-bn.md) */
+window.IM_AI_PROXY='https://ielts-ai.sagarpaulsagar07.workers.dev';/* paste the Cloudflare Worker URL here (see worker/README-bn.md) */
 window.IMAI={on:function(){return !!window.IM_AI_PROXY},
  fetch:function(path,init){init=init||{};init.headers=init.headers||{};
   if(window.IM_AI_PROXY){var a=window.IMAuth&&IMAuth.token?IMAuth.token():Promise.resolve(null);

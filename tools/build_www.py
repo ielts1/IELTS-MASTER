@@ -27,6 +27,20 @@ button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer .vb{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:#111827;color:#fff;font:700 15px sans-serif}
 #viewer .vb button{background:#2563EB;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px sans-serif}
 #viewer iframe{flex:1;border:0;width:100%}
+#viewer.nb .vb{display:none}
+.rgrid{flex:0 0 auto;width:100%;align-self:stretch;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.rcard{background:#fff;border:2px solid #F59E0B33;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,.06);cursor:pointer;display:flex;flex-direction:column}
+.rimg{position:relative;aspect-ratio:3/2;background:#E2E8F0 center/cover no-repeat}
+.rimg .rbd{position:absolute;left:8px;bottom:8px;background:#16A34A;color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 10px}
+.rimg .rbb{position:absolute;right:8px;top:8px;background:rgba(15,23,42,.8);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px}
+.rbody{padding:10px 11px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.rbody h3{margin:0;font-size:15px;font-weight:900;color:#0F172A}
+.rbody .rhot{align-self:flex-start;background:linear-gradient(135deg,#F97316,#DC2626);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 9px}
+.rbody .rtt{font-size:12px;font-weight:700;color:#0F172A;line-height:1.35}
+.rbody .rtm{font-size:11.5px;color:#64748B;line-height:1.55}
+.rbody .btn{margin-top:auto;width:100%;padding:11px 6px;font-size:13px}
+@media(min-width:700px){.rgrid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1100px){.rgrid{grid-template-columns:repeat(4,1fr)}}
 .empty{padding:22px 16px;text-align:center;color:var(--mu);font-size:14px;line-height:1.6}
 textarea.ed{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:inherit;font-size:14px;line-height:1.6;border-radius:20px;padding:16px;resize:vertical}
 input.ki{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:12px;padding:10px;font:inherit}

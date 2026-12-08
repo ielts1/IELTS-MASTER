@@ -106,7 +106,7 @@ function rPractice(){
 }
 
 /* ---------- viewer (iframe overlay) ---------- */
-function openViewer(url,title){$('#vtitle').textContent=title;$('#vf').src=url;$('#viewer').hidden=false}
+function openViewer(url,title){$('#viewer').classList.toggle('nb',/^reading\//.test(url));$('#vtitle').textContent=title;$('#vf').src=url;$('#viewer').hidden=false}
 function closeViewer(){$('#viewer').hidden=true;$('#vf').src='about:blank'}
 $('#vback').onclick=closeViewer;
 function openHub(){openViewer('data/hub.html','Learn Speaking')}
@@ -121,10 +121,12 @@ var rtab='full';
 function rReading(){
  var s=$('#s-sub'),F=window.FULL_TESTS||[],S=window.SINGLE_TESTS||[],H=hist().filter(function(h){return h.mod==='Reading'});
  function bestOf(file){var b=H.filter(function(h){return h.file===file&&h.band}).map(function(h){return h.band});return b.length?Math.max.apply(0,b):null}
- var list=(rtab==='full'?F.slice().reverse():S.slice()).map(function(t){var k=rtab,f=(k==='full'?'full-test-':'test-')+('0'+t.n).slice(-2)+'.html',bb=bestOf(f);return '<div class="mr" data-f="'+f+'" data-t="'+(k==='full'?'Full Test '+t.n:'Single Test '+t.n)+'"><div class="ic" style="background:var(--rb);color:var(--rc);font-weight:800">'+t.n+'</div><div class="ct"><b>'+(k==='full'?'Full Test '+t.n:(t.t||'Test '+t.n))+'</b><span>'+(k==='full'?'3 passage · 40 প্রশ্ন · ':'')+t.d+'</span></div><div class="sc">'+(bb?'<b>'+bb.toFixed(1)+'</b>':'<span>›</span>')+'</div></div>'}).join('');
- s.innerHTML='<div class="in">'+head('Reading','Single '+bn(S.length)+' · Full '+bn(F.length))+'<div class="chips"><div class="chip'+(rtab==='full'?' on':'')+'" data-t="full">Full Test</div><div class="chip'+(rtab==='single'?' on':'')+'" data-t="single">Single Test</div></div><div class="cd mod">'+list+'</div></div>';
+ var full=rtab==='full';
+ var cards=(full?F.slice().reverse():S.slice()).map(function(t){var nn=('0'+t.n).slice(-2),f=(full?'full-test-':'test-')+nn+'.html',bb=bestOf(f),img='reading/cards/'+(full?'full/full-test-':'single/test-')+nn+'.jpg';
+  return '<div class="rcard" data-f="'+f+'" data-t="'+(full?'Full Test '+t.n:'Single Test '+t.n)+'"><div class="rimg" style="background-image:url('+img+')"><span class="rbd">'+(t.free===false?'🔒 PRIME':'FREE')+'</span>'+(bb?'<span class="rbb">Band '+bb.toFixed(1)+'</span>':'')+'</div><div class="rbody"><h3>'+(full?'Full Test ':'Test ')+nn+'</h3>'+(full?'<span class="rhot">🔥 RECENT EXAM TEST</span><div class="rtm">📖 Academic · Reading · 3 Passages<br>⏱ 60 min · 📅 '+esc(t.d)+'</div>':'<div class="rtt">'+esc(t.t||'')+'</div><div class="rtm">📖 Academic · Reading<br>📅 '+esc(t.d)+'</div>')+'<button class="btn f" type="button">'+(full?'Start Full Test →':'Start Test →')+'</button></div></div>'}).join('');
+ s.innerHTML='<div class="in wide">'+head('Reading',(full?'🏆 Recent Exam Full Tests':'🔥 Recent Exam Passages')+' · '+bn(full?F.length:S.length))+'<div class="chips"><div class="chip'+(full?' on':'')+'" data-t="full">Full Test '+bn(F.length)+'</div><div class="chip'+(!full?' on':'')+'" data-t="single">Single Test '+bn(S.length)+'</div></div><div class="rgrid">'+cards+'</div></div>';
  wireBack(s);$$('.chip',s).forEach(function(c){c.onclick=function(){rtab=c.dataset.t;rReading()}});
- $$('.mr',s).forEach(function(r){r.onclick=function(){openTest(r.dataset.f,r.dataset.t)}});
+ $$('.rcard',s).forEach(function(r){r.onclick=function(){openTest(r.dataset.f,r.dataset.t)}});
 }
 
 /* ---------- Listening ---------- */

@@ -21,6 +21,23 @@ body.dk{background:#0B1220}
 nav{position:fixed!important;left:0;right:0;bottom:0;z-index:5;max-width:520px;margin:0 auto}
 .bot{position:fixed!important;max-width:520px;margin:0 auto}
 .tab{cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media(min-width:900px){
+.app{max-width:none!important;margin:0!important}
+nav{left:0!important;right:auto!important;top:0;bottom:0!important;width:230px;height:auto!important;max-width:none!important;margin:0!important;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:78px 14px 20px!important;gap:4px;border-top:0!important;border-right:1px solid var(--ln);overflow:auto}
+nav::before{content:"IELTS Master";position:absolute;left:22px;top:26px;font-size:20px;font-weight:800;color:var(--pr);letter-spacing:-.01em}
+.tab{flex:none!important;flex-direction:row!important;justify-content:flex-start!important;gap:13px!important;font-size:14.5px!important;padding:12px 14px!important;border-radius:13px}
+.tab svg{width:21px!important;height:21px!important}
+.tab:hover{background:var(--pl)}
+.tab.on{background:var(--pl)}
+.scr{margin-left:230px}
+.scr>.in,.scr>.tb{max-width:1040px!important;margin:0 auto!important}
+.in{padding:34px 36px 50px!important}
+.scr>.tb{padding-left:36px;padding-right:36px}
+#s-home .in,#s-progress .in,#s-practice .in{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;align-items:start}
+#s-home .in>*,#s-progress .in>*,#s-practice .in>*{min-width:0}
+#s-home .in>.top,#s-home .in>.band,#s-home .in>.sec,#s-home .in>.mock,#s-home .in>.hero{grid-column:1/-1}
+}
+
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}

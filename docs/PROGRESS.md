@@ -63,3 +63,10 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 ## 2026-12-08 — In-app AI setup wizard
 - Home card "ফিডব্যাকের জন্য AI সেটআপ করুন" (shown when no key and no proxy). Wizard: opens aistudio.google.com/apikey, user pastes key + names the AI, key is validated against Google, stored in localStorage (ielts_gkey, NOT synced to cloud so admin can't see it). Card disappears; Settings row "AI সেটআপ" shows "✓ চালু · name".
 - Fully automatic key creation inside the app is NOT possible without Google OAuth cloud-platform scope (needs Google verification, Google account only). Guided wizard chosen instead.
+
+## Session update (Dec 2026)
+- History tab → "My Results" (LearningHub style: stats, filter pills, search, Report/Retake).
+- Reading: new full-screen start screen (candidate name, Exam 20/60 min vs Practice count-up, question types read from the test data); old time modal/part-nav/bottom submit removed; Clear button in top bar; question number boxes black/white; Detailed Report kept.
+- New logo (icons/*, APK icon from icons/icon-1024.png), new login page design, "লোড হচ্ছে" replaced (no wait screen; skeleton cards in sub pages).
+- APK Google login: Capacitor Browser opens www/google-bridge.html (GitHub Pages) → returns idToken via ielts-master://auth deep link → signInWithCredential. Needs new APK build; repo renamed to IELTS-MASTER (Pages URL /IELTS-MASTER/).
+- TODO/optional: Firestore rules publish, rotate Gemini key, per-user AI limit, Listening/other content.

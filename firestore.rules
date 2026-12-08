@@ -1,17 +1,69 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'ieltsmasterhelprep@gmail.com';
+    function signed() { return request.auth != null; }
+    function mainAdmin() {
+      return signed() && request.auth.token.email == 'ieltsmasterhelprep@gmail.com';
     }
-    // Each user can read/write only their own data. The admin can read everything.
+    // helper admins (view only) are listed in config/admins -> { list: ['a@gmail.com'] }
+    function helper() {
+      return signed() && exists(/databases/$(database)/documents/config/admins)
+        && request.auth.token.email in get(/databases/$(database)/documents/config/admins).data.list;
+    }
+    function viewer() { return mainAdmin() || helper(); }
+
+    // A user's own data. They cannot change banned / prime on themselves.
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-      allow read: if isAdmin();
-      match /{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
-        allow read: if isAdmin();
+      allow read: if signed() && request.auth.uid == uid;
+      allow create: if signed() && request.auth.uid == uid
+        && !request.resource.data.keys().hasAny(['banned', 'prime']);
+      allow update: if signed() && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['banned', 'prime']);
+      allow read: if viewer();
+      allow update, delete: if mainAdmin();
+
+      match /hist/{h} {
+        allow read, write: if signed() && request.auth.uid == uid;
+        allow read: if viewer();
+        allow delete: if mainAdmin();
       }
+      match /inbox/{m} {
+        allow read: if signed() && request.auth.uid == uid;
+        allow update: if signed() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+        allow read: if viewer();
+        allow create, update, delete: if mainAdmin();
+      }
+    }
+
+    // App settings: everyone signed in can read, only the main admin can write.
+    match /config/{d} {
+      allow read: if signed();
+      allow write: if mainAdmin();
+    }
+    match /content/{d} {
+      allow read: if signed();
+      allow write: if mainAdmin();
+    }
+
+    // Questions / complaints from users
+    match /tickets/{t} {
+      allow create: if signed() && request.resource.data.uid == request.auth.uid;
+      allow read: if signed() && resource.data.uid == request.auth.uid;
+      allow read: if viewer();
+      allow update, delete: if mainAdmin();
+    }
+    // Payment requests (bKash / Nagad) that the admin approves by hand
+    match /payments/{p} {
+      allow create: if signed() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow read: if signed() && resource.data.uid == request.auth.uid;
+      allow read: if viewer();
+      allow update, delete: if mainAdmin();
+    }
+    match /adminlog/{l} {
+      allow read: if viewer();
+      allow create: if mainAdmin();
     }
   }
 }

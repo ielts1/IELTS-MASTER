@@ -58,12 +58,28 @@ function dlg(html,onok,okText){var o=document.createElement('div');o.style.cssTe
 
 /* ---------- home ---------- */
 function examInfo(){var d=LS.get('exam','');if(!d)return null;var left=Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/864e5);return {date:d,left:left}}
+
+/* ---------- AI setup wizard ---------- */
+function aiWizard(done){
+ var o=dlg('<b style="font-size:17px">AI সেটআপ</b><div class="note" style="font-size:13px;line-height:1.7">ফিডব্যাকের জন্য আপনার নিজের ফ্রি Google AI চাবি (key) লাগবে। এটা ১ মিনিটের কাজ:<br><b>১.</b> নিচের বাটনে চাপুন। Google AI Studio খুলবে। Gmail দিয়ে ঢুকুন।<br><b>২.</b> <b>Create API key</b> চাপুন, তারপর যে কোড আসবে তা <b>Copy</b> করুন।<br><b>৩.</b> এখানে ফিরে এসে নিচের ঘরে পেস্ট করে <b>সেটআপ করুন</b> চাপুন।</div><button class="btn o" type="button" id="aio">Google AI Studio খুলুন ↗</button><input class="ki" id="ain" placeholder="AI-এর নাম (যেমন: আমার IELTS AI)" maxlength="30"><input class="ki" id="aik" placeholder="কপি করা key এখানে পেস্ট করুন (AIza…)" autocomplete="off"><div class="note" id="aie" style="color:#DC2626;min-height:16px"></div>',function(o){
+  var k=$('#aik',o).value.trim(),nm=$('#ain',o).value.trim()||'আমার IELTS AI',er=$('#aie',o);
+  if(!/^AIza[\w-]{20,}$/.test(k)){er.textContent='key ঠিক মনে হচ্ছে না। AIza দিয়ে শুরু হওয়া পুরো কোডটা পেস্ট করুন।';return false}
+  var b=$('[data-ok]',o);b.disabled=true;er.style.color='';er.textContent='যাচাই হচ্ছে…';
+  fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=5',{headers:{'x-goog-api-key':k}}).then(function(r){
+   if(r.ok){setKey(k);LS.set('aiName',nm);_cand=null;o.remove();toast('AI সেটআপ হয়ে গেছে ✓');if(done)done()}
+   else{b.disabled=false;er.style.color='#DC2626';er.textContent='এই key কাজ করছে না। আবার কপি করে চেষ্টা করুন।'}
+  },function(){b.disabled=false;er.style.color='#DC2626';er.textContent='ইন্টারনেট সংযোগ দেখুন।'});
+  return false},'সেটআপ করুন');
+ $('#aio',o).onclick=function(){window.open('https://aistudio.google.com/apikey','_blank')};
+}
 function rHome(){
  var s=$('#s-home'),b=$$('.band .bx b',s),tg=LS.get('target',7);b[0].textContent=tg.toFixed(1);var o=avg();b[1].textContent=o?o.toFixed(1):'—';
  var h=$('.hint',s);if(h)h.style.display='none';
  var g=LS.get('goal',90),sm=$$('.two .sm',s),st=studyToday();$('b',sm[0]).textContent=hm(st)+' / '+hm(g);$('.pb i',sm[0]).style.width=Math.min(100,st/g*100)+'%';
  var sk=streak();$('b',sm[1]).textContent=bn(sk)+' দিন';$('.pb i',sm[1]).style.width=Math.min(100,sk*14)+'%';
  var ex=$('#exc');if(!ex){ex=document.createElement('div');ex.id='exc';ex.className='cd';ex.style.cursor='pointer';$('.band',s).parentNode.after(ex)}
+ var sc=$('#aisu');if(!sc){sc=document.createElement('div');sc.id='aisu';sc.className='cd';sc.style.cursor='pointer';ex.after(sc)}
+ if(IMAI.on()||getKey()){sc.style.display='none'}else{sc.style.display='';sc.innerHTML='<div class="cont"><div class="ct"><b>ফিডব্যাকের জন্য AI সেটআপ করুন</b><span>Writing ও Speaking ফিডব্যাক পেতে ১ মিনিটে সেটআপ করুন</span></div></div>';sc.onclick=function(){aiWizard(rHome)}}
  var e=examInfo();ex.innerHTML=e?'<div class="cont"><div class="ct"><b>পরীক্ষার তারিখ: '+fdate(e.date)+'</b><span>'+(e.left>0?bn(e.left)+' দিন বাকি · লক্ষ্য Band '+tg.toFixed(1):(e.left===0?'আজই পরীক্ষা! শুভকামনা।':'পরীক্ষার তারিখ পেরিয়ে গেছে'))+'</span></div></div>':'<div class="cont"><div class="ct"><b>পরীক্ষার তারিখ সেট করুন</b><span>Settings → Exam Date, তাহলে প্ল্যান দেখাবে</span></div></div>';
  ex.onclick=function(){show('settings',false)};
  var last=hist()[0],cc=$$('.cd',s).filter(function(c){return $('.cont',c)&&!c.id})[0];
@@ -443,8 +459,8 @@ function rSettings(){
   if(n==='Target Band'){setv(r,LS.get('target',7).toFixed(1));r.onclick=function(){dlg('<b>Target Band</b><select class="ki" id="v">'+[5,5.5,6,6.5,7,7.5,8,8.5,9].map(function(x){return '<option'+(x===LS.get('target',7)?' selected':'')+'>'+x.toFixed(1)+'</option>'}).join('')+'</select>',function(o){LS.set('target',parseFloat($('#v',o).value));rSettings()})}}
   if(n==='Daily Goal'){setv(r,hm(LS.get('goal',90)));r.onclick=function(){var g=LS.get('goal',90);dlg('<b>দিনে কতক্ষণ পড়বেন?</b><div style="display:flex;gap:10px;align-items:center"><input class="ki" id="gh" type="number" min="0" max="16" value="'+Math.floor(g/60)+'"><span>ঘণ্টা</span><input class="ki" id="gm" type="number" min="0" max="59" value="'+(g%60)+'"><span>মিনিট</span></div>',function(o){var v=(+$('#gh',o).value||0)*60+(+$('#gm',o).value||0);if(v<5){toast('কমপক্ষে ৫ মিনিট দিন');return false}LS.set('goal',v);rSettings()})}}
   if(n==='Theme'){setv(r,{light:'Light',dark:'Dark',auto:'Auto'}[LS.get('theme','auto')]);r.onclick=function(){var o=['light','dark','auto'],t=o[(o.indexOf(LS.get('theme','auto'))+1)%3];LS.set('theme',t);theme();rSettings()}}
-  if(n==='Gemini API Key'&&IMAI.on()){r.style.display='none'}
-  if(n==='Gemini API Key'&&!IMAI.on()){setv(r,getKey()?'••••'+getKey().slice(-4):'যোগ করুন');r.onclick=function(){dlg('<b>Gemini API Key</b><input class="ki" id="v" value="'+esc(getKey())+'" placeholder="AIza…"><div class="note">aistudio.google.com থেকে নিন। শুধু এই ডিভাইসে থাকে।</div>',function(o){setKey($('#v',o).value.trim());rSettings()})}}
+  if((n==='Gemini API Key'||n==='AI সেটআপ')&&IMAI.on()){r.style.display='none'}
+  if((n==='Gemini API Key'||n==='AI সেটআপ')&&!IMAI.on()){$('b',r).textContent='AI সেটআপ';setv(r,getKey()?'✓ চালু'+(LS.get('aiName','')?' · '+LS.get('aiName',''):''):'সেটআপ করুন');r.onclick=function(){if(!getKey()){aiWizard(rSettings);return}dlg('<b>Gemini API Key</b><input class="ki" id="v" value="'+esc(getKey())+'" placeholder="AIza…"><div class="note">aistudio.google.com থেকে নিন। শুধু এই ডিভাইসে থাকে।</div>',function(o){setKey($('#v',o).value.trim());rSettings()})}}
   if(n==='Backup'){r.onclick=function(){var d={};Object.keys(localStorage).forEach(function(k){if(k.indexOf('im_')===0||k==='ielts_gkey')d[k]=localStorage[k]});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='ielts-master-backup.json';a.click()}}
   if(n==='Restore'){r.onclick=function(){var i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=function(){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);Object.keys(d).forEach(function(k){if(k.indexOf('im_')===0||k==='ielts_gkey')localStorage[k]=d[k]});toast('Restore হয়েছে');theme();rSettings()}catch(e){toast('ফাইলটি ঠিক নেই')}};fr.readAsText(i.files[0])};i.click()}}
   if(n==='Privacy'){r.onclick=function(){toast('আপনার টেস্টের ফলাফল আপনার আইডিতে ক্লাউডে সেভ হয় ও অ্যাডমিন দেখতে পারেন। AI ফিডব্যাকের সময় লেখা/উত্তর Gemini-তে যায়।')}}

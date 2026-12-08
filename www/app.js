@@ -34,6 +34,7 @@ function show(id,push,fn,tab){
 }
 function back(){var p=stack.pop();if(!p)p={id:'home',fn:null,tab:0};show(p.id,false,p.fn,p.tab)}
 function sub(fn,tab){show('sub',true,fn,tab)}
+$$('nav .tab').forEach(function(t){if(/History/.test(t.textContent))t.lastChild.textContent='My Results'});
 $$('nav .tab').forEach(function(t,k){t.onclick=function(){stack=[];show(ORDER[k],false)}});
 function render(id){var f={home:rHome,learn:rLearn,progress:rProgress,history:rHistory,settings:rSettings,practice:rPractice}[id];if(f)f()}
 
@@ -380,17 +381,32 @@ function rVQuiz(reset){
 }
 
 /* ---------- History ---------- */
-var hf='All',hfrom='',hto='';
+var hf='All',hq='',hfrom='',hto='';
+function ago(ts){var d=Math.floor((Date.now()-ts)/864e5);return d<=0?'আজ':d===1?'গতকাল':bn(d)+' দিন আগে'}
+var MIC={Reading:'📖',Listening:'🎧',Writing:'✍️',Speaking:'🎤',Mock:'🏆'};
 function rHistory(){
  var s=$('#s-history'),all=hist();
- var f=all.filter(function(h){if(hf!=='All'&&h.mod!==hf)return false;var d=new Date(h.ts).toISOString().slice(0,10);return (!hfrom||d>=hfrom)&&(!hto||d<=hto)});
- $$('.chip',s).forEach(function(c){var t=c.textContent.trim();if(/তারিখ/.test(t)){c.textContent=(hfrom||hto)?'📅 '+(hfrom||'…')+' → '+(hto||'…')+' ✕':'📅 তারিখ বেছে নিন';c.onclick=function(){if(hfrom||hto){hfrom=hto='';rHistory();return}dlg('<b>তারিখ বেছে নিন</b><label class="note">থেকে</label><input class="ki" type="date" id="df"><label class="note">পর্যন্ত</label><input class="ki" type="date" id="dt">',function(o){hfrom=$('#df',o).value;hto=$('#dt',o).value;rHistory()},'দেখুন')};return}
-  c.classList.toggle('on',t===hf);c.onclick=function(){hf=t;rHistory()}});
- var box=$('.rl',s),days={};f.forEach(function(h){var d=new Date(h.ts).toISOString().slice(0,10);(days[d]=days[d]||[]).push(h)});
- var keys=Object.keys(days).sort().reverse();
- if(!keys.length){fill(box,[]);return}
- box.innerHTML=keys.map(function(d){var b=days[d].filter(function(h){return h.band}).map(function(h){return h.band});return '<div style="display:flex;justify-content:space-between;padding:12px 0 4px;font-size:12.5px;font-weight:800;color:var(--mu)"><span>'+fdate(d+'T12:00:00')+'</span><span>'+(b.length?'সেদিনের সেরা Band '+Math.max.apply(0,b).toFixed(1):'')+'</span></div>'+days[d].map(histRow).join('')}).join('');
- wireHist(box);
+ var bs=all.filter(function(h){return h.band}).map(function(h){return h.band});
+ var avg1=bs.length?bs.reduce(function(a,b){return a+b},0)/bs.length:0,best=bs.length?Math.max.apply(0,bs):0;
+ var f=all.filter(function(h){if(hf!=='All'&&h.mod!==hf)return false;if(hq&&(h.title+' '+(h.sub||'')).toLowerCase().indexOf(hq.toLowerCase())<0)return false;var d=new Date(h.ts).toISOString().slice(0,10);return (!hfrom||d>=hfrom)&&(!hto||d<=hto)});
+ var pills=['All','Mock','Listening','Reading','Writing','Speaking'];
+ s.innerHTML='<div class="in"><div><h1 class="h1">My Results</h1><div class="sub">Every attempt you have made, with scores and feedback</div></div>'
+ +'<div class="mrs"><div class="cd"><small>Total attempts</small><b>'+all.length+'</b></div><div class="cd"><small>Average band</small><b>'+(avg1?avg1.toFixed(1):'—')+'<i>/9.0</i></b></div><div class="cd"><small>Best band</small><b>'+(best?best.toFixed(1):'—')+'<i>/9.0</i></b></div><div class="cd"><small>Reports ready</small><b>'+bs.length+'<i>/'+all.length+'</i></b></div></div>'
+ +'<div class="chips">'+pills.map(function(p){return '<div class="chip'+(p===hf?' on':'')+'" data-p="'+p+'">'+p+'</div>'}).join('')+'</div>'
+ +'<div class="mrq"><input class="ki" id="hq" placeholder="🔍 Search by test name" value="'+esc(hq)+'"><button class="btn o" id="hfl" type="button">'+((hfrom||hto)?'📅 ✕':'Filters')+'</button></div>'
+ +'<div class="note" style="margin:2px 2px 8px">Showing '+f.length+' of '+all.length+' attempts</div><div id="mrl"></div></div>';
+ $$('[data-p]',s).forEach(function(c){c.onclick=function(){hf=c.dataset.p;rHistory()}});
+ var q=$('#hq',s);q.oninput=function(){hq=q.value;var pos=q.selectionStart;rHistory();var n=$('#hq',s);n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
+ $('#hfl',s).onclick=function(){if(hfrom||hto){hfrom=hto='';rHistory();return}dlg('<b>তারিখ বেছে নিন</b><label class="note">থেকে</label><input class="ki" type="date" id="df"><label class="note">পর্যন্ত</label><input class="ki" type="date" id="dt">',function(o){hfrom=$('#df',o).value;hto=$('#dt',o).value;rHistory()},'দেখুন')};
+ var box=$('#mrl',s);
+ if(!f.length){box.innerHTML='<div class="empty">কোনো ফলাফল নেই।</div>';return}
+ box.innerHTML=f.map(function(h){var sub=h.total?bn(h.correct)+'/'+bn(h.total)+' correct':(h.sub||h.mod);
+  return '<div class="cd mra"><div class="mri">'+(MIC[h.mod]||'📝')+'</div><div class="mrt"><b>'+esc(h.title)+'</b><span>'+esc(h.mod)+' · '+esc(sub)+'</span><span>'+fdate(h.ts)+' · '+ago(h.ts)+'</span></div><div class="mrb">'+(h.band?'<b>'+h.band.toFixed(1)+'</b><i>/9.0</i>':'<i>—</i>')+'</div><div class="mrx"><button class="btn f" data-r="'+h.id+'" type="button">Report</button><button class="btn o" data-t="'+h.id+'" type="button">Retake</button></div></div>'}).join('');
+ $$('[data-r]',box).forEach(function(b){b.onclick=function(){var id=b.dataset.r;sub(function(){rDetail(id)},4)}});
+ $$('[data-t]',box).forEach(function(b){b.onclick=function(){var h=all.filter(function(x){return x.id===b.dataset.t})[0];if(!h)return;
+  if(h.mod==='Reading'&&h.file)openTest(h.file,h.title);
+  else if(h.mod==='Writing'&&h.wid){var p=h.wid.split('_');sub(function(){rWritingEdit(p[0],+p[1])},2)}
+  else if(h.mod==='Speaking')show('practice');else show('learn')}});
 }
 function rDetail(id){
  var s=$('#s-sub'),h=LS.get('hist',[]).filter(function(x){return x.id===id})[0];
@@ -399,7 +415,7 @@ function rDetail(id){
  if(h.mod==='Reading'&&h.file)body+='<button class="btn f" id="again" type="button">টেস্টটা আবার দিন</button>';
  if(h.items){var ks=Object.keys(h.items).sort(function(a,b){return a-b}),ct=ks.filter(function(k){return h.items[k].ok}).length;body+='<div class="sec">প্রশ্ন অনুযায়ী ফলাফল</div><div class="chips"><div class="chip on" data-q="all">সব ('+bn(ks.length)+')</div><div class="chip" data-q="bad">ভুল ('+bn(ks.length-ct)+')</div><div class="chip" data-q="ok">সঠিক ('+bn(ct)+')</div></div><div class="cd rl" id="qlist">'+ks.map(function(k){var it=h.items[k];return '<div class="rr" data-ok="'+(it.ok?1:0)+'" style="align-items:flex-start"><div class="ic" style="width:36px;height:36px;border-radius:10px;background:'+(it.ok?'rgba(22,163,74,.15)':'rgba(220,38,38,.12)')+';color:'+(it.ok?'#16A34A':'#DC2626')+';font-weight:800;font-size:15px">'+(it.ok?'✓':'✗')+'</div><div class="ct"><b>Q'+k+'</b><span style="display:block;margin-top:2px">আপনার উত্তর: <b style="color:'+(it.ok?'#16A34A':'#DC2626')+'">'+esc(it.yours||'(উত্তর দেননি)')+'</b></span>'+(it.ok?'':'<span style="display:block">সঠিক উত্তর: <b style="color:#16A34A">'+esc(it.show)+'</b></span>')+'</div></div>'}).join('')+'</div>'}else if(h.mod==='Reading')body+='<div class="note">এই পুরনো রেকর্ডে প্রশ্নভিত্তিক বিবরণ সেভ করা নেই। নতুন টেস্ট দিলে দেখা যাবে।</div>';
  if(h.qa){body+='<div class="sec">প্রশ্ন অনুযায়ী ফলাফল</div><div class="cd rl">'+h.qa.map(function(it,i){return '<div class="rr" style="align-items:flex-start"><div class="ic" style="width:36px;height:36px;border-radius:10px;background:'+(it.ok?'rgba(22,163,74,.15)':'rgba(220,38,38,.12)')+';color:'+(it.ok?'#16A34A':'#DC2626')+';font-weight:800">'+(it.ok?'✓':'✗')+'</div><div class="ct"><b>'+esc(it.w)+'</b><span style="display:block">সঠিক: '+esc(it.m)+'</span>'+(it.ok?'':'<span style="display:block">আপনার উত্তর: <b style="color:#DC2626">'+esc(it.c)+'</b></span>')+'</div></div>'}).join('')+'</div>'}
- if(h.mod==='Writing'){body+='<div class="cd"><b style="font-size:14px">প্রশ্ন</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px">'+esc(h.q||'')+'</div></div><div class="cd"><b style="font-size:14px">আপনার উত্তর</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px;line-height:1.6">'+md(h.essay||'')+'</div></div>'+(h.fb?fbHTML(h.fb):'')}
+ if(h.mod==='Writing'){body+='<div class="cd"><b style="font-size:14px">প্রশ্ন</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px">'+esc(h.q||'')+'</div></div><div class="cd"><b style="font-size:14px">আপনার উত্তর</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px;line-height:1.6">'+md(h.essay||'')+'</div></div>'+(h.fb?fbHTML(h.fb,h.essay):'')}
  if(h.mod==='Speaking'){body+='<div class="cd"><b style="font-size:14px">ফিডব্যাক</b><div class="note" style="margin-top:6px;color:var(--tx);font-size:14px;line-height:1.6">'+md(h.text||'')+'</div></div><div class="cd"><b style="font-size:14px">আপনার কথা (ট্রান্সক্রিপ্ট)</b><div class="note" style="margin-top:6px;line-height:1.6">'+md((h.transcript||[]).join('\n'))+'</div></div>'}
  body+='<button class="btn o" id="del" type="button" style="color:#DC2626;border-color:#DC2626">রেকর্ড মুছুন</button>';
  s.innerHTML='<div class="in">'+head('রেকর্ডের বিস্তারিত',esc(h.mod))+body+'</div>';wireBack(s);

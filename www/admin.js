@@ -1,0 +1,227 @@
+/* IELTS Master - Admin panel (tabs: Dashboard, Users, Content, Inbox, AI, Prime, More). Needs sync.js + app.js */
+(function(){
+'use strict';
+var H,S,db,D={users:null,att:null},tab='dash',CFG={};
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var DAY=864e5;
+function esc(t){return H.esc(t==null?'':String(t))}
+function css(){if($('#admcss'))return;var c=document.createElement('style');c.id='admcss';c.textContent=
+'.adt{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}.adt::-webkit-scrollbar{display:none}'+
+'.adt button{flex:none;border:1.5px solid var(--bd,#E2E8F0);background:var(--cd,#fff);color:var(--tx);border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:700;font-family:inherit}.adt button.on{background:var(--pr,#2563EB);border-color:var(--pr,#2563EB);color:#fff}'+
+'.adk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.adk .cd{margin:0;padding:14px}.adk small{display:block;color:var(--mu);font-size:12px;font-weight:700}.adk b{display:block;font-size:26px;font-weight:800;margin-top:3px}.adk em{font-style:normal;font-size:12px;color:var(--mu);font-weight:600}'+
+'.adh{font-size:15px;font-weight:800;margin:16px 2px 8px;display:flex;align-items:center;justify-content:space-between}.adh small{font-weight:600;color:var(--mu);font-size:12px}'+
+'.adbars{display:flex;align-items:flex-end;gap:4px;height:110px;padding:6px 2px 0}.adbars i{flex:1;background:var(--pr,#2563EB);border-radius:5px 5px 0 0;min-height:2px;opacity:.85;position:relative}.adbars i:hover{opacity:1}'+
+'.adbl{display:flex;gap:4px;font-size:10px;color:var(--mu);margin-top:4px}.adbl span{flex:1;text-align:center;overflow:hidden}'+
+'.adrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd,#EEF1F6)}.adrow:last-child{border:0}.adrow .nm{flex:1;min-width:0}.adrow .nm b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adrow .nm span{display:block;font-size:12px;color:var(--mu);margin-top:1px;overflow:hidden;text-overflow:ellipsis}'+
+'.adrow .rt{font-size:15px;font-weight:800;text-align:right}.adrow .rt small{display:block;font-size:11px;color:var(--mu);font-weight:600}'+
+'.ada{width:38px;height:38px;border-radius:50%;background:var(--pr,#2563EB);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}'+
+'.adbg{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:5px;vertical-align:middle}.adbg.r{background:#FEE2E2;color:#B91C1C}.adbg.g{background:#FEF3C7;color:#92400E}.adbg.b{background:#DBEAFE;color:#1D4ED8}.adbg.k{background:#DCFCE7;color:#166534}'+
+'.adq{display:flex;gap:8px;margin-bottom:8px}.adq .ki{margin:0;flex:1}.adsel{border:1.5px solid var(--bd,#D5DBE8);border-radius:12px;background:var(--cd,#fff);color:var(--tx);padding:0 10px;height:44px;font-size:14px;font-family:inherit}'+
+'.adg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.adg button,.adbtn{border:1.5px solid var(--bd,#D5DBE8);background:var(--cd,#fff);color:var(--tx);border-radius:12px;padding:12px 8px;font-size:13.5px;font-weight:700;font-family:inherit}.adbtn.r{color:#DC2626;border-color:#FCA5A5}.adbtn.p{background:var(--pr,#2563EB);color:#fff;border-color:var(--pr,#2563EB)}'+
+'.adsw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}.adsw b{font-size:14.5px}.adsw small{display:block;color:var(--mu);font-size:12px;margin-top:2px;font-weight:500}.adsw button{width:52px;height:30px;border-radius:999px;border:0;background:#CBD5E1;position:relative;flex:none}.adsw button:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}.adsw button.on{background:#16A34A}.adsw button.on:after{left:25px}'+
+'.adta{width:100%;box-sizing:border-box;min-height:90px;border:1.5px solid var(--bd,#D5DBE8);border-radius:12px;padding:10px;font:inherit;font-size:14px;background:var(--cd,#fff);color:var(--tx)}'+
+'.adn{font-size:12.5px;color:var(--mu);line-height:1.6}.adc{display:flex;gap:6px;flex-wrap:wrap}.adc span{font-size:12px;background:var(--bg2,#EEF2FF);border-radius:8px;padding:4px 8px;font-weight:600}'+
+'.adq input.adsel{min-width:0}@media(min-width:900px){.adk{grid-template-columns:repeat(4,1fr)}.adg{grid-template-columns:repeat(4,1fr)}}';
+document.head.appendChild(c)}
+function fnum(n,d){return n==null||isNaN(n)?'—':Number(n).toFixed(d==null?1:d)}
+function dkey(ts){return new Date(ts).toISOString().slice(0,10)}
+function ago(ts){if(!ts)return '—';var m=Math.floor((Date.now()-ts)/6e4);if(m<1)return 'এইমাত্র';if(m<60)return H.bn(m)+' মিনিট আগে';var h=Math.floor(m/60);if(h<24)return H.bn(h)+' ঘণ্টা আগে';return H.bn(Math.floor(h/24))+' দিন আগে'}
+function isPrime(u){return u&&u.prime&&u.prime.until>Date.now()}
+function log(action){try{db.collection('adminlog').add({ts:Date.now(),by:IMAuth.email(),action:action})}catch(e){}}
+function saveCfg(patch,msg){return db.collection('config').doc('app').set(patch,{merge:true}).then(function(){window.IMCfg=Object.assign(window.IMCfg||{},patch);CFG=window.IMCfg;if(msg)H.toast(msg)}).catch(function(e){H.toast('সেভ হয়নি: '+((e&&e.code)||e))})}
+function csv(name,rows){var t=rows.map(function(r){return r.map(function(c){c=c==null?'':String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');dl(name,'﻿'+t,'text/csv')}
+function dl(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+function sk(){return '<div class="sk"></div><div class="sk"></div><div class="sk s2"></div>'}
+function load(force){
+ if(!force&&D.users&&D.att)return Promise.resolve();
+ return Promise.all([db.collection('users').get(),db.collectionGroup('hist').get()]).then(function(r){
+  D.users=r[0].docs.map(function(d){var x=d.data();x.uid=d.id;return x});
+  var um={};D.users.forEach(function(u){um[u.uid]=u});
+  D.att=r[1].docs.map(function(d){var x=d.data();x.uid=d.ref.parent.parent.id;x.user=um[x.uid]||{};return x}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+  return db.collection('config').doc('app').get().then(function(c){window.IMCfg=Object.assign(window.IMCfg||{},c.exists?c.data():{});CFG=window.IMCfg})
+ })}
+
+/* ================= shell ================= */
+var TABS=[['dash','📊 ড্যাশবোর্ড'],['users','👥 ইউজার'],['content','📚 কনটেন্ট'],['inbox','📣 ইনবক্স'],['ai','🤖 AI'],['prime','⭐ Prime'],['more','⚙️ আরও']];
+function open(h){
+ H=h;S=h.s;db=IMSync.db();CFG=window.IMCfg||{};css();
+ S.innerHTML='<div class="in wide">'+H.head('অ্যাডমিন প্যানেল',IMAuth.email())+'<div class="adt" id="adt">'+TABS.map(function(t){return '<button type="button" data-t="'+t[0]+'"'+(t[0]===tab?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</div><div id="adb">'+sk()+'</div></div>';
+ H.wireBack(S);
+ $$('#adt button',S).forEach(function(b){b.onclick=function(){tab=b.dataset.t;$$('#adt button',S).forEach(function(x){x.classList.toggle('on',x===b)});render()}});
+ render()}
+function render(){
+ var b=$('#adb',S);b.innerHTML=sk();
+ load().then(function(){var f={dash:rDash,users:rUsers,content:rContent,inbox:rInbox,ai:rAI,prime:rPrime,more:rMore}[tab];f(b)}).catch(function(e){b.innerHTML='<div class="cd note">লোড হয়নি: '+esc((e&&e.code)||e)+'<br>Firestore চালু ও Rules Publish করা আছে কিনা দেখুন।</div>'})}
+function main(){return IMSync.admin()}
+function guard(){if(!main()){H.toast('এটা শুধু মূল অ্যাডমিন করতে পারবেন');return false}return true}
+
+/* ================= dashboard ================= */
+var dmode='d';
+function rDash(b){
+ var U=D.users,A=D.att,now=Date.now();
+ var act=U.filter(function(u){return now-(u.lastSeen||0)<DAY}).length,newW=U.filter(function(u){return now-(u.createdAt||0)<7*DAY}).length,prime=U.filter(isPrime).length;
+ var bands=A.filter(function(a){return a.band}).map(function(a){return a.band}),avg=bands.length?bands.reduce(function(x,y){return x+y},0)/bands.length:null;
+ /* usage chart */
+ var n=dmode==='d'?14:dmode==='w'?12:12,keys=[],lab=[];
+ for(var i=n-1;i>=0;i--){var t=new Date(now-(dmode==='d'?i*DAY:dmode==='w'?i*7*DAY:i*30*DAY));keys.push(dmode==='m'?t.toISOString().slice(0,7):dmode==='w'?'w'+Math.floor((now-t)/(7*DAY)):dkey(t));lab.push(dmode==='m'?(t.getMonth()+1):dmode==='w'?'':t.getDate())}
+ var cnt={};A.forEach(function(a){var k;if(dmode==='d')k=dkey(a.ts||0);else if(dmode==='m')k=new Date(a.ts||0).toISOString().slice(0,7);else k='w'+Math.floor((now-(a.ts||0))/(7*DAY));cnt[k]=(cnt[k]||0)+1});
+ var vals=keys.map(function(k){return cnt[k]||0}),mx=Math.max.apply(0,vals.concat([1]));
+ /* by test */
+ var T={};A.forEach(function(a){var k=a.title||a.mod;var t=T[k]||(T[k]={n:k,c:0,corr:0,tot:0,mod:a.mod});t.c++;if(a.total){t.corr+=a.correct||0;t.tot+=a.total}});
+ var tl=Object.keys(T).map(function(k){return T[k]}),pop=tl.slice().sort(function(a,b){return b.c-a.c}).slice(0,5),hard=tl.filter(function(t){return t.tot>0&&t.c>=2}).map(function(t){t.acc=t.corr/t.tot;return t}).sort(function(a,b){return a.acc-b.acc}).slice(0,5);
+ /* leaderboard */
+ var L={};A.forEach(function(a){if(!a.band)return;var l=L[a.uid]||(L[a.uid]={u:a.user,uid:a.uid,s:0,c:0,best:0});l.s+=a.band;l.c++;l.best=Math.max(l.best,a.band)});
+ var lb=Object.keys(L).map(function(k){var l=L[k];l.avg=l.s/l.c;return l}).sort(function(a,b){return b.avg-a.avg||b.c-a.c}).slice(0,10);
+ var mods={};A.forEach(function(a){mods[a.mod]=(mods[a.mod]||0)+1});
+ b.innerHTML='<div class="adk"><div class="cd"><small>মোট ইউজার</small><b>'+H.bn(U.length)+'</b><em>নতুন (৭ দিন): '+H.bn(newW)+'</em></div><div class="cd"><small>আজ সক্রিয়</small><b>'+H.bn(act)+'</b><em>২৪ ঘণ্টায়</em></div><div class="cd"><small>মোট টেস্ট/প্র্যাকটিস</small><b>'+H.bn(A.length)+'</b><em>গড় Band '+fnum(avg)+'</em></div><div class="cd"><small>Prime ইউজার</small><b>'+H.bn(prime)+'</b><em>চালু আছে</em></div></div>'+
+ '<div class="cd"><div class="adh" style="margin-top:0">ব্যবহারের গ্রাফ<span><select class="adsel" id="dm" style="height:34px"><option value="d">দিন</option><option value="w">সপ্তাহ</option><option value="m">মাস</option></select></span></div><div class="adbars">'+vals.map(function(v,i){return '<i style="height:'+Math.max(2,v/mx*100)+'%" title="'+v+'"></i>'}).join('')+'</div><div class="adbl">'+lab.map(function(l){return '<span>'+l+'</span>'}).join('')+'</div></div>'+
+ '<div class="adh">মডিউল অনুযায়ী</div><div class="adc">'+Object.keys(mods).map(function(k){return '<span>'+esc(k)+': '+H.bn(mods[k])+'</span>'}).join('')+'</div>'+
+ '<div class="adh">🔥 সবচেয়ে বেশি দেওয়া টেস্ট</div><div class="cd">'+(pop.length?pop.map(function(t){return '<div class="adrow"><div class="nm"><b>'+esc(t.n)+'</b><span>'+esc(t.mod)+'</span></div><div class="rt">'+H.bn(t.c)+'<small>বার</small></div></div>'}).join(''):'<div class="adn">এখনো তথ্য নেই</div>')+'</div>'+
+ '<div class="adh">😓 সবচেয়ে কঠিন টেস্ট <small>(সবচেয়ে কম সঠিক %)</small></div><div class="cd">'+(hard.length?hard.map(function(t){return '<div class="adrow"><div class="nm"><b>'+esc(t.n)+'</b><span>'+H.bn(t.c)+' বার দেওয়া</span></div><div class="rt">'+Math.round(t.acc*100)+'%<small>সঠিক</small></div></div>'}).join(''):'<div class="adn">অন্তত ২ জনের দেওয়া টেস্ট হলে দেখাবে</div>')+'</div>'+
+ '<div class="adh">🏆 লিডারবোর্ড <small>(গড় Band)</small></div><div class="cd">'+(lb.length?lb.map(function(l,i){return '<div class="adrow" data-u="'+esc(l.uid)+'" style="cursor:pointer"><div class="ada">'+(i+1)+'</div><div class="nm"><b>'+esc(l.u.name||l.u.email||'—')+'</b><span>'+H.bn(l.c)+'টি টেস্ট · সেরা '+fnum(l.best)+'</span></div><div class="rt">'+fnum(l.avg)+'</div></div>'}).join(''):'<div class="adn">এখনো তথ্য নেই</div>')+'</div>'+
+ '<div class="adh">⬇️ ডেটা নামান</div><div class="adg"><button type="button" id="ex1">ইউজার (CSV)</button><button type="button" id="ex2">সব টেস্ট (CSV)</button></div><button class="adbtn" style="width:100%;margin-top:8px" id="rf" type="button">🔄 নতুন ডেটা আনুন</button>';
+ $('#dm',b).value=dmode;$('#dm',b).onchange=function(){dmode=this.value;rDash(b)};
+ $$('[data-u]',b).forEach(function(r){r.onclick=function(){var u=U.filter(function(x){return x.uid===r.dataset.u})[0];if(u)profile(u)}});
+ $('#ex1',b).onclick=function(){csv('users.csv',[['নাম','ইমেইল','টেস্ট','গড় Band','শেষ দেখা','Prime','ব্যান']].concat(U.map(function(u){var s=u.stats||{};return [u.name,u.email,s.tests||0,s.avgBand||'',u.lastSeen?new Date(u.lastSeen).toLocaleString():'',isPrime(u)?'হ্যাঁ':'',u.banned?'হ্যাঁ':'']})))};
+ $('#ex2',b).onclick=function(){csv('attempts.csv',[['ইউজার','ইমেইল','মডিউল','টেস্ট','Band','সঠিক','মোট','সময়']].concat(A.map(function(a){return [a.user.name,a.user.email,a.mod,a.title,a.band||'',a.correct==null?'':a.correct,a.total||'',new Date(a.ts||0).toLocaleString()]})))};
+ $('#rf',b).onclick=function(){D.users=D.att=null;render()}}
+
+/* ================= users ================= */
+var uq='',usort='last',umod='';
+function rUsers(b){
+ var U=D.users.slice();
+ var withMod=null;if(umod){withMod={};D.att.forEach(function(a){if(a.mod===umod)withMod[a.uid]=1})}
+ U=U.filter(function(u){if(withMod&&!withMod[u.uid])return false;var t=((u.name||'')+' '+(u.email||'')).toLowerCase();return !uq||t.indexOf(uq.toLowerCase())>=0});
+ var key={last:function(a,c){return (c.lastSeen||0)-(a.lastSeen||0)},new:function(a,c){return (c.createdAt||0)-(a.createdAt||0)},tests:function(a,c){return ((c.stats||{}).tests||0)-((a.stats||{}).tests||0)},band:function(a,c){return ((c.stats||{}).avgBand||0)-((a.stats||{}).avgBand||0)}}[usort];
+ U.sort(key);
+ b.innerHTML='<div class="adq"><input class="ki" id="uq" placeholder="🔍 নাম বা ইমেইল দিয়ে খুঁজুন" value="'+esc(uq)+'"></div><div class="adq"><select class="adsel" id="us" style="flex:1"><option value="last">শেষ দেখা</option><option value="new">নতুন আগে</option><option value="tests">বেশি টেস্ট</option><option value="band">বেশি Band</option></select><select class="adsel" id="um" style="flex:1"><option value="">সব মডিউল</option><option>Reading</option><option>Listening</option><option>Writing</option><option>Speaking</option></select></div><div class="adn" style="margin:0 2px 8px">'+H.bn(U.length)+' জন ইউজার</div><div class="cd" id="ul">'+(U.length?U.map(function(u,i){var s=u.stats||{};return '<div class="adrow" data-i="'+i+'" style="cursor:pointer"><div class="ada">'+esc((u.name||u.email||'?').charAt(0).toUpperCase())+'</div><div class="nm"><b>'+esc(u.name||'(নাম নেই)')+(u.banned?'<span class="adbg r">BAN</span>':'')+(isPrime(u)?'<span class="adbg g">PRIME</span>':'')+'</b><span>'+esc(u.email||'')+'</span><span>শেষ দেখা: '+ago(u.lastSeen)+'</span></div><div class="rt">'+H.bn(s.tests||0)+'<small>টেস্ট'+(s.avgBand?' · '+s.avgBand.toFixed(1):'')+'</small></div></div>'}).join(''):'<div class="adn">কেউ নেই</div>')+'</div>';
+ $('#us',b).value=usort;$('#um',b).value=umod;
+ var q=$('#uq',b);q.oninput=function(){uq=q.value;var p=q.selectionStart;rUsers(b);var n=$('#uq',b);n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
+ $('#us',b).onchange=function(){usort=this.value;rUsers(b)};$('#um',b).onchange=function(){umod=this.value;rUsers(b)};
+ $$('[data-i]',b).forEach(function(r){r.onclick=function(){profile(U[+r.dataset.i])}})}
+
+function chart(pts){
+ if(pts.length<2)return '<div class="adn">অন্তত ২টি Band-এর টেস্ট হলে গ্রাফ দেখাবে</div>';
+ var w=320,h=110,p=14,mn=Math.min.apply(0,pts.map(function(x){return x[1]}))-.5,mx=Math.max.apply(0,pts.map(function(x){return x[1]}))+.5;
+ var xs=function(i){return p+i*(w-2*p)/(pts.length-1)},ys=function(v){return h-p-(v-mn)/(mx-mn)*(h-2*p)};
+ var d=pts.map(function(q,i){return xs(i)+','+ys(q[1])}).join(' ');
+ return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="display:block"><polyline points="'+d+'" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="round"/>'+pts.map(function(q,i){return '<circle cx="'+xs(i)+'" cy="'+ys(q[1])+'" r="3.5" fill="#2563EB"/><text x="'+xs(i)+'" y="'+(ys(q[1])-7)+'" font-size="9" text-anchor="middle" fill="#64748B">'+q[1].toFixed(1)+'</text>'}).join('')+'</svg>'}
+
+var pf={mod:'',from:'',to:'',bmin:'',bmax:''};
+function profile(u){
+ H.sub(function(){
+  var s=H.s;s.innerHTML='<div class="in wide">'+H.head(esc(u.name||u.email),esc(u.email||''))+'<div id="pb">'+sk()+'</div></div>';H.wireBack(s);
+  var A=D.att.filter(function(a){return a.uid===u.uid});
+  var st=u.stats||{},pr=u.prefs||{};var tgt=null;try{tgt=JSON.parse(pr.im_target)}catch(e){}var goal=null;try{goal=JSON.parse(pr.im_goal)}catch(e){}
+  var bands=A.filter(function(a){return a.band}).slice().reverse().map(function(a){return [a.ts,a.band]});
+  var ai=u.aiToday&&u.aiToday.d===new Date().toISOString().slice(0,10)?u.aiToday.n:0;
+  function paint(){
+   var F=A.filter(function(a){var d=dkey(a.ts||0);return (!pf.mod||a.mod===pf.mod)&&(!pf.from||d>=pf.from)&&(!pf.to||d<=pf.to)&&(!pf.bmin||(a.band||0)>=+pf.bmin)&&(!pf.bmax||(a.band||0)<=+pf.bmax)});
+   $('#pb',s).innerHTML='<div class="cd" style="display:flex;gap:14px;align-items:center"><div class="ada" style="width:56px;height:56px;font-size:24px">'+esc((u.name||u.email||'?').charAt(0).toUpperCase())+'</div><div style="min-width:0"><b style="font-size:17px">'+esc(u.name||'(নাম নেই)')+(u.banned?'<span class="adbg r">BAN</span>':'')+(isPrime(u)?'<span class="adbg g">PRIME</span>':'')+'</b><div class="adn">'+esc(u.email||'')+'<br>শুরু: '+(u.createdAt?H.fdate(u.createdAt):'—')+' · শেষ দেখা: '+ago(u.lastSeen)+'</div></div></div>'+
+   '<div class="adk" style="margin-top:12px"><div class="cd"><small>মোট টেস্ট</small><b>'+H.bn(A.length)+'</b></div><div class="cd"><small>গড় Band</small><b>'+fnum(st.avgBand)+'</b><em>টার্গেট '+(tgt?Number(tgt).toFixed(1):'—')+'</em></div><div class="cd"><small>দৈনিক লক্ষ্য</small><b style="font-size:20px">'+(goal?H.bn(Math.floor(goal/60))+'ঘ '+H.bn(goal%60)+'মি':'—')+'</b></div><div class="cd"><small>আজ AI ব্যবহার</small><b>'+H.bn(ai)+'</b><em>মোট '+H.bn(u.aiTotal||0)+'</em></div></div>'+
+   '<div class="adh" style="margin-top:4px">📈 অগ্রগতি (Band)</div><div class="cd">'+chart(bands)+'</div>'+
+   '<div class="adh">কাজ করুন</div><div class="adg"><button type="button" data-a="msg">✉️ মেসেজ পাঠান</button><button type="button" data-a="prime">⭐ Prime দিন</button><button type="button" data-a="ban" class="'+(u.banned?'':'adbtn r')+'">'+(u.banned?'✅ ব্যান তুলুন':'🚫 ব্যান করুন')+'</button><button type="button" data-a="reset">🔑 পাসওয়ার্ড রিসেট</button><button type="button" data-a="del" class="adbtn r" style="grid-column:1/-1">🗑 ইউজারের সব ডেটা মুছুন</button></div>'+
+   '<div class="adh">টেস্টের তালিকা <small>'+H.bn(F.length)+'/'+H.bn(A.length)+'</small></div>'+
+   '<div class="adq"><select class="adsel" id="fm" style="flex:1"><option value="">সব মডিউল</option><option>Reading</option><option>Listening</option><option>Writing</option><option>Speaking</option></select><input class="adsel" id="ff" type="date" style="flex:1" value="'+pf.from+'"><input class="adsel" id="ft" type="date" style="flex:1" value="'+pf.to+'"></div><div class="adq"><input class="adsel" id="fb1" type="number" step="0.5" min="0" max="9" placeholder="Band থেকে" style="flex:1" value="'+pf.bmin+'"><input class="adsel" id="fb2" type="number" step="0.5" min="0" max="9" placeholder="Band পর্যন্ত" style="flex:1" value="'+pf.bmax+'"></div>'+
+   '<div class="cd" id="al">'+(F.length?F.map(function(a,i){return '<div class="adrow" data-i="'+i+'" style="cursor:pointer"><div class="nm"><b>'+esc(a.title||a.mod)+'</b><span>'+esc(a.mod)+' · '+H.fdate(a.ts)+' '+H.ftime(a.ts)+(a.total!=null?' · সঠিক '+H.bn(a.correct)+'/'+H.bn(a.total):'')+(a.teacher?' · ✍️ মন্তব্য দেওয়া':'')+'</span></div><div class="rt">'+(a.band?Number(a.band).toFixed(1):'—')+'<small style="color:var(--pr)">রিপোর্ট ›</small></div></div>'}).join(''):'<div class="adn">কোনো টেস্ট নেই</div>')+'</div>';
+   $('#fm',s).value=pf.mod;
+   ['fm:mod','ff:from','ft:to','fb1:bmin','fb2:bmax'].forEach(function(x){var p=x.split(':'),e=$('#'+p[0],s);e.onchange=function(){pf[p[1]]=e.value;paint()}});
+   $$('#al [data-i]',s).forEach(function(r){r.onclick=function(){var a=F[+r.dataset.i];H.sub(function(){H.detail(a.id,a,true);var d=$('#s-sub');if(a.mod==='Writing'&&main()){var bt=document.createElement('button');bt.className='btn f';bt.type='button';bt.textContent='✍️ শিক্ষকের মন্তব্য ও নম্বর দিন';bt.onclick=function(){teacher(u,a)};var inn=$('.in',d);inn.insertBefore(bt,inn.children[1]||null)}},5)}});
+   $$('[data-a]',s).forEach(function(bt){bt.onclick=function(){act(u,bt.dataset.a)}})}
+  paint()},5)}
+
+function teacher(u,a){if(!guard())return;
+ var o=H.dlg('<b>শিক্ষকের মন্তব্য</b><input class="ki" id="tb" type="number" step="0.5" min="0" max="9" placeholder="Band (যেমন 6.5)" value="'+((a.teacher&&a.teacher.band)||'')+'"><textarea class="adta" id="tc" placeholder="মন্তব্য লিখুন...">'+esc((a.teacher&&a.teacher.comment)||'')+'</textarea>',function(o){
+  var t={band:$('#tb',o).value?+$('#tb',o).value:null,comment:$('#tc',o).value.trim(),ts:Date.now()};
+  db.collection('users').doc(u.uid).collection('hist').doc(String(a.id)).set({teacher:t},{merge:true}).then(function(){a.teacher=t;log('teacher comment '+u.email+' '+a.id);H.toast('মন্তব্য সেভ হয়েছে')}).catch(function(e){H.toast('সেভ হয়নি: '+((e&&e.code)||e))})},'পাঠান')}
+
+function act(u,k){
+ if(!guard())return;
+ var ref=db.collection('users').doc(u.uid);
+ if(k==='msg'){H.dlg('<b>'+esc(u.name||u.email)+' কে মেসেজ</b><textarea class="adta" id="mt" placeholder="মেসেজ লিখুন..."></textarea>',function(o){var t=$('#mt',o).value.trim();if(!t){H.toast('মেসেজ লিখুন');return false}ref.collection('inbox').add({text:t,ts:Date.now(),read:false,from:'admin'}).then(function(){log('message '+u.email);H.toast('মেসেজ পাঠানো হয়েছে')}).catch(function(e){H.toast('হয়নি: '+((e&&e.code)||e))})},'পাঠান')}
+ if(k==='prime'){H.dlg('<b>Prime — '+esc(u.name||u.email)+'</b><div class="adn">কত দিনের জন্য? (০ দিলে Prime বন্ধ হবে)</div><input class="ki" id="pd" type="number" min="0" value="'+(CFG.primeDays||30)+'">',function(o){var d=+$('#pd',o).value||0;var base=isPrime(u)?u.prime.until:Date.now();var p=d>0?{until:base+d*DAY,by:'admin'}:null;ref.set({prime:p},{merge:true}).then(function(){u.prime=p;log('prime '+d+'d '+u.email);H.toast(d>0?'Prime চালু':'Prime বন্ধ');profile(u)})},'নিশ্চিত')}
+ if(k==='ban'){var nb=!u.banned;if(!confirm(nb?'এই ইউজারকে ব্যান করবেন? সে আর ঢুকতে পারবে না।':'ব্যান তুলে নেবেন?'))return;ref.set({banned:nb},{merge:true}).then(function(){u.banned=nb;log((nb?'ban ':'unban ')+u.email);H.toast(nb?'ব্যান হয়েছে':'ব্যান উঠেছে');profile(u)})}
+ if(k==='reset'){if(!u.email){H.toast('ইমেইল নেই');return}firebase.auth().sendPasswordResetEmail(u.email).then(function(){log('reset '+u.email);H.toast('রিসেট লিংক পাঠানো হয়েছে')}).catch(function(e){H.toast('হয়নি: '+((e&&e.code)||e))})}
+ if(k==='del'){if(!confirm('এই ইউজারের সব টেস্ট ও ডেটা মুছে যাবে। ফেরত আসবে না। নিশ্চিত?'))return;
+  Promise.all([ref.collection('hist').get(),ref.collection('inbox').get()]).then(function(r){return Promise.all(r[0].docs.concat(r[1].docs).map(function(d){return d.ref.delete()}))}).then(function(){return ref.delete()}).then(function(){log('delete data '+u.email);D.users=D.att=null;H.toast('ডেটা মুছে গেছে');H.back()}).catch(function(e){H.toast('হয়নি: '+((e&&e.code)||e))})}}
+
+/* ================= content ================= */
+var CK=[['w1','Writing Task 1',['n','ty','ti','q'],['নাম (যেমন Cambridge 21 Test 1)','ধরন (Bar chart…)','বিষয়','প্রশ্ন']],['w2','Writing Task 2',['n','ty','ti','q'],['নাম','ধরন (Opinion…)','বিষয়','প্রশ্ন']],['vocab','Vocabulary',['w','p','m','e'],['শব্দ','উচ্চারণ (বাংলায়)','অর্থ','উদাহরণ বাক্য']]];
+var ckind='tests';
+function loadData(n){return new Promise(function(res){if(window['D_'+n])return res(window['D_'+n]);var s=document.createElement('script');s.src='data/'+n+'.js';s.onload=function(){res(window['D_'+n]||[])};s.onerror=function(){res([])};document.head.appendChild(s)})}
+function rContent(b){
+ b.innerHTML='<div class="adt" id="ck"><button type="button" data-k="tests"'+(ckind==='tests'?' class="on"':'')+'>Reading টেস্ট</button>'+CK.map(function(c){return '<button type="button" data-k="'+c[0]+'"'+(ckind===c[0]?' class="on"':'')+'>'+c[1]+'</button>'}).join('')+'</div><div id="cb">'+sk()+'</div>';
+ $$('#ck button',b).forEach(function(x){x.onclick=function(){ckind=x.dataset.k;rContent(b)}});
+ var cb=$('#cb',b);if(ckind==='tests')return cTests(cb);
+ var c=CK.filter(function(z){return z[0]===ckind})[0];
+ Promise.all([loadData(c[0]),db.collection('content').doc(c[0]).get()]).then(function(r){
+  var base=r[0],doc=r[1].exists?r[1].data():{},add=doc.add||[],hide=doc.hide||[];
+  var id=function(x){return x[c[2][0]]};
+  function save(){return db.collection('content').doc(c[0]).set({add:add,hide:hide}).then(function(){log('content '+c[0]);H.toast('সেভ হয়েছে (ইউজার পরের বার খুললে দেখবে)');rContent(b)}).catch(function(e){H.toast('হয়নি: '+((e&&e.code)||e))})}
+  var items=add.map(function(x,i){return {x:x,a:i}}).concat(base.map(function(x){return {x:x}}));
+  cb.innerHTML='<div class="adn" style="margin:0 2px 8px">মোট '+H.bn(base.length+add.length)+'টি · লুকানো '+H.bn(hide.length)+'টি</div><button class="adbtn p" id="cadd" type="button" style="width:100%;margin-bottom:10px">＋ নতুন যোগ করুন</button><div class="adq"><input class="ki" id="cq" placeholder="🔍 খুঁজুন"></div><div class="cd" id="cl"></div>';
+  function paint(){var q=($('#cq',cb).value||'').toLowerCase();var L=items.filter(function(it){return !q||JSON.stringify(it.x).toLowerCase().indexOf(q)>=0}).slice(0,80);
+   $('#cl',cb).innerHTML=L.map(function(it,i){var hid=hide.indexOf(id(it.x))>=0;return '<div class="adrow"><div class="nm"><b>'+esc(it.x[c[2][0]])+(it.a!=null?'<span class="adbg b">নতুন</span>':'')+(hid?'<span class="adbg r">লুকানো</span>':'')+'</b><span>'+esc(it.x[c[2][2]]||it.x[c[2][1]]||'')+'</span></div><button class="adbtn" data-i="'+i+'" style="padding:8px 10px">'+(it.a!=null?'🗑 মুছুন':hid?'দেখান':'লুকান')+'</button></div>'}).join('')||'<div class="adn">কিছু নেই</div>';
+   $$('#cl [data-i]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var it=L[+bt.dataset.i];if(it.a!=null){add.splice(it.a,1)}else{var k=id(it.x),p=hide.indexOf(k);if(p>=0)hide.splice(p,1);else hide.push(k)}save()}})}
+  paint();$('#cq',cb).oninput=paint;
+  $('#cadd',cb).onclick=function(){if(!guard())return;H.dlg('<b>নতুন '+c[1]+'</b>'+c[2].map(function(f,i){return (f==='q'||f==='e'||f==='m')?'<textarea class="adta" data-f="'+f+'" placeholder="'+c[3][i]+'"></textarea>':'<input class="ki" data-f="'+f+'" placeholder="'+c[3][i]+'">'}).join(''),function(o){var x={};$$('[data-f]',o).forEach(function(e){x[e.dataset.f]=e.value.trim()});if(!x[c[2][0]]||!(x[c[2][3]]||x[c[2][2]])){H.toast('সব ঘর পূরণ করুন');return false}add.unshift(x);save()},'যোগ করুন')}
+ }).catch(function(e){cb.innerHTML='<div class="cd note">লোড হয়নি: '+esc((e&&e.code)||e)+'</div>'})}
+function cTests(cb){
+ var F=(window.FULL_TESTS||[]).map(function(t){return {f:'full-test-'+('0'+t.n).slice(-2)+'.html',t:'Full Test '+t.n}}),Sg=(window.SINGLE_TESTS||[]).map(function(t){return {f:'test-'+('0'+t.n).slice(-2)+'.html',t:'Single Test '+t.n+' — '+(t.t||'')}});
+ var hid=(CFG.hidden||[]).slice(),po=(CFG.primeOnly||[]).slice();
+ function row(x){var h=hid.indexOf(x.f)>=0,p=po.indexOf(x.f)>=0;return '<div class="adrow"><div class="nm"><b>'+esc(x.t)+(h?'<span class="adbg r">লুকানো</span>':'')+(p?'<span class="adbg g">PRIME</span>':'')+'</b><span>'+x.f+'</span></div><button class="adbtn" data-h="'+x.f+'" style="padding:8px 10px">'+(h?'দেখান':'লুকান')+'</button><button class="adbtn" data-p="'+x.f+'" style="padding:8px 10px">'+(p?'ফ্রি করুন':'⭐ Prime')+'</button></div>'}
+ cb.innerHTML='<div class="adn" style="margin:0 2px 8px">কোন টেস্ট ইউজাররা দেখবে, আর কোনটা শুধু Prime ইউজারদের জন্য — এখান থেকে ঠিক করুন।</div><div class="adh">Full Test <small>'+H.bn(F.length)+'</small></div><div class="cd">'+F.map(row).join('')+'</div><div class="adh">Single Test <small>'+H.bn(Sg.length)+'</small></div><div class="cd">'+Sg.map(row).join('')+'</div>';
+ function sv(){saveCfg({hidden:hid,primeOnly:po},'সেভ হয়েছে');log('tests visibility');cTests(cb)}
+ $$('[data-h]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var k=bt.dataset.h,i=hid.indexOf(k);if(i>=0)hid.splice(i,1);else hid.push(k);sv()}});
+ $$('[data-p]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var k=bt.dataset.p,i=po.indexOf(k);if(i>=0)po.splice(i,1);else po.push(k);sv()}})}
+
+/* ================= inbox ================= */
+function sw(id,t,sub,on){return '<div class="adsw"><div><b>'+t+'</b><small>'+sub+'</small></div><button type="button" id="'+id+'" class="'+(on?'on':'')+'"></button></div>'}
+function rInbox(b){
+ var an=CFG.announcement||{};
+ b.innerHTML='<div class="adh" style="margin-top:0">📣 সবার জন্য ঘোষণা</div><div class="cd">'+sw('anon','ঘোষণা চালু','চালু থাকলে অ্যাপ খুললে সবার ওপরে দেখাবে',an.on)+'<textarea class="adta" id="ant" placeholder="যেমন: নতুন Full Test যোগ হয়েছে!">'+esc(an.text||'')+'</textarea><button class="adbtn p" id="ans" style="width:100%;margin-top:10px" type="button">ঘোষণা সেভ করুন</button></div><div class="adh">💬 ইউজারের প্রশ্ন / অভিযোগ</div><div id="tk">'+sk()+'</div>';
+ var on=!!an.on;$('#anon',b).onclick=function(){on=!on;this.classList.toggle('on',on)};
+ $('#ans',b).onclick=function(){if(!guard())return;saveCfg({announcement:{on:on,text:$('#ant',b).value.trim(),ts:Date.now()}},'ঘোষণা সেভ হয়েছে');log('announcement')};
+ db.collection('tickets').get().then(function(q){var T=q.docs.map(function(d){var x=d.data();x.id=d.id;return x}).sort(function(a,c){return (c.ts||0)-(a.ts||0)});
+  $('#tk',b).innerHTML='<div class="cd">'+(T.length?T.map(function(t,i){return '<div class="adrow" style="align-items:flex-start"><div class="nm" style="white-space:normal"><b style="white-space:normal">'+esc(t.name||t.email)+(t.reply?'<span class="adbg k">উত্তর দেওয়া</span>':'<span class="adbg r">নতুন</span>')+'</b><span style="white-space:normal;color:var(--tx);font-size:13.5px;margin:3px 0">'+esc(t.text)+'</span><span>'+H.fdate(t.ts)+' · '+esc(t.email)+'</span>'+(t.reply?'<span style="white-space:normal;color:#166534;margin-top:4px">↳ '+esc(t.reply)+'</span>':'')+'</div><button class="adbtn" data-i="'+i+'" style="padding:8px 10px">'+(t.reply?'বদলান':'উত্তর')+'</button></div>'}).join(''):'<div class="adn">কোনো প্রশ্ন আসেনি</div>')+'</div>';
+  $$('#tk [data-i]',b).forEach(function(bt){bt.onclick=function(){if(!guard())return;var t=T[+bt.dataset.i];H.dlg('<b>উত্তর দিন</b><div class="adn">'+esc(t.text)+'</div><textarea class="adta" id="rp">'+esc(t.reply||'')+'</textarea>',function(o){var r=$('#rp',o).value.trim();if(!r)return false;db.collection('tickets').doc(t.id).set({reply:r,replyTs:Date.now(),status:'answered'},{merge:true}).then(function(){log('ticket reply');H.toast('উত্তর পাঠানো হয়েছে');rInbox(b)})},'পাঠান')}})
+ }).catch(function(e){$('#tk',b).innerHTML='<div class="cd note">লোড হয়নি: '+esc((e&&e.code)||e)+'</div>'})}
+
+/* ================= AI ================= */
+function rAI(b){
+ var U=D.users,d=new Date().toISOString().slice(0,10);
+ var use=U.map(function(u){return {u:u,t:(u.aiToday&&u.aiToday.d===d)?u.aiToday.n:0,all:u.aiTotal||0}}).filter(function(x){return x.all>0}).sort(function(a,c){return c.all-a.all});
+ var on=CFG.aiOn!==false,tot=use.reduce(function(a,x){return a+x.all},0),td=use.reduce(function(a,x){return a+x.t},0);
+ b.innerHTML='<div class="adk"><div class="cd"><small>আজ AI ব্যবহার</small><b>'+H.bn(td)+'</b></div><div class="cd"><small>মোট AI ব্যবহার</small><b>'+H.bn(tot)+'</b></div></div><div class="cd">'+sw('aion','AI চালু','বন্ধ করলে Writing/Speaking ফিডব্যাক কেউ পাবে না',on)+'<div class="adh" style="margin-bottom:6px">প্রতি ইউজার দিনে সর্বোচ্চ কতবার? <small>০ = সীমা নেই · Prime ইউজার সীমার বাইরে</small></div><div class="adq"><input class="ki" id="ail" type="number" min="0" value="'+(CFG.aiLimit||0)+'"><button class="adbtn p" id="ais" type="button">সেভ</button></div></div>'+
+ '<div class="adn" style="margin:10px 2px">ℹ️ সীমা অ্যাপের ভেতরে গোনা হয়। বাড়তি নিরাপত্তা চাইলে Cloudflare Worker-এও সীমা বসানো যায় (পরের ধাপ)।</div><div class="adh">কে কত AI ব্যবহার করেছে</div><div class="cd">'+(use.length?use.map(function(x){return '<div class="adrow"><div class="nm"><b>'+esc(x.u.name||x.u.email)+'</b><span>'+esc(x.u.email||'')+'</span></div><div class="rt">'+H.bn(x.all)+'<small>আজ '+H.bn(x.t)+'</small></div></div>'}).join(''):'<div class="adn">এখনো কেউ ব্যবহার করেনি (নতুন সংস্করণ থেকে গণনা শুরু)</div>')+'</div>';
+ $('#aion',b).onclick=function(){if(!guard())return;on=!on;this.classList.toggle('on',on);saveCfg({aiOn:on},on?'AI চালু':'AI বন্ধ');log('ai '+on)};
+ $('#ais',b).onclick=function(){if(!guard())return;saveCfg({aiLimit:Math.max(0,+$('#ail',b).value||0)},'সীমা সেভ হয়েছে');log('ai limit')}}
+
+/* ================= Prime ================= */
+function rPrime(b){
+ var U=D.users,pay=CFG.pay||{};
+ var P=U.filter(isPrime).sort(function(a,c){return a.prime.until-c.prime.until});
+ b.innerHTML='<div class="adh" style="margin-top:0">💳 পেমেন্টের তথ্য (ইউজার দেখবে)</div><div class="cd"><div class="adq"><input class="ki" id="pb1" placeholder="bKash নম্বর" value="'+esc(pay.bkash||'')+'"><input class="ki" id="pn1" placeholder="Nagad নম্বর" value="'+esc(pay.nagad||'')+'"></div><div class="adq"><input class="ki" id="pp1" placeholder="দাম (যেমন ৫০০ টাকা)" value="'+esc(pay.price||'')+'"><input class="ki" id="pd1" type="number" min="1" placeholder="কত দিন" value="'+(CFG.primeDays||30)+'"></div><textarea class="adta" id="pi1" placeholder="নির্দেশনা: যেমন Send Money করে TrxID দিন">'+esc(pay.note||'')+'</textarea><button class="adbtn p" id="pvs" style="width:100%;margin-top:10px" type="button">সেভ করুন</button></div>'+
+ '<div class="adh">🧾 পেমেন্টের অনুরোধ</div><div id="pl">'+sk()+'</div><div class="adh">⭐ চালু Prime ইউজার <small>'+H.bn(P.length)+'</small></div><div class="cd">'+(P.length?P.map(function(u){return '<div class="adrow" data-u="'+esc(u.uid)+'" style="cursor:pointer"><div class="nm"><b>'+esc(u.name||u.email)+'</b><span>মেয়াদ শেষ: '+H.fdate(u.prime.until)+' ('+H.bn(Math.ceil((u.prime.until-Date.now())/DAY))+' দিন বাকি)</span></div><div class="rt" style="color:var(--pr);font-size:12px">খুলুন ›</div></div>'}).join(''):'<div class="adn">কেউ নেই। ইউজার তালিকা থেকে যে কাউকে Prime দিতে পারেন।</div>')+'</div>';
+ $$('[data-u]',b).forEach(function(r){r.onclick=function(){profile(U.filter(function(x){return x.uid===r.dataset.u})[0])}});
+ $('#pvs',b).onclick=function(){if(!guard())return;saveCfg({primeDays:Math.max(1,+$('#pd1',b).value||30),pay:{bkash:$('#pb1',b).value.trim(),nagad:$('#pn1',b).value.trim(),price:$('#pp1',b).value.trim(),note:$('#pi1',b).value.trim()}},'সেভ হয়েছে');log('pay info')};
+ db.collection('payments').get().then(function(q){var Y=q.docs.map(function(d){var x=d.data();x.id=d.id;return x}).sort(function(a,c){return (a.status==='pending'?0:1)-(c.status==='pending'?0:1)||(c.ts||0)-(a.ts||0)});
+  $('#pl',b).innerHTML='<div class="cd">'+(Y.length?Y.map(function(y,i){return '<div class="adrow" style="align-items:flex-start"><div class="nm" style="white-space:normal"><b style="white-space:normal">'+esc(y.name||y.email)+' — '+esc(y.method)+(y.status==='pending'?'<span class="adbg r">অপেক্ষায়</span>':y.status==='approved'?'<span class="adbg k">অনুমোদিত</span>':'<span class="adbg g">বাতিল</span>')+'</b><span style="white-space:normal">TrxID: '+esc(y.trx)+' · '+esc(y.amount||'')+'</span><span>'+H.fdate(y.ts)+' · '+esc(y.email)+'</span></div>'+(y.status==='pending'?'<div style="display:flex;flex-direction:column;gap:6px"><button class="adbtn p" data-ap="'+i+'" style="padding:7px 10px">✔ অনুমোদন</button><button class="adbtn r" data-rj="'+i+'" style="padding:7px 10px">✖ বাতিল</button></div>':'')+'</div>'}).join(''):'<div class="adn">কোনো অনুরোধ নেই</div>')+'</div>';
+  $$('#pl [data-ap]',b).forEach(function(bt){bt.onclick=function(){if(!guard())return;var y=Y[+bt.dataset.ap],days=CFG.primeDays||30,u=U.filter(function(x){return x.uid===y.uid})[0]||{};var base=isPrime(u)?u.prime.until:Date.now();db.collection('users').doc(y.uid).set({prime:{until:base+days*DAY,by:'payment'}},{merge:true}).then(function(){return db.collection('payments').doc(y.id).set({status:'approved',ats:Date.now()},{merge:true})}).then(function(){log('approve payment '+y.email);D.users=null;H.toast('Prime চালু হয়েছে');render()})}});
+  $$('#pl [data-rj]',b).forEach(function(bt){bt.onclick=function(){if(!guard())return;var y=Y[+bt.dataset.rj];db.collection('payments').doc(y.id).set({status:'rejected',ats:Date.now()},{merge:true}).then(function(){log('reject payment '+y.email);rPrime(b)})}})
+ }).catch(function(e){$('#pl',b).innerHTML='<div class="cd note">লোড হয়নি: '+esc((e&&e.code)||e)+'</div>'})}
+
+/* ================= more ================= */
+function rMore(b){
+ var ad=(CFG.admins||[]).slice();
+ b.innerHTML='<div class="adh" style="margin-top:0">👤 সহকারী অ্যাডমিন <small>(শুধু দেখতে পারবে)</small></div><div class="cd" id="ha"></div><div class="adh">🛡 নিরাপত্তা</div><div class="cd adn">মূল অ্যাডমিন: <b>'+esc(IMAuth.email())+'</b><br>শুধু মূল অ্যাডমিন কিছু বদলাতে পারে। সহকারী অ্যাডমিন সব দেখতে পারে, কিন্তু বদলাতে পারে না। Firestore Rules এটা নিশ্চিত করে।</div><div class="adh">💾 ব্যাকআপ</div><div class="adg"><button type="button" id="bk">সব ডেটা JSON ফাইলে নামান</button><button type="button" id="lg0">অ্যাডমিন লগ দেখুন</button></div><div class="cd adn" style="margin-top:10px">ব্যাকআপ ফাইলে সব ইউজার ও তাদের সব টেস্ট থাকে।</div><div id="lg"></div>';
+ function paintAd(){$('#ha',b).innerHTML=(ad.length?ad.map(function(e,i){return '<div class="adrow"><div class="nm"><b>'+esc(e)+'</b></div><button class="adbtn r" data-d="'+i+'" style="padding:7px 10px">সরান</button></div>'}).join(''):'<div class="adn">কেউ নেই</div>')+'<div class="adq" style="margin-top:10px"><input class="ki" id="nae" placeholder="Gmail ঠিকানা"><button class="adbtn p" id="naa" type="button">যোগ</button></div>';
+  $$('[data-d]',b).forEach(function(x){x.onclick=function(){if(!guard())return;ad.splice(+x.dataset.d,1);sa()}});
+  $('#naa',b).onclick=function(){if(!guard())return;var e=$('#nae',b).value.trim().toLowerCase();if(!/@/.test(e)){H.toast('সঠিক ইমেইল দিন');return}if(ad.indexOf(e)<0)ad.push(e);sa()}}
+ function sa(){db.collection('config').doc('admins').set({list:ad}).then(function(){CFG.admins=ad;window.IMCfg.admins=ad;log('admins');H.toast('সেভ হয়েছে');paintAd()}).catch(function(e){H.toast('হয়নি: '+((e&&e.code)||e))})}
+ paintAd();
+ $('#bk',b).onclick=function(){dl('ielts-master-backup-'+dkey(Date.now())+'.json',JSON.stringify({users:D.users,attempts:D.att.map(function(a){var x=Object.assign({},a);delete x.user;return x}),config:CFG}),'application/json')};
+ $('#lg0',b).onclick=function(){$('#lg',b).innerHTML=sk();db.collection('adminlog').get().then(function(q){var L=q.docs.map(function(d){return d.data()}).sort(function(a,c){return c.ts-a.ts}).slice(0,100);$('#lg',b).innerHTML='<div class="adh">অ্যাডমিন লগ <small>শেষ ১০০</small></div><div class="cd">'+(L.length?L.map(function(l){return '<div class="adrow"><div class="nm"><b>'+esc(l.action)+'</b><span>'+esc(l.by)+' · '+H.fdate(l.ts)+' '+H.ftime(l.ts)+'</span></div></div>'}).join(''):'<div class="adn">কিছু নেই</div>')+'</div>'}).catch(function(e){$('#lg',b).innerHTML='<div class="cd note">'+esc((e&&e.code)||e)+'</div>'})}}
+
+window.IMAdmin={open:open};
+})();

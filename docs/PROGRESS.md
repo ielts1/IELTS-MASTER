@@ -70,3 +70,9 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 - New logo (icons/*, APK icon from icons/icon-1024.png), new login page design, "লোড হচ্ছে" replaced (no wait screen; skeleton cards in sub pages).
 - APK Google login: Capacitor Browser opens www/google-bridge.html (GitHub Pages) → returns idToken via ielts-master://auth deep link → signInWithCredential. Needs new APK build; repo renamed to IELTS-MASTER (Pages URL /IELTS-MASTER/).
 - TODO/optional: Firestore rules publish, rotate Gemini key, per-user AI limit, Listening/other content.
+
+## Admin panel v2 (Dec 2026)
+- www/admin.js: tabs Dashboard / Users / Content / Inbox / AI / Prime / More. Users: search/sort/filter, profile with progress chart, attempts open the same detailed report, ban, Prime, message, password reset, delete data, teacher comment on Writing. Content: hide/Prime-lock Reading tests, add/hide Writing 1, Writing 2, Vocabulary. Inbox: announcement + user tickets. AI: on/off + daily limit + usage. Prime: payment info + approve/reject requests. More: helper admins (view only), backup JSON, admin log.
+- www/extras.js: user side (ban screen, announcement banner, admin messages, help box, Prime page + payment request).
+- firestore.rules rewritten (config, content, tickets, payments, inbox, adminlog, helper admins, collectionGroup hist). MUST be re-published in Firebase Console.
+- Not done: Speaking question editing, upload new Reading/Listening tests from panel, Groq backup AI in Worker, server-side AI limit.

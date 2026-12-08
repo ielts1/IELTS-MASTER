@@ -11,6 +11,12 @@ var BRIDGE='https://ielts1.github.io/IELTS-MASTER/google-bridge.html';
 window.IM_AI_PROXY='https://ielts-ai.sagarpaulsagar07.workers.dev';/* paste the Cloudflare Worker URL here (see worker/README-bn.md) */
 window.IMAI={on:function(){return !!window.IM_AI_PROXY},
  fetch:function(path,init){init=init||{};init.headers=init.headers||{};
+  var C=window.IMCfg||{};if(C.aiOn===false)return Promise.resolve(new Response(JSON.stringify({error:{message:'AI এখন বন্ধ আছে। পরে চেষ্টা করুন।'}}),{status:503}));
+  if(C.aiLimit>0&&window.IMSync&&IMSync.aiToday&&IMSync.aiToday()>=C.aiLimit&&!(window.IMUser&&IMUser.prime&&IMUser.prime.until>Date.now()))return Promise.resolve(new Response(JSON.stringify({error:{message:'আজকের AI ব্যবহারের সীমা ('+C.aiLimit+' বার) শেষ। কাল আবার চেষ্টা করুন বা Prime নিন।'}}),{status:429}));
+  if(/generateContent/.test(path)&&window.IMSync&&IMSync.aiUse)IMSync.aiUse();
+  var C=window.IMCfg||{};if(C.aiOn===false)return Promise.resolve(new Response(JSON.stringify({error:{message:'AI এখন বন্ধ আছে। পরে চেষ্টা করুন।'}}),{status:503}));
+  if(C.aiLimit>0&&window.IMSync&&IMSync.aiToday&&IMSync.aiToday()>=C.aiLimit&&!(window.IMUser&&IMUser.prime&&IMUser.prime.until>Date.now()))return Promise.resolve(new Response(JSON.stringify({error:{message:'আজকের AI ব্যবহারের সীমা ('+C.aiLimit+' বার) শেষ। কাল আবার চেষ্টা করুন বা Prime নিন।'}}),{status:429}));
+  if(/generateContent/.test(path)&&window.IMSync&&IMSync.aiUse)IMSync.aiUse();
   if(window.IM_AI_PROXY){var a=window.IMAuth&&IMAuth.token?IMAuth.token():Promise.resolve(null);
    return a.then(function(tk){if(!tk)return new Response(JSON.stringify({error:{message:'লগ ইন করুন (unauthorized)'}}),{status:401});init.headers.authorization='Bearer '+tk;return fetch(window.IM_AI_PROXY.replace(/\/$/,'')+'/v1beta/'+path,init)})}
   var k=g('ielts_gkey')||'';init.headers['x-goog-api-key']=k;return fetch('https://generativelanguage.googleapis.com/v1beta/'+path,init)}};

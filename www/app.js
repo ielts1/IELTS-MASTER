@@ -157,7 +157,7 @@ function gem(prompt,img){
   function getT(j){return ((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(function(p){return !p.thought}).map(function(p){return p.text||''}).join('')}
   function attempt(mi,lvs,li,at){
    if(mi>=list.length)return Promise.reject(new Error(friendly(last||new Error('অজানা সমস্যা'))));
-   var lv=lvs[li],gc={maxOutputTokens:3000};if(lv)gc.thinkingConfig={thinkingLevel:lv};
+   var lv=lvs[li],gc={maxOutputTokens:7000};if(lv)gc.thinkingConfig={thinkingLevel:lv};
    return IMAI.fetch('models/'+list[mi]+':generateContent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:gc})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
     if(r.ok){var t=getT(j);if(t)return t;last=new Error('খালি উত্তর');return attempt(mi+1,lvs,0,0)}
     var msg=(j.error&&j.error.message)||('HTTP '+r.status);last=new Error(msg);
@@ -205,14 +205,26 @@ function rWritingEdit(k,i){
    b.disabled=true;b.textContent='বিশ্লেষণ হচ্ছে…';
    var crit1=k==='1'?'Task Achievement':'Task Response';
    (x.img?imgData(x.img):Promise.resolve(null)).then(function(img){
-    return gem('You are a strict IELTS Writing Task '+k+' examiner. Question: "'+x.q+'"'+(img?' (the chart/diagram image is attached)':'')+'. Candidate answer:\n"""\n'+t.value+'\n"""\nReturn ONLY JSON: {"overall":number,"criteria":[{"name":"'+crit1+'","band":number,"note":"..."},{"name":"Coherence & Cohesion","band":number,"note":"..."},{"name":"Lexical Resource","band":number,"note":"..."},{"name":"Grammatical Range & Accuracy","band":number,"note":"..."}],"improved":"a short improved version of the first paragraph"}. Notes: 1-2 short sentences in simple Bengali with English terms kept. Bands in 0.5 steps.',img)}).then(function(r){
+    return gem('You are a strict IELTS Writing Task '+k+' examiner. Question: "'+x.q+'"'+(img?' (the chart/diagram image is attached)':'')+'. Candidate answer:\n"""\n'+t.value+'\n"""\nReturn ONLY JSON: {"overall":number,"criteria":[{"name":"'+crit1+'","band":number,"note":"..."},{"name":"Coherence & Cohesion","band":number,"note":"..."},{"name":"Lexical Resource","band":number,"note":"..."},{"name":"Grammatical Range & Accuracy","band":number,"note":"..."}],"mistakes":[{"type":"Grammar|Spelling|Vocabulary|Punctuation|Cohesion","wrong":"exact words copied from the candidate answer","correct":"the corrected words","why":"one short Bengali sentence explaining the error"}],"strengths":["short Bengali point"],"weaknesses":["short Bengali point"],"model_answer":"a complete Band 8 model answer in English for this same question (about '+(k==='1'?'170':'270')+' words)"}. List the 6 to 12 most important mistakes (all spelling errors first), each "wrong" text must be copied exactly from the candidate answer. Notes and why: 1-2 short sentences in simple Bengali with English terms kept. Bands in 0.5 steps.',img)}).then(function(r){
     var j=jparse(r);addHist({mod:'Writing',title:'Writing Task '+k+' · '+x.ti,sub:'Writing Task '+k,band:j.overall,wid:k+'_'+i,q:x.q,essay:t.value,fb:j,ts:Date.now()});
-    $('#wfb',s).innerHTML=fbHTML(j);toast('ফিডব্যাক হিস্টোরিতে সেভ হয়েছে');
+    $('#wfb',s).innerHTML=fbHTML(j,t.value);toast('ফিডব্যাক হিস্টোরিতে সেভ হয়েছে');
    }).catch(function(e){toast(e.message)}).then(function(){b.disabled=false;b.textContent='AI ফিডব্যাক নিন'});
   };
  }).catch(function(e){toast(e.message)});
 }
-function fbHTML(j){return '<div class="sec">AI Feedback</div><div class="cd" style="display:flex;flex-direction:column;gap:14px"><div class="bx t"><small>Estimated Band</small><b>'+Number(j.overall).toFixed(1)+'</b></div>'+j.criteria.map(function(c){return '<div class="crit"><div class="r"><span>'+esc(c.name)+'</span><span>'+Number(c.band).toFixed(1)+'</span></div><div class="pb"><i style="width:'+(c.band/9*100)+'%;background:var(--wc)"></i></div><p>'+esc(c.note)+'</p></div>'}).join('')+(j.improved?'<div class="crit"><div class="r"><span>উন্নত সংস্করণ</span></div><p>'+esc(j.improved)+'</p></div>':'')+'</div>'}
+function fbHTML(j,essay){
+ var TC={Grammar:'#DC2626',Spelling:'#EA580C',Vocabulary:'#7C3AED',Punctuation:'#0891B2',Cohesion:'#2563EB'};
+ var h='<div class="sec">AI Feedback</div><div class="cd" style="display:flex;flex-direction:column;gap:14px"><div class="bx t"><small>Estimated Band</small><b>'+Number(j.overall).toFixed(1)+'</b></div>'+j.criteria.map(function(c){return '<div class="crit"><div class="r"><span>'+esc(c.name)+'</span><span>'+Number(c.band).toFixed(1)+'</span></div><div class="pb"><i style="width:'+(c.band/9*100)+'%;background:var(--wc)"></i></div><p>'+esc(c.note)+'</p></div>'}).join('')+'</div>';
+ var ms=(j.mistakes||[]).filter(function(m){return m&&m.wrong});
+ if(j.strengths&&j.strengths.length||j.weaknesses&&j.weaknesses.length)h+='<div class="cd sel" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"><b>সারসংক্ষেপ</b>'+(j.strengths||[]).map(function(x){return '<div style="font-size:13.5px;line-height:1.6"><span style="color:#16A34A;font-weight:800">✓ ভালো:</span> '+esc(x)+'</div>'}).join('')+(j.weaknesses||[]).map(function(x){return '<div style="font-size:13.5px;line-height:1.6"><span style="color:#DC2626;font-weight:800">✗ উন্নতি দরকার:</span> '+esc(x)+'</div>'}).join('')+'</div>';
+ if(ms.length){
+  h+='<div class="sec" style="margin-top:16px">কোথায় ভুল হয়েছে ('+ms.length+')</div><div class="cd sel" style="display:flex;flex-direction:column;gap:12px">'+ms.map(function(m,i){var c=TC[m.type]||'#DC2626';return '<div style="border-left:4px solid '+c+';padding:2px 0 2px 11px"><div style="font-size:11px;font-weight:900;letter-spacing:.06em;color:'+c+';text-transform:uppercase">'+bn(i+1)+'. '+esc(m.type||'Mistake')+'</div><div style="margin-top:4px;font-size:14.5px;line-height:1.6"><span style="color:#DC2626;text-decoration:line-through">'+esc(m.wrong)+'</span> <span style="opacity:.5">→</span> <b style="color:#16A34A">'+esc(m.correct||'')+'</b></div>'+(m.why?'<div class="note" style="font-size:13px;margin-top:3px;line-height:1.55">'+esc(m.why)+'</div>':'')+'</div>'}).join('')+'</div>';
+  if(essay){var e=esc(essay);ms.forEach(function(m){var w=esc(m.wrong);var k=e.indexOf(w);if(k>=0&&w.length>1&&e.indexOf('<mark',k-5)<0)e=e.slice(0,k)+'<mark style="background:#FEE2E2;color:#B42318;border-radius:4px;padding:0 2px">'+w+'</mark>'+e.slice(k+w.length)});
+   h+='<div class="sec" style="margin-top:16px">আপনার লেখা (ভুল চিহ্নিত)</div><div class="cd sel" style="font-size:14.5px;line-height:1.8;white-space:pre-wrap">'+e+'</div>'}
+ }
+ if(j.model_answer)h+='<div class="sec" style="margin-top:16px">Model Answer (Band 8)</div><div class="cd sel" style="font-size:14.5px;line-height:1.8;white-space:pre-wrap">'+esc(j.model_answer)+'</div>';
+ if(j.improved&&!j.model_answer)h+='<div class="cd" style="margin-top:12px"><div class="crit"><div class="r"><span>উন্নত সংস্করণ</span></div><p>'+esc(j.improved)+'</p></div></div>';
+ return h}
 
 /* ---------- Speaking (AI examiner, old app engine) ---------- */
 function rSpeaking(){

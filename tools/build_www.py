@@ -39,7 +39,7 @@ button:active,.mr:active,.tile:active,.st:active,.rr:active{opacity:.7}
 ::selection{background:transparent}
 input,textarea,.ki,.ed{-webkit-user-select:text;user-select:text}
 input::selection,textarea::selection{background:#BFD4FF}
-.cd[style*="line-height:1.7"],.pass{-webkit-user-select:text;user-select:text}
+.cd.sel,.cd.sel *,.cd[style*="line-height:1.7"],.pass{-webkit-user-select:text;user-select:text}
 '''
 import time
 VER=str(int(time.time()))

@@ -183,7 +183,7 @@ function rWritingHome(){
 }
 var wf='All';
 function rWritingList(k){
- var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing Task '+k,'লোড হচ্ছে…')+'</div>';wireBack(s);
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing Task '+k,'')+SKH+'</div>';wireBack(s);
  loadJS(k==='1'?'w1':'w2').then(function(D){
   var types=['All'].concat(D.map(function(x){return x.ty}).filter(function(v,i,a){return a.indexOf(v)===i}));
   if(types.indexOf(wf)<0)wf='All';
@@ -196,7 +196,7 @@ function rWritingList(k){
 }
 var wtimer=null;
 function rWritingEdit(k,i){
- var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing Task '+k,'লোড হচ্ছে…')+'</div>';wireBack(s);
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing Task '+k,'')+SKH+'</div>';wireBack(s);
  loadJS(k==='1'?'w1':'w2').then(function(D){
   var x=D[i],mins=k==='1'?20:40,min=k==='1'?150:250,draftKey='wd_'+k+'_'+i;
   s.innerHTML='<div class="in">'+head('Task '+k+' · '+esc(x.ty),esc(x.n))+'<div class="cd sel"><b style="font-size:15px">'+esc(x.ti)+'</b><div class="note" style="margin-top:8px;font-size:14px;color:var(--tx)">'+esc(x.q)+'</div>'+(x.img?'<img src="'+x.img+'" alt="chart" style="width:100%;margin-top:12px;border-radius:12px;background:#fff">':'')+'</div><div class="cont" style="justify-content:space-between"><span class="note">Words: <b id="wc">0</b> / '+min+'+</span><button class="btn o" id="wtm" type="button" style="height:38px">⏱ '+mins+':00</button></div><textarea class="ed" id="wt" placeholder="এখানে লিখুন…" style="min-height:260px">'+esc(LS.get(draftKey,''))+'</textarea><button class="btn f" id="wgo" type="button">AI ফিডব্যাক নিন</button><div id="wfb"></div><div class="note">AI-এর অনুমান, অফিসিয়াল IELTS স্কোর নয়। Settings-এর Gemini key দিয়ে কাজ করে।</div></div>';
@@ -257,7 +257,7 @@ function rStructHome(){
 }
 function ltitle(x,i){if(typeof x==='string'){var m=x.match(/\*\*([^*]+)\*\*/);return (i+1)+'. '+(m?m[1].replace(/^\d+\.\s*/,'').slice(0,70):'পাঠ')}return (x.n?x.n+'. ':'')+(x.t||'পাঠ '+(i+1))}
 function rLessons(k){
- var c=LCFG[k],s=$('#s-sub');s.innerHTML='<div class="in">'+head(c.title,'লোড হচ্ছে…')+'</div>';wireBack(s);
+ var c=LCFG[k],s=$('#s-sub');s.innerHTML='<div class="in">'+head(c.title,'')+SKH+'</div>';wireBack(s);
  loadJS(c.data).then(function(D){var done=LS.get('done_'+k,{});
   s.innerHTML='<div class="in">'+head(c.title,bn(D.length)+'টি পাঠ · '+bn(Object.keys(done).length)+'টি শেষ')+'<div class="cd mod">'+D.map(function(x,i){return '<div class="mr" data-i="'+i+'"><div class="ct"><b>'+esc(ltitle(x,i))+'</b></div><div class="sc"><span>'+(done[i]?'✓':'›')+'</span></div></div>'}).join('')+'</div></div>';
   wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var i=+r.dataset.i;sub(function(){rLesson(k,i)},1)}});
@@ -324,7 +324,7 @@ function spkb(sz,solid,attr){return '<button class="ib" type="button" '+attr+' a
 function hlw(e,w){var i=e.toLowerCase().indexOf(w.toLowerCase());if(i<0)return esc(e);return esc(e.slice(0,i))+'<b style="color:var(--pr)">'+esc(e.slice(i,i+w.length))+'</b>'+esc(e.slice(i+w.length))}
 function vpool(D){var m=LS.get('vmast',{}),h=LS.get('vhard',{});return D.filter(function(x){return VF.f==='all'||(VF.f==='new'&&!m[x.w])||(VF.f==='done'&&m[x.w])||(VF.f==='hard'&&h[x.w])}).filter(function(x){var q=VF.q.trim().toLowerCase();return !q||x.w.toLowerCase().indexOf(q)>=0||(x.m||'').indexOf(q)>=0})}
 function rVocab(){
- var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Vocabulary','লোড হচ্ছে…')+'</div>';wireBack(s);
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Vocabulary','')+SKH+'</div>';wireBack(s);
  loadJS('vocab').then(function(D){
   var m=LS.get('vmast',{}),h=LS.get('vhard',{}),mc=D.filter(function(x){return m[x.w]}).length,P=vpool(D),shown=P.slice(0,VF.n);
   var chips=[['all','সব'],['new','নতুন'],['done','শেখা ✓'],['hard','কঠিন ★']];
@@ -381,6 +381,7 @@ function rVQuiz(reset){
 }
 
 /* ---------- History ---------- */
+var SKH='<div class="sk"></div><div class="sk"></div><div class="sk s2"></div>';
 var hf='All',hq='',hfrom='',hto='';
 function ago(ts){var d=Math.floor((Date.now()-ts)/864e5);return d<=0?'আজ':d===1?'গতকাল':bn(d)+' দিন আগে'}
 var MIC={Reading:'📖',Listening:'🎧',Writing:'✍️',Speaking:'🎤',Mock:'🏆'};
@@ -469,7 +470,7 @@ function cropDlg(img){
 
 /* ---------- admin ---------- */
 function rAdmin(){
- var s=$('#s-sub');s.innerHTML='<div class="in">'+head('অ্যাডমিন','সব ইউজারের কাজ')+'<div class="cd note" id="ad">লোড হচ্ছে…</div></div>';wireBack(s);
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('অ্যাডমিন','সব ইউজারের কাজ')+'<div id="ad">'+SKH+'</div></div>';wireBack(s);
  IMSync.users().then(function(us){
   us.sort(function(a,b){return (b.lastSeen||0)-(a.lastSeen||0)});
   var tot=us.reduce(function(a,u){return a+((u.stats&&u.stats.tests)||0)},0);
@@ -477,7 +478,7 @@ function rAdmin(){
   $$('[data-u]',s).forEach(function(c){c.onclick=function(){rAdminUser(us[+c.getAttribute('data-u')])}});
  }).catch(function(e){$('#ad',s).textContent='লোড হয়নি: '+((e&&e.code)||e)+'. Firestore চালু ও Rules ঠিক আছে কিনা দেখুন।'})}
 function rAdminUser(u){
- show('sub',true,function(){var s=$('#s-sub');s.innerHTML='<div class="in">'+head(esc(u.name||u.email),esc(u.email||''))+'<div class="cd note" id="ad">লোড হচ্ছে…</div></div>';wireBack(s);
+ show('sub',true,function(){var s=$('#s-sub');s.innerHTML='<div class="in">'+head(esc(u.name||u.email),esc(u.email||''))+'<div id="ad">'+SKH+'</div></div>';wireBack(s);
   IMSync.userHist(u.uid).then(function(a){
    $('#ad',s).outerHTML=a.length?a.map(function(h){return '<div class="cd"><b>'+esc(h.title||h.mod)+'</b><div class="note" style="font-size:13px;margin-top:4px">'+fdate(h.ts)+' · '+ftime(h.ts)+(h.band?' · Band '+Number(h.band).toFixed(1):'')+(h.total!=null?' · সঠিক '+bn(h.correct)+'/'+bn(h.total):'')+'</div></div>'}).join(''):'<div class="cd note">কোনো রেকর্ড নেই</div>'}).catch(function(e){$('#ad',s).textContent='লোড হয়নি: '+((e&&e.code)||e)})},1)}
 function rSettings(){

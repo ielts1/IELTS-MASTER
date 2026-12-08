@@ -13,6 +13,8 @@ nav=re.search(r'<nav>.*?</nav>',main,re.S).group(0)
 names={'home':'Main','learn':'learn','practice':'practice','reading':'reading','listening':'listening','writing':'writing','speaking':'speaking','progress':'progress','history':'history','settings':'settings'}
 secs='<section class="scr" id="s-sub" hidden></section>'+''.join(f'<section class="scr" id="s-{k}" hidden>{body(v+".dc.html")}</section>' for k,v in names.items())
 extra='''
+.sk{height:74px;border-radius:16px;margin:0 0 10px;background:linear-gradient(90deg,#E8EDF6 25%,#F4F7FC 50%,#E8EDF6 75%);background-size:200% 100%;animation:skm 1.2s infinite}.sk.s2{height:120px}@keyframes skm{to{background-position:-200% 0}}
+@media(prefers-color-scheme:dark){.sk{background:linear-gradient(90deg,#16233D 25%,#1E2D4A 50%,#16233D 75%);background-size:200% 100%}}
 .mrs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mrs .cd{margin:0;padding:14px}.mrs small{display:block;color:var(--mu);font-size:12px;font-weight:700}.mrs b{display:block;font-size:26px;font-weight:800;margin-top:4px}.mrs i,.mrb i{font-style:normal;font-size:12px;color:var(--mu);font-weight:700}
 .mrq{display:flex;gap:8px;margin:4px 0 8px}.mrq .ki{flex:1;margin:0}.mrq .btn{height:auto;width:auto;padding:0 16px;flex:none}
 .mra{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;margin:0 0 10px}.mri{width:44px;height:44px;border-radius:12px;background:var(--bg2,#EEF2FF);display:flex;align-items:center;justify-content:center;font-size:22px}.mrt b{display:block;font-size:14.5px}.mrt span{display:block;font-size:12px;color:var(--mu);margin-top:2px}.mrb{text-align:right}.mrb b{font-size:24px;font-weight:800}.mrx{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}.mrx .btn{flex:1;height:40px;margin:0}

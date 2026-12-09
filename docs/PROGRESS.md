@@ -104,3 +104,7 @@ C. Writing page: timer on top + auto-submit, less gap prompt/textarea, visible t
 D. Speaking: Part1 random topic each time; Part2/3 ONLY from provided cue cards (data/cue.js), random, no repeat  [x done]
 E. Check Cloudflare Worker backup AI deployed (user did)  [ ]
 - Speaking D done: Part 1 now uses only 2 random assigned topics (no default home/studies/hobbies); Part 2 random card from the 186 embedded cards (no repeat until all used); Part 3/Full use ONLY the official Part 3 questions found in cue.js for 67 cards (315 questions), random order, no repeat. Cards without Part 3 questions in the source are never used for Part 3.
+
+## New request (2026-12-10 03:14)
+F. Writing page: chart name removed, word count under textbox, thin line between chart and box [x done]
+G. "Recent Exam Writing" (~100 questions from user's Google Drive PDF "Writing PDF" folder; each: question, paragraphs, vocabulary): new option inside Writing + Home card "Recent Exam Writing" linking to list; each opens like Cambridge writing (question on top, textbox, submit AI feedback) + "Show Model Answer" button showing all model paragraphs first then all vocabulary. BLOCKED: Drive not reachable from this session; need the PDF attached in chat.  [ ]

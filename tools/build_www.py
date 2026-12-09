@@ -126,8 +126,8 @@ nav::before{content:"IELTS Master";position:absolute;left:22px;top:26px;font-siz
 .wtn{flex:1;min-width:0}.wtn b{display:block;font-size:14px}.wtn small{color:var(--mu);font-size:11px}
 .wtabs{display:flex;gap:6px;margin-top:3px}.wtabs span{font-size:11.5px;padding:3px 10px;border-radius:99px;background:#E8ECF4;cursor:pointer}.wtabs span.on{background:var(--pr);color:#fff}
 #wtm{height:38px;white-space:nowrap}#wtm.on{background:#EEF2FF}#wtm.red{color:#DC2626;border-color:#DC2626}
-.wr .wq img{width:100%;max-height:30vh;object-fit:contain;margin-top:8px;border-radius:10px;background:#fff}
-.wr .wq{padding:12px;margin-bottom:6px}.wr .wed{display:flex;flex-direction:column;gap:8px}.wr textarea.ed{min-height:230px}
+.wr .wq img{width:100%;max-height:30vh;object-fit:contain;margin-top:6px;border-radius:10px;background:#fff}
+.wr .wq{padding:10px;margin-bottom:2px}.wr .wed{display:flex;flex-direction:column;gap:8px;border-top:1px solid #CBD5E1;padding-top:3px;margin-top:2px}.wwc{padding:0 4px}.wr textarea.ed{min-height:230px}
 .wr .wq,.wr .wq *,.wr textarea{-webkit-user-select:text!important;user-select:text!important}
 .wr ::selection,.cd.sel ::selection,textarea::selection{background:#93C5FD;color:#0F172A}
 @media(min-width:900px){.wsplit{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.wr .wq{position:sticky;top:60px}.wr .wq img{max-height:70vh}.wr textarea.ed{min-height:60vh}.wgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}

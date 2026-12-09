@@ -235,7 +235,7 @@ function rWritingEdit(name,mode,act){
   tb.onclick=start;
   function paint(k){
    var D=k==='1'?m.a:m.b,i=k==='1'?m.i1:m.i2,x=D,min=k==='1'?150:250,dk='wd_'+k+'_'+i;
-   $('#wbody',s).innerHTML='<div class="wsplit"><div class="cd sel wq"><b style="font-size:15px">'+esc(x.ti)+'</b><div class="note" style="margin-top:6px;font-size:14px;color:var(--tx)">'+esc(x.q)+'</div>'+(x.img?'<img src="'+x.img+'" alt="chart">':'')+'</div><div class="wed"><div class="cont" style="justify-content:space-between;padding:8px 12px"><span class="note">Words: <b id="wc">0</b> / '+min+'+</span><span class="note">'+esc(x.ty)+'</span></div><textarea class="ed" id="wt" placeholder="Write here…">'+esc(LS.get(dk,''))+'</textarea><button class="btn f" id="wgo" type="button">Get AI feedback</button><div id="wfb"></div><div class="note">AI estimate, not an official IELTS score.</div></div></div>';
+   $('#wbody',s).innerHTML='<div class="wsplit"><div class="cd sel wq"><div class="note" style="font-size:14px;color:var(--tx)">'+esc(x.q)+'</div>'+(x.img?'<img src="'+x.img+'" alt="chart">':'')+'</div><div class="wed"><textarea class="ed" id="wt" placeholder="Write here…">'+esc(LS.get(dk,''))+'</textarea><div class="note wwc">Words: <b id="wc">0</b> / '+min+'+</div><button class="btn f" id="wgo" type="button">Get AI feedback</button><div id="wfb"></div><div class="note">AI estimate, not an official IELTS score.</div></div></div>';
    var tx=$('#wt',s),wc=function(){var n=(tx.value.trim().match(/\S+/g)||[]).length;$('#wc',s).textContent=n;LS.set(dk,tx.value)};tx.oninput=function(){wc();start()};wc();
    var go=$('#wgo',s);
    function submit(auto){

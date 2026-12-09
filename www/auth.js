@@ -12,8 +12,8 @@ window.IM_AI_PROXY='https://ielts-ai.sagarpaulsagar07.workers.dev';/* paste the 
 window.IMAI={on:function(){return !!window.IM_AI_PROXY},
  fetch:function(path,init){init=init||{};init.headers=init.headers||{};
   var C=window.IMCfg||{};if(C.aiOn===false)return Promise.resolve(new Response(JSON.stringify({error:{message:'AI is switched off right now. Try again later.'}}),{status:503}));
-  if(C.aiLimit>0&&window.IMSync&&IMSync.aiToday&&IMSync.aiToday()>=C.aiLimit&&!(window.IMUser&&IMUser.prime&&IMUser.prime.until>Date.now()))return Promise.resolve(new Response(JSON.stringify({error:{message:'The daily AI usage limit ('+C.aiLimit+' uses) is over. Try again tomorrow or get Prime.'}}),{status:429}));
-  if(/generateContent/.test(path)&&window.IMSync&&IMSync.aiUse)IMSync.aiUse();
+  if(!/tts/.test(path)&&C.aiLimit>0&&!(window.IMSync&&IMSync.viewer&&IMSync.viewer())&&window.IMSync&&IMSync.aiToday&&IMSync.aiToday()>=C.aiLimit&&!(window.IMUser&&IMUser.prime&&IMUser.prime.until>Date.now()))return Promise.resolve(new Response(JSON.stringify({error:{message:'The daily AI usage limit ('+C.aiLimit+' uses) is over. Try again tomorrow or get Prime.'}}),{status:429}));
+  if(/generateContent/.test(path)&&!/tts/.test(path)&&window.IMSync&&IMSync.aiUse)IMSync.aiUse();
   var C=window.IMCfg||{};if(C.aiOn===false)return Promise.resolve(new Response(JSON.stringify({error:{message:'AI is switched off right now. Try again later.'}}),{status:503}));
   if(C.aiLimit>0&&window.IMSync&&IMSync.aiToday&&IMSync.aiToday()>=C.aiLimit&&!(window.IMUser&&IMUser.prime&&IMUser.prime.until>Date.now()))return Promise.resolve(new Response(JSON.stringify({error:{message:'The daily AI usage limit ('+C.aiLimit+' uses) is over. Try again tomorrow or get Prime.'}}),{status:429}));
   if(/generateContent/.test(path)&&window.IMSync&&IMSync.aiUse)IMSync.aiUse();

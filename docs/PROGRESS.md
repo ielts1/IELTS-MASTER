@@ -92,3 +92,5 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 - Desktop layout: >=900px content zoomed (1.2/1.4/1.6 by width), max-width 1500, Home/Progress/Practice use 2-column flow without gaps, Settings groups in 2-col grid; fixed JS re-render crash on Learn/Home second visit.
 
 - Speaking examiner voice: tries Gemini TTS (gemini-2.5-flash-preview-tts, voice Kore, via existing proxy) with cache; falls back to phone/browser voice after 2 failures. UNTESTED against real API.
+
+- Fix: Gemini TTS no longer counts toward AI daily limit; admins exempt from client limit; Speaking shows real limit/quota message; Speaking page full-width + larger on desktop.

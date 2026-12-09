@@ -32,6 +32,7 @@ button:disabled{opacity:.5;cursor:default}
 input{flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit}
 #rep{white-space:pre-wrap;margin-top:12px}
 .box{padding:12px;border-radius:12px;border:1px solid var(--ac);margin-bottom:12px;background:var(--card);font-size:14px}
+@media(min-width:900px){body{max-width:none;padding:28px 6vw;zoom:1.25}h1{font-size:28px}.chip{font-size:17px;padding:14px 22px}#log{min-height:360px;padding:6px 0}.m{font-size:17px;max-width:70%}#mic{width:84px;height:84px;font-size:34px}button.b{padding:14px 22px;font-size:16px}}
 </style></head><body>
 <h1>🎙️ IELTS Speaking লাইভ পার্টনার</h1>
 <p class="s">একটি মোড চাপলেই কল শুরু। এক্সামিনার প্রশ্ন করবে, আপনি মুখে উত্তর দেবেন।</p>
@@ -267,7 +268,7 @@ async function turn(){
   tr.push('Examiner: '+say+(card?' [cue card: '+card+']':''));addReplay(add('','Examiner',say),say);
   over=/that is the end|test is over|we have finished/i.test(say);
   if(mode==='coach')lastQ=say;busy=false;speak(say,g);
- }catch(e){busy=false;st(AION&&(e.status===401||e.status===403)?'লগ ইন করা নেই বা সেশন শেষ। অ্যাপ আবার খুলে লগ ইন করুন।':(e.status===400||e.status===401||e.status===403)?'API key কাজ করছে না ('+e.message.slice(0,80)+')। Settings-এ ঠিক Gemini key দিন।':e.status===429?'একটু অপেক্ষা করে আবার চেষ্টা করুন।':'সমস্যা: '+e.message)}}
+ }catch(e){busy=false;st(AION&&(e.status===401||e.status===403)?'লগ ইন করা নেই বা সেশন শেষ। অ্যাপ আবার খুলে লগ ইন করুন।':(e.status===400||e.status===401||e.status===403)?'API key কাজ করছে না ('+e.message.slice(0,80)+')। Settings-এ ঠিক Gemini key দিন।':e.status===429?(/daily|limit/i.test(e.message)?e.message:'Gemini এখন ব্যস্ত বা আজকের ফ্রি কোটা শেষ। কিছুক্ষণ পরে আবার চেষ্টা করুন।'):'সমস্যা: '+e.message)}}
 
 
 let lastQ='',pendingNext=null;

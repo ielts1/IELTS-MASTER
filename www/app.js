@@ -227,7 +227,7 @@ function rWritingEdit(name,mode,act){
   var m=wMerge(R[0],R[1]).filter(function(z){return z.n===name})[0];if(!m)return toast('Test not found');
   var ks=mode==='both'?['1','2'].filter(function(k){return k==='1'?m.a:m.b}):[mode];act=act||ks[0];
   var mins=mode==='both'?60:(mode==='1'?20:40),sec=mins*60,run=false;clearInterval(wtimer);
-  s.innerHTML='<div class="in wr"><div class="wtop"><button class="ib" data-back type="button" aria-label="Back" style="width:38px;height:38px">'+BACKSVG+'</button><div class="wtn"><b>'+esc(name)+'</b>'+(ks.length>1?'<div class="wtabs">'+ks.map(function(k){return '<span data-k="'+k+'" class="'+(k===act?'on':'')+'">Task '+k+'</span>'}).join('')+'</div>':'<small>Task '+ks[0]+'</small>')+'</div><button class="btn o" id="wtm" type="button">⏱ '+mins+':00</button></div><div id="wbody"></div></div>';
+  s.innerHTML='<div class="in wr"><div class="wtop"><button class="ib" data-back type="button" aria-label="Back" style="width:38px;height:38px">'+BACKSVG+'</button><div class="wtn"><b>'+esc(name)+'</b>'+(ks.length>1?'':'<small>Task '+ks[0]+'</small>')+'</div><button class="btn o" id="wtm" type="button">⏱ '+mins+':00</button></div>'+(ks.length>1?'<div class="wtabs">'+ks.map(function(k){return '<span data-k="'+k+'" class="'+(k===act?'on':'')+'">Task '+k+'</span>'}).join('')+'</div>':'')+'<div id="wbody"></div></div>';
   wireBack(s);
   var tb=$('#wtm',s),cur=null;
   function tick(){sec--;if(!$('#wtm')){clearInterval(wtimer);return}tb.textContent='⏱ '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2);if(sec<=60)tb.classList.add('red');if(sec<=0){clearInterval(wtimer);toast('Time is up! Submitting…');if(cur)cur.submit(true)}}

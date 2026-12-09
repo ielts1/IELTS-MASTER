@@ -99,7 +99,7 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 
 ## TODO list (user request 2026-12-09 evening) - update as done
 A. Speaking screen: bottom nav visible everywhere + big/full on desktop  [ ]
-B. Writing home: merged Cambridge test cards (Task1+Task2), small cards, one image, modes (both/T1/T2), category filter  [ ]
-C. Writing page: timer on top + auto-submit, less gap prompt/textarea, visible text selection  [ ]
+B. Writing home: merged Cambridge test cards (Task1+Task2), small cards, one image, modes (both/T1/T2), category filter  [x done]
+C. Writing page: timer on top + auto-submit, less gap prompt/textarea, visible text selection  [x done]
 D. Speaking: Part1 random topic each time; Part2/3 ONLY from provided cue cards (data/cue.js), random, no repeat  [ ]
 E. Check Cloudflare Worker backup AI deployed (user did)  [ ]

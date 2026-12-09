@@ -168,6 +168,21 @@ nav::before{content:"IELTS Master";position:absolute;left:22px;top:26px;font-siz
 @media(min-width:1500px){:root{--z:1.4}}
 @media(min-width:1900px){:root{--z:1.6}}
 .cont .ct{min-width:0;overflow-wrap:anywhere}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.wcd{background:#fff;border-radius:14px;padding:10px;display:flex;align-items:center;gap:9px;box-shadow:0 1px 4px rgba(15,23,42,.08);cursor:pointer;position:relative;min-width:0}
+.wcd i{font-style:normal;font-size:18px;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#B45309,#FBBF24);display:grid;place-items:center;flex:none}
+.wcd div{min-width:0}.wcd b{display:block;font-size:12.5px}.wcd span{display:block;font-size:10.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcd em{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;font-weight:800;color:#16A34A}
+.wseg,.wcat{margin-bottom:8px}.wcat{flex-wrap:nowrap;overflow-x:auto}.wcat .chip{white-space:nowrap}
+.wtop{position:sticky;top:0;z-index:5;background:var(--bg,#F4F6FB);display:flex;align-items:center;gap:10px;padding:8px 0}
+.wtn{flex:1;min-width:0}.wtn b{display:block;font-size:14px}.wtn small{color:var(--mu);font-size:11px}
+.wtabs{display:flex;gap:6px;margin-top:3px}.wtabs span{font-size:11.5px;padding:3px 10px;border-radius:99px;background:#E8ECF4;cursor:pointer}.wtabs span.on{background:var(--pr);color:#fff}
+#wtm{height:38px;white-space:nowrap}#wtm.on{background:#EEF2FF}#wtm.red{color:#DC2626;border-color:#DC2626}
+.wr .wq img{width:100%;max-height:30vh;object-fit:contain;margin-top:8px;border-radius:10px;background:#fff}
+.wr .wq{padding:12px;margin-bottom:6px}.wr .wed{display:flex;flex-direction:column;gap:8px}.wr textarea.ed{min-height:230px}
+.wr .wq,.wr .wq *,.wr textarea{-webkit-user-select:text!important;user-select:text!important}
+.wr ::selection,.cd.sel ::selection,textarea::selection{background:#93C5FD;color:#0F172A}
+@media(min-width:900px){.wsplit{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.wr .wq{position:sticky;top:60px}.wr .wq img{max-height:70vh}.wr textarea.ed{min-height:60vh}.wgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}
@@ -282,4 +297,4 @@ input::selection,textarea::selection{background:#BFD4FF}
 <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
 </nav></div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ Back</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
-<script src="tts-bridge.js?v=1796815744" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="auth.js?v=1796815744"></script><script src="sync.js?v=1796815744"></script><script src="app.js?v=1796815744"></script><script src="admin.js?v=1796815744"></script><script src="extras.js?v=1796815744"></script></body></html>
+<script src="tts-bridge.js?v=1796832485" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="auth.js?v=1796832485"></script><script src="sync.js?v=1796832485"></script><script src="app.js?v=1796832485"></script><script src="admin.js?v=1796832485"></script><script src="extras.js?v=1796832485"></script></body></html>

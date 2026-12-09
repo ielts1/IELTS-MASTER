@@ -203,43 +203,56 @@ function jparse(t){var m=t.match(/\{[\s\S]*\}/);return JSON.parse(m[0])}
 function imgData(url){return fetch(url).then(function(r){return r.blob()}).then(function(b){return new Promise(function(res){var f=new FileReader();f.onload=function(){res({mimeType:b.type||'image/png',data:String(f.result).split(',')[1]})};f.readAsDataURL(b)})}).catch(function(){return null})}
 
 /* ---------- Writing ---------- */
+var wmode='both',wcat='All',wtimer=null;
+function wMerge(w1,w2){var M={};w1.forEach(function(x,i){(M[x.n]=M[x.n]||{n:x.n}).a=x;M[x.n].i1=i});w2.forEach(function(x,i){(M[x.n]=M[x.n]||{n:x.n}).b=x;M[x.n].i2=i});
+ return Object.keys(M).map(function(k){return M[k]}).sort(function(p,q){var f=function(s){var m=s.match(/(\d+)\D+(\d+)/);return m?(+m[1])*100+(+m[2]):0};return f(p.n)-f(q.n)})}
 function rWritingHome(){
- var s=$('#s-sub');
- s.innerHTML='<div class="in">'+head('Writing','Choose a task')+'<div class="cd mod"><div class="mr" data-k="1"><div class="ic" style="background:var(--wb);color:var(--wc);font-weight:800">1</div><div class="ct"><b>Task 1</b><span>Chart, Graph, Table, Map, Process · 48</span></div><div class="sc"><span>›</span></div></div><div class="mr" data-k="2"><div class="ic" style="background:var(--wb);color:var(--wc);font-weight:800">2</div><div class="ct"><b>Task 2</b><span>Essay · 48 questions</span></div><div class="sc"><span>›</span></div></div></div></div>';
- wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var k=r.dataset.k;sub(function(){rWritingList(k)},2)}});
-}
-var wf='All';
-function rWritingList(k){
- var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing Task '+k,'')+SKH+'</div>';wireBack(s);
- loadJS(k==='1'?'w1':'w2').then(function(D){
-  var types=['All'].concat(D.map(function(x){return x.ty}).filter(function(v,i,a){return a.indexOf(v)===i}));
-  if(types.indexOf(wf)<0)wf='All';
-  var H=hist().filter(function(h){return h.mod==='Writing'});
-  var items=D.map(function(x,i){return {x:x,i:i}}).filter(function(o){return wf==='All'||o.x.ty===wf});
-  s.innerHTML='<div class="in">'+head('Writing Task '+k,bn(D.length)+' questions')+'<div class="chips">'+types.map(function(t){return '<div class="chip'+(t===wf?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</div>'}).join('')+'</div><div class="cd mod">'+items.map(function(o){var b=H.filter(function(h){return h.wid===k+'_'+o.i&&h.band}).map(function(h){return h.band});return '<div class="mr" data-i="'+o.i+'"><div class="ct"><b>'+esc(o.x.ti)+'</b><span>'+esc(o.x.n)+' · '+esc(o.x.ty)+'</span></div><div class="sc">'+(b.length?'<b>'+Math.max.apply(0,b).toFixed(1)+'</b>':'<span>›</span>')+'</div></div>'}).join('')+'</div></div>';
-  wireBack(s);$$('.chip',s).forEach(function(c){c.onclick=function(){wf=c.dataset.t;rWritingList(k)}});
-  $$('.mr',s).forEach(function(r){r.onclick=function(){var i=+r.dataset.i;sub(function(){rWritingEdit(k,i)},2)}});
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing','')+SKH+'</div>';wireBack(s);
+ Promise.all([loadJS('w1'),loadJS('w2')]).then(function(R){
+  var M=wMerge(R[0],R[1]),H=hist().filter(function(h){return h.mod==='Writing'});
+  var T1=[],T2=[];R[0].forEach(function(x){if(T1.indexOf(x.ty)<0)T1.push(x.ty)});R[1].forEach(function(x){if(T2.indexOf(x.ty)<0)T2.push(x.ty)});
+  var cats=['All'].concat(wmode==='1'?T1:wmode==='2'?T2:T1.concat(T2));if(cats.indexOf(wcat)<0)wcat='All';
+  var L=M.filter(function(m){if(wmode==='1'&&!m.a||wmode==='2'&&!m.b)return false;if(wcat==='All')return true;return wmode==='1'?m.a.ty===wcat:wmode==='2'?m.b.ty===wcat:((m.a&&m.a.ty===wcat)||(m.b&&m.b.ty===wcat))});
+  function band(m){var r=H.filter(function(h){return h.band&&(h.wid==='1_'+m.i1||h.wid==='2_'+m.i2)}).map(function(h){return h.band});return r.length?Math.max.apply(0,r):0}
+  s.innerHTML='<div class="in">'+head('Writing',bn(L.length)+' tests')+'<div class="chips wseg">'+[['both','Task 1 + Task 2'],['1','Task 1'],['2','Task 2']].map(function(c){return '<div class="chip'+(wmode===c[0]?' on':'')+'" data-m="'+c[0]+'">'+c[1]+'</div>'}).join('')+'</div><div class="chips wcat">'+cats.map(function(c){return '<div class="chip'+(c===wcat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div><div class="wgrid">'+L.map(function(m){var bd=band(m),nm=m.n.replace('Cambridge ','Cam ').replace(' Test ',' · Test ');var tg=(wmode!=='2'&&m.a?'T1 '+m.a.ty:'')+(wmode==='both'?' · ':'')+(wmode!=='1'&&m.b?'T2 '+m.b.ty:'');return '<div class="wcd" data-n="'+esc(m.n)+'"><i>✍️</i><div><b>'+esc(nm)+'</b><span>'+esc(tg)+'</span></div>'+(bd?'<em>'+bd.toFixed(1)+'</em>':'')+'</div>'}).join('')+'</div></div>';
+  wireBack(s);
+  $$('.wseg .chip',s).forEach(function(c){c.onclick=function(){wmode=c.dataset.m;wcat='All';rWritingHome()}});
+  $$('.wcat .chip',s).forEach(function(c){c.onclick=function(){wcat=c.dataset.c;rWritingHome()}});
+  $$('.wcd',s).forEach(function(c){c.onclick=function(){var n=c.dataset.n;sub(function(){rWritingEdit(n,wmode)},2)}});
  }).catch(function(e){toast(e.message)});
 }
-var wtimer=null;
-function rWritingEdit(k,i){
- var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing Task '+k,'')+SKH+'</div>';wireBack(s);
- loadJS(k==='1'?'w1':'w2').then(function(D){
-  var x=D[i],mins=k==='1'?20:40,min=k==='1'?150:250,draftKey='wd_'+k+'_'+i;
-  s.innerHTML='<div class="in">'+head('Task '+k+' · '+esc(x.ty),esc(x.n))+'<div class="cd sel"><b style="font-size:15px">'+esc(x.ti)+'</b><div class="note" style="margin-top:8px;font-size:14px;color:var(--tx)">'+esc(x.q)+'</div>'+(x.img?'<img src="'+x.img+'" alt="chart" style="width:100%;margin-top:12px;border-radius:12px;background:#fff">':'')+'</div><div class="cont" style="justify-content:space-between"><span class="note">Words: <b id="wc">0</b> / '+min+'+</span><button class="btn o" id="wtm" type="button" style="height:38px">⏱ '+mins+':00</button></div><textarea class="ed" id="wt" placeholder="Write here…" style="min-height:260px">'+esc(LS.get(draftKey,''))+'</textarea><button class="btn f" id="wgo" type="button">Get AI feedback</button><div id="wfb"></div><div class="note">AI estimate, not an official IELTS score.</div></div>';
+function rWritingEdit(name,mode,act){
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing','')+SKH+'</div>';wireBack(s);
+ Promise.all([loadJS('w1'),loadJS('w2')]).then(function(R){
+  var m=wMerge(R[0],R[1]).filter(function(z){return z.n===name})[0];if(!m)return toast('Test not found');
+  var ks=mode==='both'?['1','2'].filter(function(k){return k==='1'?m.a:m.b}):[mode];act=act||ks[0];
+  var mins=mode==='both'?60:(mode==='1'?20:40),sec=mins*60,run=false;clearInterval(wtimer);
+  s.innerHTML='<div class="in wr"><div class="wtop"><button class="ib" data-back type="button" aria-label="Back" style="width:38px;height:38px">'+BACKSVG+'</button><div class="wtn"><b>'+esc(name)+'</b>'+(ks.length>1?'<div class="wtabs">'+ks.map(function(k){return '<span data-k="'+k+'" class="'+(k===act?'on':'')+'">Task '+k+'</span>'}).join('')+'</div>':'<small>Task '+ks[0]+'</small>')+'</div><button class="btn o" id="wtm" type="button">⏱ '+mins+':00</button></div><div id="wbody"></div></div>';
   wireBack(s);
-  var t=$('#wt',s),wc=function(){var n=(t.value.trim().match(/\S+/g)||[]).length;$('#wc',s).textContent=n;LS.set(draftKey,t.value)};t.oninput=wc;wc();
-  var sec=mins*60;clearInterval(wtimer);var tb=$('#wtm',s),run=false;tb.onclick=function(){if(run)return;run=true;wtimer=setInterval(function(){sec--;if(!$('#wtm')){clearInterval(wtimer);return}tb.textContent='⏱ '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2);if(sec<=0){clearInterval(wtimer);toast('Time is up!')}},1000)};
-  $('#wgo',s).onclick=function(){
-   var b=this;if((t.value.match(/\S+/g)||[]).length<30)return toast('Write at least 30 words first');
-   b.disabled=true;b.textContent='Analysing…';
+  var tb=$('#wtm',s),cur=null;
+  function tick(){sec--;if(!$('#wtm')){clearInterval(wtimer);return}tb.textContent='⏱ '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2);if(sec<=60)tb.classList.add('red');if(sec<=0){clearInterval(wtimer);toast('Time is up! Submitting…');if(cur)cur.submit(true)}}
+  function start(){if(run)return;run=true;tb.classList.add('on');wtimer=setInterval(tick,1000)}
+  tb.onclick=start;
+  function paint(k){
+   var D=k==='1'?m.a:m.b,i=k==='1'?m.i1:m.i2,x=D,min=k==='1'?150:250,dk='wd_'+k+'_'+i;
+   $('#wbody',s).innerHTML='<div class="wsplit"><div class="cd sel wq"><b style="font-size:15px">'+esc(x.ti)+'</b><div class="note" style="margin-top:6px;font-size:14px;color:var(--tx)">'+esc(x.q)+'</div>'+(x.img?'<img src="'+x.img+'" alt="chart">':'')+'</div><div class="wed"><div class="cont" style="justify-content:space-between;padding:8px 12px"><span class="note">Words: <b id="wc">0</b> / '+min+'+</span><span class="note">'+esc(x.ty)+'</span></div><textarea class="ed" id="wt" placeholder="Write here…">'+esc(LS.get(dk,''))+'</textarea><button class="btn f" id="wgo" type="button">Get AI feedback</button><div id="wfb"></div><div class="note">AI estimate, not an official IELTS score.</div></div></div>';
+   var tx=$('#wt',s),wc=function(){var n=(tx.value.trim().match(/\S+/g)||[]).length;$('#wc',s).textContent=n;LS.set(dk,tx.value)};tx.oninput=function(){wc();start()};wc();
+   var go=$('#wgo',s);
+   function submit(auto){
+    var b=go;if((tx.value.match(/\S+/g)||[]).length<30){if(!auto)toast('Write at least 30 words first');return}
+    if(b.disabled)return;b.disabled=true;b.textContent='Analysing…';var t=tx;
    var crit1=k==='1'?'Task Achievement':'Task Response';
    (x.img?imgData(x.img):Promise.resolve(null)).then(function(img){
     return gem('You are a strict IELTS Writing Task '+k+' examiner. Question: "'+x.q+'"'+(img?' (the chart/diagram image is attached)':'')+'. Candidate answer:\n"""\n'+t.value+'\n"""\nReturn ONLY JSON: {"overall":number,"criteria":[{"name":"'+crit1+'","band":number,"note":"..."},{"name":"Coherence & Cohesion","band":number,"note":"..."},{"name":"Lexical Resource","band":number,"note":"..."},{"name":"Grammatical Range & Accuracy","band":number,"note":"..."}],"mistakes":[{"type":"Grammar|Spelling|Vocabulary|Punctuation|Cohesion","wrong":"exact words copied from the candidate answer","correct":"the corrected words","why":"one short Bengali sentence explaining the error"}],"strengths":["short Bengali point"],"weaknesses":["short Bengali point"],"model_answer":"a complete Band 8 model answer in English for this same question (about '+(k==='1'?'170':'270')+' words)"}. List the 6 to 12 most important mistakes (all spelling errors first), each "wrong" text must be copied exactly from the candidate answer. Notes and why: 1-2 short sentences in simple Bengali with English terms kept. Bands in 0.5 steps.',img)}).then(function(r){
     var j=jparse(r);addHist({mod:'Writing',title:'Writing Task '+k+' · '+x.ti,sub:'Writing Task '+k,band:j.overall,wid:k+'_'+i,q:x.q,essay:t.value,fb:j,ts:Date.now()});
     $('#wfb',s).innerHTML=fbHTML(j,t.value);toast('Feedback saved to My Results');
    }).catch(function(e){toast(e.message)}).then(function(){b.disabled=false;b.textContent='Get AI feedback'});
-  };
+
+    }
+    go.onclick=function(){submit(false)};cur={submit:submit};
+   }
+  paint(act);
+  $$('.wtabs span',s).forEach(function(sp){sp.onclick=function(){act=sp.dataset.k;$$('.wtabs span',s).forEach(function(z){z.classList.toggle('on',z===sp)});paint(act)}});
  }).catch(function(e){toast(e.message)});
 }
 function fbHTML(j,essay){
@@ -433,7 +446,7 @@ function rHistory(){
  $$('[data-r]',box).forEach(function(b){b.onclick=function(){var id=b.dataset.r;sub(function(){rDetail(id)},4)}});
  $$('[data-t]',box).forEach(function(b){b.onclick=function(){var h=all.filter(function(x){return x.id===b.dataset.t})[0];if(!h)return;
   if(h.mod==='Reading'&&h.file)openTest(h.file,h.title);
-  else if(h.mod==='Writing'&&h.wid){var p=h.wid.split('_');sub(function(){rWritingEdit(p[0],+p[1])},2)}
+  else if(h.mod==='Writing'&&h.wid){var p=h.wid.split('_');loadJS(p[0]==='1'?'w1':'w2').then(function(D){var nm=D[+p[1]]&&D[+p[1]].n;if(nm)sub(function(){rWritingEdit(nm,p[0])},2)})}
   else if(h.mod==='Speaking')show('practice');else show('learn')}});
 }
 function rDetail(id,rec,adm){

@@ -147,6 +147,26 @@ nav::before{content:"IELTS Master";position:absolute;left:22px;top:26px;font-siz
 #hxab{display:flex;flex-direction:column;gap:14px}
 .hubf{position:relative;width:100%;height:calc(100dvh - 160px);min-height:420px;border-radius:16px;overflow:hidden;background:#fff}.hubf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.hubf .sk{position:absolute;inset:0;z-index:1}
 @media(min-width:900px){#s-sub .in.hubw{max-width:none!important;padding:16px 20px!important}.hubf{height:calc(100dvh - 110px)}#hxab,#s-home .in>.mcs,#s-home .in>.hxr{grid-column:1/-1}.hxf{grid-template-columns:repeat(3,1fr)}.mcs{grid-template-columns:repeat(4,1fr)}.lgrid{grid-template-columns:repeat(4,1fr)}}
+
+@media(min-width:900px){
+:root{--z:1.2}
+.scr,nav{zoom:var(--z)}
+.scr{min-height:calc(100dvh/var(--z))}
+.scr>.in,.scr>.tb{max-width:1500px!important}
+#s-home .in,#s-progress .in,#s-practice .in{display:block!important;column-count:2;column-gap:20px}
+#s-home .in>*,#s-progress .in>*,#s-practice .in>*{break-inside:avoid;margin-bottom:16px}
+#s-home .in>.top,#s-home .in>.cd:first-of-type,#s-home .in>.mcs,#s-home .in>.hxr,#s-home .in>.mock,#s-home .in>#hxa,#s-home .in>#hxb,#s-progress .in>:first-child,#s-practice .in>:first-child,#s-home .in>.sec,#s-home .in>.rl{column-span:all}
+#s-home .in>.sec{margin-bottom:10px}
+#s-home .in>.cd:first-of-type{margin-bottom:16px}
+#sx{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+#sx>.sxp,#sx>.sxa,#sx>.sxg,#sx>.sxo{grid-column:1/-1}
+.sxw{display:flex;flex-direction:column;gap:6px}
+.hubf{height:calc(100dvh/var(--z) - 110px)}
+#spf{height:calc(100dvh/var(--z) - 74px)!important;max-width:none!important}
+.hxq{max-width:none}.hxf{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:1500px){:root{--z:1.4}}
+@media(min-width:1900px){:root{--z:1.6}}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}
@@ -261,4 +281,4 @@ input::selection,textarea::selection{background:#BFD4FF}
 <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
 </nav></div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ Back</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
-<script src="tts-bridge.js?v=1796814808" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="auth.js?v=1796814808"></script><script src="sync.js?v=1796814808"></script><script src="app.js?v=1796814808"></script><script src="admin.js?v=1796814808"></script><script src="extras.js?v=1796814808"></script></body></html>
+<script src="tts-bridge.js?v=1796815304" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="auth.js?v=1796815304"></script><script src="sync.js?v=1796815304"></script><script src="app.js?v=1796815304"></script><script src="admin.js?v=1796815304"></script><script src="extras.js?v=1796815304"></script></body></html>

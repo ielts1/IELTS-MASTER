@@ -87,7 +87,7 @@ function rHome(){
  var last=hist()[0],cc=$$('.cd',s).filter(function(c){return $('.cont',c)&&!c.id})[0];
  if(last){$('.ct b',cc).textContent='Latest · '+last.title;$('.ct span',cc).textContent=last.sub+(last.band?' · Band '+last.band.toFixed(1):'')}else{$('.ct b',cc).textContent='Get started';$('.ct span',cc).textContent='Pick a test from Practice'}
  var bt=$('.btn',cc);bt.textContent=last?'View':'Start';bt.onclick=function(){last?sub(function(){rDetail(last.id)},0):show('practice')};
- var mods=['Listening','Reading','Writing','Speaking'],MI=[['🎧','#0F766E','#CCFBF1'],['📖','#2563EB','#DBEAFE'],['✍️','#B45309','#FEF3C7'],['🎤','#BE185D','#FCE7F3']],mb=$('.mod',s);
+ var mods=['Listening','Reading','Writing','Speaking'],MI=[['🎧','#0F766E','#CCFBF1'],['📖','#2563EB','#DBEAFE'],['✍️','#B45309','#FEF3C7'],['🎤','#BE185D','#FCE7F3']],mb=$('.mod,.mcs',s);
  mb.className='mcs';mb.innerHTML=mods.map(function(m,i){var a=avg(m),pc=a?Math.round(a/9*100):0;return '<div class="mcc" data-m="'+m+'" style="--c:'+MI[i][1]+';--bg:'+MI[i][2]+'"><div class="mci">'+MI[i][0]+'</div><b>'+m+'</b><div class="mcb">'+(a?a.toFixed(1):'—')+'<small>Band</small></div><div class="mcp"><i style="width:'+pc+'%"></i></div><span>'+(a?pc+'% of Band 9':'Not started')+'</span></div>'}).join('');
  $$('.mcc',mb).forEach(function(c){c.onclick=function(){goMod(c.dataset.m)}});
  $('.mock .btn',s).onclick=function(){show('practice')};
@@ -259,7 +259,7 @@ function fbHTML(j,essay){
 /* ---------- Speaking (AI examiner, old app engine) ---------- */
 function rSpeaking(){
  var s=$('#s-speaking');
- s.innerHTML='<div class="tb"><button class="ib" data-back type="button" aria-label="Back" style="width:38px;height:38px">'+BACKSVG+'</button><b>Speaking · AI examiner</b></div><iframe id="spf" src="data/speaking.html" allow="microphone; autoplay" style="display:block;width:100%;max-width:520px;margin:0 auto;border:0;height:calc(100dvh - 74px)"></iframe>';
+ s.innerHTML='<div class="tb"><button class="ib" data-back type="button" aria-label="Back" style="width:38px;height:38px">'+BACKSVG+'</button><b>Speaking · AI examiner</b></div><iframe id="spf" src="data/speaking.html" allow="microphone; autoplay" style="display:block;width:100%;max-width:520px;margin:0 auto;border:0;height:calc(100dvh/var(--z,1) - 74px)"></iframe>';
  wireBack(s);
 }
 
@@ -268,8 +268,8 @@ var LEARN=[['Vocabulary Builder',function(){sub(rVocab,1)}],['Spelling Master',f
 function rLearn(){
  var s=$('#s-learn');
  var C=[['Vocabulary Builder','📘','linear-gradient(135deg,#0F766E,#2DD4BF)','Words · pronunciation · meaning · examples'],['Spelling Master','🔠','linear-gradient(135deg,#B45309,#FBBF24)','1061 words · Learn & quiz'],['Paraphrasing','🔁','linear-gradient(135deg,#2563EB,#60A5FA)','62 lessons · Learn & practice'],['Sentence Structures','🧩','linear-gradient(135deg,#7C3AED,#A78BFA)','166 structures · Learn & practice'],['Grammar Academy','📐','linear-gradient(135deg,#475569,#94A3B8)','Step-by-step grammar'],['Idea Generation','💡','linear-gradient(135deg,#EA580C,#FDBA74)','Writing and Speaking ideas'],['Reading Skills','🔍','linear-gradient(135deg,#1D4ED8,#93C5FD)','Skimming, Scanning, T/F/NG'],['Listening Skills','🎧','linear-gradient(135deg,#0E7490,#67E8F9)','Map, MCQ, Note completion']];
- var hero=$('.hero',s);hero.className='lhero';hero.style.cssText='';hero.innerHTML='<em>🎤</em><b>Learn Speaking</b><span>Answer building, Part 1-3 preparation, learn pronunciation by listening.</span><button class="btn f" type="button">Get started</button>';hero.onclick=openHub;
- var g=$('.grid2',s);g.className='lgrid';g.innerHTML=C.map(function(c){return '<div class="lcard" data-n="'+c[0]+'"><div class="lim" style="background:'+c[2]+'"><em>'+c[1]+'</em></div><div class="lbd"><b>'+c[0]+'</b><span>'+c[3]+'</span></div></div>'}).join('');
+ var hero=$('.hero,.lhero',s);hero.className='lhero';hero.style.cssText='';hero.innerHTML='<em>🎤</em><b>Learn Speaking</b><span>Answer building, Part 1-3 preparation, learn pronunciation by listening.</span><button class="btn f" type="button">Get started</button>';hero.onclick=openHub;
+ var g=$('.grid2,.lgrid',s);g.className='lgrid';g.innerHTML=C.map(function(c){return '<div class="lcard" data-n="'+c[0]+'"><div class="lim" style="background:'+c[2]+'"><em>'+c[1]+'</em></div><div class="lbd"><b>'+c[0]+'</b><span>'+c[3]+'</span></div></div>'}).join('');
  $$('.lcard',g).forEach(function(t){var f=LEARN.filter(function(l){return l[0]===t.dataset.n})[0];t.onclick=function(){f?f[1]():toast('Content for this section will be added')}});
 }
 
@@ -550,7 +550,7 @@ function rSettings(){
  h+='<div class="sxg" data-r="#prime"><div class="sxai">⭐</div><div class="sxat"><b>'+(prime?'Prime is active':'Go Prime')+'</b><span>'+(prime?'Thank you for supporting IELTS Master':'Unlock all tests and unlimited AI feedback')+'</span></div><i>›</i></div>';
  function grp(t,items){var b='';items.forEach(function(it){var r=typeof it[2]==='string'&&it[2].charAt(0)==='#'?$(it[2],inn):R(it[2]);if(!r||r.style.display==='none')return;
    var tg=$('.tg',r);b+='<div class="sxr" data-r="'+it[2]+'"><div class="sxi" style="background:'+it[3]+'">'+it[0]+'</div><div class="sxt">'+it[1]+'</div>'+(tg?'<div class="sxs'+(tg.classList.contains('off')?'':' on')+'"></div>':'<span class="sxv">'+esc(V(r))+'</span><i>›</i>')+'</div>'});
-  return b?'<div class="sxl">'+t+'</div><div class="sxc">'+b+'</div>':''}
+  return b?'<div class="sxw"><div class="sxl">'+t+'</div><div class="sxc">'+b+'</div></div>':''}
  h+=grp('Study',[['🎯','Target Band','Target Band','#E3EDFF'],['📅','Exam Date','#exrow','#FDF0D5'],['⏱️','Daily Goal','Daily Goal','#DDF5F1']]);
  h+='<div id="sxplan"></div>';
  h+=grp('App',[['🌓','Theme','Theme','#EDE9FE'],['🌐','Language','Language','#E3EDFF'],['🔊','Audio','Audio','#FCE4F0']]);

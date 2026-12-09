@@ -95,6 +95,26 @@ nav::before{content:"IELTS Master";position:absolute;left:22px;top:26px;font-siz
 #hxab{display:flex;flex-direction:column;gap:14px}
 .hubf{position:relative;width:100%;height:calc(100dvh - 160px);min-height:420px;border-radius:16px;overflow:hidden;background:#fff}.hubf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.hubf .sk{position:absolute;inset:0;z-index:1}
 @media(min-width:900px){#s-sub .in.hubw{max-width:none!important;padding:16px 20px!important}.hubf{height:calc(100dvh - 110px)}#hxab,#s-home .in>.mcs,#s-home .in>.hxr{grid-column:1/-1}.hxf{grid-template-columns:repeat(3,1fr)}.mcs{grid-template-columns:repeat(4,1fr)}.lgrid{grid-template-columns:repeat(4,1fr)}}
+
+@media(min-width:900px){
+:root{--z:1.2}
+.scr,nav{zoom:var(--z)}
+.scr{min-height:calc(100dvh/var(--z))}
+.scr>.in,.scr>.tb{max-width:1500px!important}
+#s-home .in,#s-progress .in,#s-practice .in{display:block!important;column-count:2;column-gap:20px}
+#s-home .in>*,#s-progress .in>*,#s-practice .in>*{break-inside:avoid;margin-bottom:16px}
+#s-home .in>.top,#s-home .in>.cd:first-of-type,#s-home .in>.mcs,#s-home .in>.hxr,#s-home .in>.mock,#s-home .in>#hxa,#s-home .in>#hxb,#s-progress .in>:first-child,#s-practice .in>:first-child,#s-home .in>.sec,#s-home .in>.rl{column-span:all}
+#s-home .in>.sec{margin-bottom:10px}
+#s-home .in>.cd:first-of-type{margin-bottom:16px}
+#sx{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+#sx>.sxp,#sx>.sxa,#sx>.sxg,#sx>.sxo{grid-column:1/-1}
+.sxw{display:flex;flex-direction:column;gap:6px}
+.hubf{height:calc(100dvh/var(--z) - 110px)}
+#spf{height:calc(100dvh/var(--z) - 74px)!important;max-width:none!important}
+.hxq{max-width:none}.hxf{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:1500px){:root{--z:1.4}}
+@media(min-width:1900px){:root{--z:1.6}}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}

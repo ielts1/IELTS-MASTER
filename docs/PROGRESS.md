@@ -96,3 +96,10 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 - Fix: Gemini TTS no longer counts toward AI daily limit; admins exempt from client limit; Speaking shows real limit/quota message; Speaking page full-width + larger on desktop.
 
 - Gemini TTS is OFF by default (free tier: 10 requests/day, 3/min). Enable only on paid billing by setting config/app.ttsGemini=true. Main text model free quota seen: Gemini 3.5 Flash Lite 500 req/day, 15 RPM, 250K TPM.
+
+## TODO list (user request 2026-12-09 evening) - update as done
+A. Speaking screen: bottom nav visible everywhere + big/full on desktop  [ ]
+B. Writing home: merged Cambridge test cards (Task1+Task2), small cards, one image, modes (both/T1/T2), category filter  [ ]
+C. Writing page: timer on top + auto-submit, less gap prompt/textarea, visible text selection  [ ]
+D. Speaking: Part1 random topic each time; Part2/3 ONLY from provided cue cards (data/cue.js), random, no repeat  [ ]
+E. Check Cloudflare Worker backup AI deployed (user did)  [ ]

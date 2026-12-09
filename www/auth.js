@@ -11,14 +11,14 @@ var BRIDGE='https://ielts1.github.io/IELTS-MASTER/google-bridge.html';
 window.IM_AI_PROXY='https://ielts-ai.sagarpaulsagar07.workers.dev';/* paste the Cloudflare Worker URL here (see worker/README-bn.md) */
 window.IMAI={on:function(){return !!window.IM_AI_PROXY},
  fetch:function(path,init){init=init||{};init.headers=init.headers||{};
-  var C=window.IMCfg||{};if(C.aiOn===false)return Promise.resolve(new Response(JSON.stringify({error:{message:'AI এখন বন্ধ আছে। পরে চেষ্টা করুন।'}}),{status:503}));
-  if(C.aiLimit>0&&window.IMSync&&IMSync.aiToday&&IMSync.aiToday()>=C.aiLimit&&!(window.IMUser&&IMUser.prime&&IMUser.prime.until>Date.now()))return Promise.resolve(new Response(JSON.stringify({error:{message:'আজকের AI ব্যবহারের সীমা ('+C.aiLimit+' বার) শেষ। কাল আবার চেষ্টা করুন বা Prime নিন।'}}),{status:429}));
+  var C=window.IMCfg||{};if(C.aiOn===false)return Promise.resolve(new Response(JSON.stringify({error:{message:'AI is switched off right now. Try again later.'}}),{status:503}));
+  if(C.aiLimit>0&&window.IMSync&&IMSync.aiToday&&IMSync.aiToday()>=C.aiLimit&&!(window.IMUser&&IMUser.prime&&IMUser.prime.until>Date.now()))return Promise.resolve(new Response(JSON.stringify({error:{message:'The daily AI usage limit ('+C.aiLimit+' uses) is over. Try again tomorrow or get Prime.'}}),{status:429}));
   if(/generateContent/.test(path)&&window.IMSync&&IMSync.aiUse)IMSync.aiUse();
-  var C=window.IMCfg||{};if(C.aiOn===false)return Promise.resolve(new Response(JSON.stringify({error:{message:'AI এখন বন্ধ আছে। পরে চেষ্টা করুন।'}}),{status:503}));
-  if(C.aiLimit>0&&window.IMSync&&IMSync.aiToday&&IMSync.aiToday()>=C.aiLimit&&!(window.IMUser&&IMUser.prime&&IMUser.prime.until>Date.now()))return Promise.resolve(new Response(JSON.stringify({error:{message:'আজকের AI ব্যবহারের সীমা ('+C.aiLimit+' বার) শেষ। কাল আবার চেষ্টা করুন বা Prime নিন।'}}),{status:429}));
+  var C=window.IMCfg||{};if(C.aiOn===false)return Promise.resolve(new Response(JSON.stringify({error:{message:'AI is switched off right now. Try again later.'}}),{status:503}));
+  if(C.aiLimit>0&&window.IMSync&&IMSync.aiToday&&IMSync.aiToday()>=C.aiLimit&&!(window.IMUser&&IMUser.prime&&IMUser.prime.until>Date.now()))return Promise.resolve(new Response(JSON.stringify({error:{message:'The daily AI usage limit ('+C.aiLimit+' uses) is over. Try again tomorrow or get Prime.'}}),{status:429}));
   if(/generateContent/.test(path)&&window.IMSync&&IMSync.aiUse)IMSync.aiUse();
   if(window.IM_AI_PROXY){var a=window.IMAuth&&IMAuth.token?IMAuth.token():Promise.resolve(null);
-   return a.then(function(tk){if(!tk)return new Response(JSON.stringify({error:{message:'লগ ইন করুন (unauthorized)'}}),{status:401});init.headers.authorization='Bearer '+tk;return fetch(window.IM_AI_PROXY.replace(/\/$/,'')+'/v1beta/'+path,init)})}
+   return a.then(function(tk){if(!tk)return new Response(JSON.stringify({error:{message:'Please log in (unauthorized)'}}),{status:401});init.headers.authorization='Bearer '+tk;return fetch(window.IM_AI_PROXY.replace(/\/$/,'')+'/v1beta/'+path,init)})}
   var k=g('ielts_gkey')||'';init.headers['x-goog-api-key']=k;return fetch('https://generativelanguage.googleapis.com/v1beta/'+path,init)}};
 window.IMAuth={token:function(){var u=auth&&auth.currentUser;return u?u.getIdToken():Promise.resolve(null)},user:function(){return auth&&auth.currentUser||null},email:function(){return g('im_auth_email')||''},logout:function(){var d=function(){s('im_auth_uid',null);s('im_auth_email',null);location.reload()};if(auth)auth.signOut().then(d,d);else d()}};
 
@@ -42,7 +42,7 @@ var css=document.createElement('style');css.textContent='#authgate{position:fixe
 document.head.appendChild(css);
 
 var mode='in';
-function msg(e){var c=(e&&e.code)||'';var m={'auth/invalid-email':'ইমেইলটি সঠিক নয়।','auth/user-not-found':'এই ইমেইলে কোনো আইডি নেই। আগে আইডি খুলুন।','auth/wrong-password':'পাসওয়ার্ড ভুল।','auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল।','auth/invalid-login-credentials':'ইমেইল বা পাসওয়ার্ড ভুল।','auth/email-already-in-use':'এই ইমেইলে আগেই আইডি খোলা আছে। লগ ইন করুন।','auth/weak-password':'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।','auth/network-request-failed':'ইন্টারনেট নেই বা দুর্বল। নেট দেখে আবার চেষ্টা করুন।','auth/too-many-requests':'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।','auth/popup-closed-by-user':'Google লগইন বন্ধ করা হয়েছে।','auth/cancelled-popup-request':'Google লগইন বন্ধ করা হয়েছে।','auth/unauthorized-domain':'এই ওয়েবসাইটের ঠিকানা Firebase-এ অনুমোদিত নয়।','auth/operation-not-allowed':'এই লগইন পদ্ধতি Firebase-এ চালু করা নেই।','auth/popup-blocked':'ব্রাউজার পপআপ আটকে দিয়েছে। পপআপ অনুমতি দিন।'}[c];return m||('সমস্যা হয়েছে ('+(c||(e&&e.message)||'unknown')+')')}
+function msg(e){var c=(e&&e.code)||'';var m={'auth/invalid-email':'The email is not valid.','auth/user-not-found':'No account with this email. Sign up first.','auth/wrong-password':'Wrong password.','auth/invalid-credential':'Wrong email or password.','auth/invalid-login-credentials':'Wrong email or password.','auth/email-already-in-use':'An account with this email already exists. Sign in.','auth/weak-password':'Password must be at least 6 characters.','auth/network-request-failed':'No or weak internet. Check and try again.','auth/too-many-requests':'Too many attempts. Try again in a while.','auth/popup-closed-by-user':'Google sign-in was cancelled.','auth/cancelled-popup-request':'Google sign-in was cancelled.','auth/unauthorized-domain':'This website address is not authorized in Firebase.','auth/operation-not-allowed':'This sign-in method is not enabled in Firebase.','auth/popup-blocked':'The browser blocked the popup. Allow popups.'}[c];return m||('Something went wrong ('+(c||(e&&e.message)||'unknown')+')')}
 
 function render(){
  if(!gate){gate=document.createElement('div');gate.id='authgate';document.body.appendChild(gate)}
@@ -63,14 +63,14 @@ function render(){
  var ar=gate.querySelector('#ar');if(ar)ar.onclick=function(){mode='reset';render()};
  var ay=gate.querySelector('#ay');if(ay)ay.onclick=function(){var i=gate.querySelector('#ap');i.type=i.type==='password'?'text':'password'};
  var ag=gate.querySelector('#ag');if(ag)ag.onclick=function(){er('');
-  if(native){var B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;if(!B){er('এই APK-তে Google লগইন নেই। নতুন APK বিল্ড করে ইনস্টল করুন।');return}er('Google পেজ খুলছে… লগইন শেষে অ্যাপে ফিরে আসবে।',1);B.open({url:BRIDGE+'?app=1'});return}
+  if(native){var B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;if(!B){er('Google sign-in is not in this APK. Build and install a new APK.');return}er('Opening Google… you will return to the app after signing in.',1);B.open({url:BRIDGE+'?app=1'});return}
   var p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(function(e){er(msg(e))})};
  gate.querySelector('#af').onsubmit=function(ev){ev.preventDefault();er('');
   var em=gate.querySelector('#ae').value.trim(),pw=(gate.querySelector('#ap')||{}).value||'',un=(gate.querySelector('#au')||{}).value;
-  if(!em){er('ইমেইল লিখুন।');return}
-  if(rs){busy(true);auth.sendPasswordResetEmail(em).then(function(){er('রিসেট লিংক পাঠানো হয়েছে। ইমেইল (স্প্যামসহ) দেখুন।',1);busy(false)},function(e){er(msg(e));busy(false)});return}
-  if(up){un=(un||'').trim();if(un.length<3){er('ইউজার নেম কমপক্ষে ৩ অক্ষরের দিন।');return}}
-  if(pw.length<6){er('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।');return}
+  if(!em){er('Enter your email.');return}
+  if(rs){busy(true);auth.sendPasswordResetEmail(em).then(function(){er('Reset link sent. Check your email (including spam).',1);busy(false)},function(e){er(msg(e));busy(false)});return}
+  if(up){un=(un||'').trim();if(un.length<3){er('Username must be at least 3 characters.');return}}
+  if(pw.length<6){er('Password must be at least 6 characters.');return}
   busy(true);
   var p=up?auth.createUserWithEmailAndPassword(em,pw).then(function(c){s('im_name',JSON.stringify(un));return c.user.updateProfile({displayName:un})}):auth.signInWithEmailAndPassword(em,pw);
   p.catch(function(e){er(msg(e));busy(false)})};
@@ -101,7 +101,7 @@ function start(){
   });
  }).catch(function(e){try{console.log('AUTHERR',e&&e.message||e&&e.type||e)}catch(_){}
   if(known){if(gate){gate.remove();gate=null}}/* offline: let a previously logged-in user in */
-  else{gate.innerHTML='<div class="ac"><div class="box" style="text-align:center"><p class="s">লগইন সিস্টেম লোড হয়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।</p><button class="pb" onclick="location.reload()">আবার চেষ্টা</button></div></div>'}
+  else{gate.innerHTML='<div class="ac"><div class="box" style="text-align:center"><p class="s">Sign-in system failed to load. Turn on internet and retry.</p><button class="pb" onclick="location.reload()">Retry</button></div></div>'}
  });
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);

@@ -97,7 +97,7 @@ if(tm)new MutationObserver(function(){if(!tm.classList.contains('hidden')&&!docu
 if(tm&&!tm.classList.contains('hidden'))buildStart();
 /* ---------- clear all answers button ---------- */
 if(ta){var cb=document.createElement('button');cb.type='button';cb.id='imClear';cb.className='im-clear';cb.textContent='Clear';ta.appendChild(cb);
- cb.onclick=function(){if(!confirm('সব উত্তর মুছে ফেলবেন?'))return;
+ cb.onclick=function(){if(!confirm('Clear all answers?'))return;
   var id=curId();if(id)try{localStorage.removeItem('ielts_answers_'+id)}catch(e){}
   $$('#questions input,#questions select,#questions textarea').forEach(function(i){if(i.type==='radio'||i.type==='checkbox')i.checked=false;else i.value='';['input','change'].forEach(function(ev){i.dispatchEvent(new Event(ev,{bubbles:true}))})});
   $$('#questions .selected,#questions .active').forEach(function(x){x.classList.remove('selected');x.classList.remove('active')});
@@ -133,7 +133,7 @@ function buildResult(){
   var act=$('#imAct',box);var rb=$('#reviewBtn'),hb=$('#resultLibrary');if(rb){rb.textContent='📝 Detailed Report';act.appendChild(rb)}if(hb){act.appendChild(hb)}
   function paint(f){var h='';groups.forEach(function(g){var rs=rows.filter(function(r){return r.n>=g.s&&r.n<=g.e&&(f==='all'||(f==='ok'&&r.ok)||(f==='bad'&&!r.ok&&!r.skip)||(f==='skip'&&r.skip))});if(!rs.length)return;var gc=rows.filter(function(r){return r.n>=g.s&&r.n<=g.e&&r.ok}).length,gt=rows.filter(function(r){return r.n>=g.s&&r.n<=g.e}).length;
    h+='<div class="im-g"><div class="im-gh"><div><b>'+esc(g.t||'Questions')+'</b><small>'+esc(pretty(g.q))+'</small></div><span>'+gc+' of '+gt+'</span></div>'+rs.map(function(r){return '<div class="im-r '+(r.ok?'ok':r.skip?'sk':'bad')+'"><div class="im-rt"><b>'+r.n+'</b><span>'+(r.ok?'✓ Correct':r.skip?'Skipped':'✕ Wrong')+'</span></div><div class="im-rb"><div><small>YOUR ANSWER</small><p'+(r.ok?'':' class="x"')+'>'+esc(r.skip?'—':r.y)+'</p></div><div><small>CORRECT ANSWER</small><p>'+esc(r.c)+'</p></div></div></div>'}).join('')+'</div>'});
-   $('#imList',box).innerHTML=h||'<div class="im-empty">কিছু নেই</div>'}
+   $('#imList',box).innerHTML=h||'<div class="im-empty">Nothing here</div>'}
   paint('all');$$('.im-flt button',box).forEach(function(b){b.onclick=function(){$$('.im-flt button',box).forEach(function(x){x.classList.toggle('on',x===b)});paint(b.dataset.f)}});
  }catch(e){console.error('report',e)}
  building=false}

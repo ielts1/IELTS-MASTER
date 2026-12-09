@@ -15,7 +15,7 @@ document.head.appendChild(css);
 function panel(title,html){var o=document.createElement('div');o.id='imx';o.innerHTML='<div class="xi"><div class="xh"><button type="button" id="xx">✕</button><b>'+title+'</b></div>'+html+'</div>';document.body.appendChild(o);$('#xx',o).onclick=function(){o.remove()};return o}
 
 /* ---- banned ---- */
-function checkBan(){if(window.IMUser&&IMUser.banned&&!$('#imban')){var o=document.createElement('div');o.id='imban';o.style.cssText='position:fixed;inset:0;z-index:9000;background:#0B1220;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit';o.innerHTML='<div><div style="font-size:54px">🚫</div><h2>আপনার আইডি বন্ধ করা হয়েছে</h2><p style="opacity:.75;line-height:1.6">কোনো সমস্যা মনে হলে অ্যাডমিনের সাথে যোগাযোগ করুন:<br>ieltsmasterhelprep@gmail.com</p><button id="imbo" style="margin-top:16px;border:0;border-radius:12px;padding:12px 22px;font-weight:700">লগ আউট</button></div>';document.body.appendChild(o);$('#imbo',o).onclick=function(){IMAuth.logout()}}}
+function checkBan(){if(window.IMUser&&IMUser.banned&&!$('#imban')){var o=document.createElement('div');o.id='imban';o.style.cssText='position:fixed;inset:0;z-index:9000;background:#0B1220;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit';o.innerHTML='<div><div style="font-size:54px">🚫</div><h2>Your account has been suspended</h2><p style="opacity:.75;line-height:1.6">If you think this is a mistake, contact the admin:<br>ieltsmasterhelprep@gmail.com</p><button id="imbo" style="margin-top:16px;border:0;border-radius:12px;padding:12px 22px;font-weight:700">Log out</button></div>';document.body.appendChild(o);$('#imbo',o).onclick=function(){IMAuth.logout()}}}
 window.addEventListener('imsynced',checkBan);
 
 /* ---- announcement ---- */
@@ -26,26 +26,26 @@ window.addEventListener('imcfg',function(){ann();gate()});
 
 /* ---- inbox ---- */
 window.addEventListener('iminbox',function(){var m=(window.IMInbox||[]).filter(function(x){return !x.read});if(!m.length)return;
- var o=panel('📩 অ্যাডমিনের মেসেজ',m.map(function(x){return '<div class="xc">'+esc(x.text)+'<div style="opacity:.6;font-size:12px;margin-top:6px">'+fd(x.ts)+'</div></div>'}).join(''));
+ var o=panel('📩 Messages from Admin',m.map(function(x){return '<div class="xc">'+esc(x.text)+'<div style="opacity:.6;font-size:12px;margin-top:6px">'+fd(x.ts)+'</div></div>'}).join(''));
  m.forEach(function(x){db().collection('users').doc(IMSync.uid()).collection('inbox').doc(x.id).set({read:true},{merge:true}).catch(function(){})})});
 
 /* ---- help / complaints ---- */
 function help(){
- var o=panel('💬 সাহায্য / অভিযোগ','<div class="xc">কোনো সমস্যা বা প্রশ্ন থাকলে এখানে লিখুন। অ্যাডমিন উত্তর দেবেন।<textarea id="xt" rows="4" placeholder="আপনার কথা লিখুন..."></textarea><button class="xb" id="xs" type="button">পাঠান</button></div><div id="xl"></div>');
- function list(){db().collection('tickets').where('uid','==',IMSync.uid()).get().then(function(q){var T=q.docs.map(function(d){return d.data()}).sort(function(a,b){return b.ts-a.ts});$('#xl',o).innerHTML=T.map(function(t){return '<div class="xc">'+esc(t.text)+'<div style="opacity:.6;font-size:12px;margin-top:4px">'+fd(t.ts)+'</div>'+(t.reply?'<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#DCFCE7;color:#166534">↳ অ্যাডমিন: '+esc(t.reply)+'</div>':'<div style="margin-top:6px"><span class="xg r">উত্তরের অপেক্ষায়</span></div>')+'</div>'}).join('')}).catch(function(){})}
+ var o=panel('💬 Help','<div class="xc">Write your problem or question here. The admin will reply.<textarea id="xt" rows="4" placeholder="Write your message..."></textarea><button class="xb" id="xs" type="button">Send</button></div><div id="xl"></div>');
+ function list(){db().collection('tickets').where('uid','==',IMSync.uid()).get().then(function(q){var T=q.docs.map(function(d){return d.data()}).sort(function(a,b){return b.ts-a.ts});$('#xl',o).innerHTML=T.map(function(t){return '<div class="xc">'+esc(t.text)+'<div style="opacity:.6;font-size:12px;margin-top:4px">'+fd(t.ts)+'</div>'+(t.reply?'<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#DCFCE7;color:#166534">↳ Admin: '+esc(t.reply)+'</div>':'<div style="margin-top:6px"><span class="xg r">Awaiting reply</span></div>')+'</div>'}).join('')}).catch(function(){})}
  list();
- $('#xs',o).onclick=function(){var t=$('#xt',o).value.trim();if(!t)return;var u=IMAuth.user();this.disabled=true;db().collection('tickets').add({uid:IMSync.uid(),email:IMAuth.email(),name:(u&&u.displayName)||'',text:t,ts:Date.now(),status:'open'}).then(function(){$('#xt',o).value='';$('#xs',o).disabled=false;list()}).catch(function(){$('#xs',o).disabled=false;alert('পাঠানো যায়নি। ইন্টারনেট দেখুন।')})}}
+ $('#xs',o).onclick=function(){var t=$('#xt',o).value.trim();if(!t)return;var u=IMAuth.user();this.disabled=true;db().collection('tickets').add({uid:IMSync.uid(),email:IMAuth.email(),name:(u&&u.displayName)||'',text:t,ts:Date.now(),status:'open'}).then(function(){$('#xt',o).value='';$('#xs',o).disabled=false;list()}).catch(function(){$('#xs',o).disabled=false;alert('Could not send. Check your internet.')})}}
 
 /* ---- Prime ---- */
 function primePage(){
  var C=window.IMCfg||{},p=C.pay||{},days=C.primeDays||30,on=prime();
- var o=panel('⭐ Prime',(on?'<div class="xc" style="background:#FEF3C7;border-color:#FCD34D">✅ আপনার Prime চালু আছে।<br>মেয়াদ শেষ: <b>'+fd(IMUser.prime.until)+'</b></div>':'')+
- '<div class="xc"><b>Prime-এ কী পাবেন</b><br>• Prime-ঠিক করা সব টেস্ট ও ফিচার খোলা<br>• AI ফিডব্যাকে দৈনিক সীমা নেই<br><br><b>'+esc(p.price||'দাম অ্যাডমিন ঠিক করবেন')+' · '+days+' দিন</b></div>'+
- '<div class="xc"><b>কীভাবে নেবেন</b><br>'+(p.bkash?'bKash: <b>'+esc(p.bkash)+'</b><br>':'')+(p.nagad?'Nagad: <b>'+esc(p.nagad)+'</b><br>':'')+esc(p.note||'Send Money করে নিচে TrxID দিন।')+
- '<select id="xm"><option>bKash</option><option>Nagad</option></select><input id="xr" placeholder="TrxID (লেনদেন নম্বর)"><input id="xa" placeholder="কত টাকা পাঠিয়েছেন"><button class="xb" id="xs" type="button">অনুরোধ পাঠান</button></div><div id="xl"></div>');
- function list(){db().collection('payments').where('uid','==',IMSync.uid()).get().then(function(q){var Y=q.docs.map(function(d){return d.data()}).sort(function(a,b){return b.ts-a.ts});$('#xl',o).innerHTML=Y.map(function(y){return '<div class="xc">'+esc(y.method)+' · '+esc(y.trx)+' <span class="xg '+(y.status==='approved'?'k':y.status==='rejected'?'x':'r')+'">'+(y.status==='approved'?'অনুমোদিত':y.status==='rejected'?'বাতিল':'অপেক্ষায়')+'</span><div style="opacity:.6;font-size:12px;margin-top:4px">'+fd(y.ts)+'</div></div>'}).join('')}).catch(function(){})}
+ var o=panel('⭐ Prime',(on?'<div class="xc" style="background:#FEF3C7;border-color:#FCD34D">✅ Your Prime is active.<br>Expires: <b>'+fd(IMUser.prime.until)+'</b></div>':'')+
+ '<div class="xc"><b>What you get with Prime</b><br>• Unlock all Prime tests and features<br>• No daily limit on AI feedback<br><br><b>'+esc(p.price||'Price set by admin')+' · '+days+' days</b></div>'+
+ '<div class="xc"><b>How to get it</b><br>'+(p.bkash?'bKash: <b>'+esc(p.bkash)+'</b><br>':'')+(p.nagad?'Nagad: <b>'+esc(p.nagad)+'</b><br>':'')+esc(p.note||'Send money, then enter the TrxID below.')+
+ '<select id="xm"><option>bKash</option><option>Nagad</option></select><input id="xr" placeholder="TrxID (transaction number)"><input id="xa" placeholder="Amount sent"><button class="xb" id="xs" type="button">Send request</button></div><div id="xl"></div>');
+ function list(){db().collection('payments').where('uid','==',IMSync.uid()).get().then(function(q){var Y=q.docs.map(function(d){return d.data()}).sort(function(a,b){return b.ts-a.ts});$('#xl',o).innerHTML=Y.map(function(y){return '<div class="xc">'+esc(y.method)+' · '+esc(y.trx)+' <span class="xg '+(y.status==='approved'?'k':y.status==='rejected'?'x':'r')+'">'+(y.status==='approved'?'Approved':y.status==='rejected'?'Rejected':'Pending')+'</span><div style="opacity:.6;font-size:12px;margin-top:4px">'+fd(y.ts)+'</div></div>'}).join('')}).catch(function(){})}
  list();
- $('#xs',o).onclick=function(){var t=$('#xr',o).value.trim();if(t.length<4){alert('TrxID দিন');return}var u=IMAuth.user();this.disabled=true;db().collection('payments').add({uid:IMSync.uid(),email:IMAuth.email(),name:(u&&u.displayName)||'',method:$('#xm',o).value,trx:t,amount:$('#xa',o).value.trim(),ts:Date.now(),status:'pending'}).then(function(){$('#xr',o).value='';$('#xs',o).disabled=false;list();alert('অনুরোধ গেছে। অ্যাডমিন যাচাই করে Prime চালু করবেন।')}).catch(function(){$('#xs',o).disabled=false;alert('পাঠানো যায়নি')})}}
+ $('#xs',o).onclick=function(){var t=$('#xr',o).value.trim();if(t.length<4){alert('Enter the TrxID');return}var u=IMAuth.user();this.disabled=true;db().collection('payments').add({uid:IMSync.uid(),email:IMAuth.email(),name:(u&&u.displayName)||'',method:$('#xm',o).value,trx:t,amount:$('#xa',o).value.trim(),ts:Date.now(),status:'pending'}).then(function(){$('#xr',o).value='';$('#xs',o).disabled=false;list();alert('Request sent. The admin will verify and activate Prime.')}).catch(function(){$('#xs',o).disabled=false;alert('Could not send')})}}
 window.IMExtras={help:help,prime:primePage,isPrime:prime};
 
 /* ---- gating helper for tests ---- */
@@ -56,7 +56,7 @@ function gate(){}
 function rows(){var st=$('#s-settings');if(!st||$('#imxrows'))return;var ac=$('#adrow')||$('.st',st);if(!ac)return;
  var mk=function(id,t,sub,fn){var r=document.createElement('div');r.className='st';r.id=id;r.innerHTML='<b>'+t+'</b><span>'+sub+'</span>';r.onclick=fn;return r};
  var wrap=document.createElement('div');wrap.id='imxrows';wrap.style.display='contents';
- wrap.appendChild(mk('imxp','⭐ Prime','আরও ফিচার',primePage));wrap.appendChild(mk('imxh','💬 সাহায্য / অভিযোগ','অ্যাডমিনকে জানান',help));
+ wrap.appendChild(mk('imxp','⭐ Prime','More features',primePage));wrap.appendChild(mk('imxh','💬 Help','Contact the admin',help));
  ac.parentNode.insertBefore(wrap,ac.nextSibling)}
 new MutationObserver(rows).observe(document.body,{childList:true,subtree:true});
 })();

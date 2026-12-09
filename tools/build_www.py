@@ -89,5 +89,7 @@ html=f'''<!doctype html>
 <body><div class="app" id="app">{secs}{nav}</div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ ফিরে যান</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
 <script src="tts-bridge.js?v={VER}" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="auth.js?v={VER}"></script><script src="sync.js?v={VER}"></script><script src="app.js?v={VER}"></script><script src="admin.js?v={VER}"></script><script src="extras.js?v={VER}"></script></body></html>'''
+import sys;sys.path.insert(0,'tools');from tr_ui import translate
+html=translate(html)
 open('www/index.html','w').write(html)
 print(len(html))

@@ -606,7 +606,8 @@ try{history.pushState({im:1},'')}catch(e){}
 window.addEventListener('popstate',function(){if(goBack()){try{history.pushState({im:1},'')}catch(e){}}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')goBack()});
 document.addEventListener('backbutton',function(){if(!goBack()){if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.exitApp()}});
-if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){});
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller){var _rl=0;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_rl)return;_rl=1;location.reload()})}
 show('home',false);
 window.addEventListener('imauth',function(){show('home',false);});window.addEventListener('imsynced',function(){show(cur.id,false,cur.fn,cur.tab)});window.addEventListener('imcfg',function(){if(cur.fn===rReading||cur.id==='home')show(cur.id,false,cur.fn,cur.tab)});
 })();

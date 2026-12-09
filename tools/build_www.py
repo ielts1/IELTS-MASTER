@@ -115,6 +115,7 @@ nav::before{content:"IELTS Master";position:absolute;left:22px;top:26px;font-siz
 }
 @media(min-width:1500px){:root{--z:1.4}}
 @media(min-width:1900px){:root{--z:1.6}}
+.cont .ct{min-width:0;overflow-wrap:anywhere}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}

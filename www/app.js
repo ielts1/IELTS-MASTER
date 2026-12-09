@@ -87,12 +87,14 @@ function rHome(){
  var last=hist()[0],cc=$$('.cd',s).filter(function(c){return $('.cont',c)&&!c.id})[0];
  if(last){$('.ct b',cc).textContent='Latest · '+last.title;$('.ct span',cc).textContent=last.sub+(last.band?' · Band '+last.band.toFixed(1):'')}else{$('.ct b',cc).textContent='Get started';$('.ct span',cc).textContent='Pick a test from Practice'}
  var bt=$('.btn',cc);bt.textContent=last?'View':'Start';bt.onclick=function(){last?sub(function(){rDetail(last.id)},0):show('practice')};
- var mods=['Listening','Reading','Writing','Speaking'];
- $$('.mod .mr',s).forEach(function(r,i){var a=avg(mods[i]);$('.sc b',r).textContent=a?a.toFixed(1):'—';$('.sc span',r).textContent=a?bn(Math.round(a/9*100))+'%':'';$('.pb i',r).style.width=a?(a/9*100)+'%':'0';r.onclick=function(){goMod(mods[i])}});
+ var mods=['Listening','Reading','Writing','Speaking'],MI=[['🎧','#0F766E','#CCFBF1'],['📖','#2563EB','#DBEAFE'],['✍️','#B45309','#FEF3C7'],['🎤','#BE185D','#FCE7F3']],mb=$('.mod',s);
+ mb.className='mcs';mb.innerHTML=mods.map(function(m,i){var a=avg(m),pc=a?Math.round(a/9*100):0;return '<div class="mcc" data-m="'+m+'" style="--c:'+MI[i][1]+';--bg:'+MI[i][2]+'"><div class="mci">'+MI[i][0]+'</div><b>'+m+'</b><div class="mcb">'+(a?a.toFixed(1):'—')+'<small>Band</small></div><div class="mcp"><i style="width:'+pc+'%"></i></div><span>'+(a?pc+'% of Band 9':'Not started')+'</span></div>'}).join('');
+ $$('.mcc',mb).forEach(function(c){c.onclick=function(){goMod(c.dataset.m)}});
  $('.mock .btn',s).onclick=function(){show('practice')};
  fill($('.rl',s),hist().slice(0,3));
  $$('.sec a',s).forEach(function(a){a.onclick=function(e){e.preventDefault();show(/History/.test(a.textContent)?'history':'learn')}});
- $$('.rec .cd',s).forEach(function(c,i){c.onclick=function(){i?openHub():sub(function(){rLessons('para')},1)}});
+ var rc=$('.rec',s);rc.className='rec hxr';rc.innerHTML='<div class="hxc2" id="rcs" style="background:linear-gradient(135deg,#BE185D,#F472B6)"><em>🎤</em><b>Learn Speaking</b><span>Part 1, 2, 3 and Full Test</span></div><div class="hxc2" id="rcv" style="background:linear-gradient(135deg,#0F766E,#2DD4BF)"><em>📘</em><b>Vocabulary</b><span>Words, meaning and quiz</span></div>';
+ $('#rcs',rc).onclick=openHub;$('#rcv',rc).onclick=function(){sub(rVocab,1)};
  var n=LS.get('name','');$('.wl b',s).textContent=n||'Your name';paintAv($('.av',s),n);
  var hr=new Date().getHours();$('.wl small',s).textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+' 👋';
  homeExtra(s,tg,o);
@@ -101,14 +103,20 @@ var TIPS=['Read the question first, then scan the passage for keywords - do not 
 function homeExtra(s,tg,o){
  var a=$('#hxa'),b=$('#hxb'),m=$('.mock',s);
  if(!a){a=document.createElement('div');a.id='hxa';m.after(a);b=document.createElement('div');b.id='hxb';$('.in',s).appendChild(b)}
- var Q=[['Vocabulary','📘','var(--lb)',function(){sub(rVocab,1)}],['Spelling','✏️','var(--wb)',function(){sub(rSpelling,1)}],['Paraphrasing','🔁','var(--rb)',function(){sub(function(){rLessons('para')},1)}],['Speaking','🎤','var(--sb)',openHub]];
+ var Q=[['Structures','🧩','var(--lb)',function(){sub(rStructHome,1)}],['Spelling','✏️','var(--wb)',function(){sub(rSpelling,1)}],['Paraphrasing','🔁','var(--rb)',function(){sub(function(){rLessons('para')},1)}],['Writing','📝','var(--sb)',function(){goMod('Writing')}]];
  a.innerHTML='<div class="sec">Quick Practice</div><div class="hxq">'+Q.map(function(q,i){return '<button type="button" class="hxt" data-i="'+i+'"><i style="background:'+q[2]+'">'+q[1]+'</i><b>'+q[0]+'</b></button>'}).join('')+'</div>';
  $$('.hxt',a).forEach(function(x){x.onclick=Q[x.dataset.i][3]});
  var st=LS.get('study',{}),days=[],i,tot=0;for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),v=Math.round(st[k]||0);tot+=v;days.push([d.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,2),v,i===0])}
  var mx=Math.max.apply(0,days.map(function(x){return x[1]}).concat([30])),H=hist(),cnt=H.length,dl=o&&tg>o?(tg-o).toFixed(1):0;
  var tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
  b.innerHTML='<div class="hxs"><div><b>'+cnt+'</b><span>Tests done</span></div><div><b>'+hm(tot)+'</b><span>This week</span></div><div><b>'+(o?(o>=tg?'✓':dl):'—')+'</b><span>'+(o&&o>=tg?'Target reached':'Band to target')+'</span></div></div>'+
- '<div class="sec">This Week</div><div class="cd"><div class="hxc">'+days.map(function(x){return '<div><small>'+(x[1]?x[1]:'')+'</small><i style="height:'+Math.max(4,x[1]/mx*70)+'px'+(x[2]?';background:var(--pr)':'')+'"></i><em>'+x[0]+'</em></div>'}).join('')+'</div></div>';
+ '<div class="sec">This Week</div><div class="cd"><div class="hxc">'+days.map(function(x){return '<div><small>'+(x[1]?x[1]:'')+'</small><i style="height:'+Math.max(4,x[1]/mx*70)+'px'+(x[2]?';background:var(--pr)':'')+'"></i><em>'+x[0]+'</em></div>'}).join('')+'</div></div>';;
+ var ab=$('#hxab');if(!ab){ab=document.createElement('div');ab.id='hxab';b.appendChild(ab)}
+ ab.innerHTML='<div class="sec">What you get</div><div class="hxf">'+[['🤖','AI feedback','Writing and Speaking marked with a band score and tips'],['📚','102 Reading tests','Full tests and single passages, recent exam style'],['🔤','1,000+ spelling words','Learn, listen and quiz yourself'],['🔁','62 paraphrase lessons','Rewrite sentences like a Band 8 student'],['🧩','166 sentence structures','From simple to complex, with practice'],['☁️','Saved in the cloud','Your results and photo follow you to any device']].map(function(f){return '<div class="cd hxfi"><i>'+f[0]+'</i><div><b>'+f[1]+'</b><span>'+f[2]+'</span></div></div>'}).join('')+'</div>'+
+ '<div class="sec">IELTS at a glance</div><div class="cd"><div class="hxg">'+[['🎧','Listening','30 min · 40 Qs'],['📖','Reading','60 min · 40 Qs'],['✍️','Writing','60 min · 2 tasks'],['🎤','Speaking','11-14 min · 3 parts']].map(function(g){return '<div><i>'+g[0]+'</i><b>'+g[1]+'</b><span>'+g[2]+'</span></div>'}).join('')+'</div></div>'+
+ '<div class="cd hxh" id="hxhelp"><i>💬</i><div><b>Need help?</b><span>Contact the admin from here</span></div><em>›</em></div>'+
+ '<div class="hxab"><b>About IELTS Master</b><span>IELTS Master helps you practise all four IELTS modules in one place: real-style Reading tests, AI-marked Writing and Speaking, and daily vocabulary and spelling practice. Study a little every day and watch your Band grow.</span></div>';
+ $('#hxhelp',ab).onclick=function(){if(window.IMExtras&&IMExtras.help)IMExtras.help();else toast('Help is not available right now')};
 }
 function goMod(m){if(m==='Reading')sub(rReading,2);else if(m==='Listening')sub(rListening,2);else if(m==='Writing')sub(rWritingHome,2);else show('speaking',true,rSpeaking,2)}
 
@@ -126,7 +134,9 @@ function rPractice(){
 function openViewer(url,title){$('#viewer').classList.toggle('nb',/^reading\//.test(url));$('#vtitle').textContent=title;$('#vf').src=url;$('#viewer').hidden=false}
 function closeViewer(){$('#viewer').hidden=true;$('#vf').src='about:blank'}
 $('#vback').onclick=closeViewer;
-function openHub(){openViewer('data/hub.html','Learn Speaking')}
+function openHub(){sub(rHubScreen,1)}
+function rHubScreen(){var s=$('#s-sub');s.innerHTML='<div class="in hubw">'+head('Learn Speaking','')+'<div class="hubf"><div class="sk" style="height:100%;margin:0"></div><iframe src="data/hub.html" title="Learn Speaking"></iframe></div></div>';wireBack(s);var f=$('iframe',s);f.onload=function(){var k=$('.sk',s);if(k)k.remove()}}
+setTimeout(function(){try{fetch('data/hub.html',{cache:'force-cache'})}catch(e){}},4000);
 function openTest(file,title){openViewer('reading/'+file,title)}
 window.addEventListener('message',function(e){var d=e.data;if(!d||!d.imaster)return;
  if(d.imaster==='home'){closeViewer();stack=[];show('home',false)}
@@ -257,10 +267,10 @@ function rSpeaking(){
 var LEARN=[['Vocabulary Builder',function(){sub(rVocab,1)}],['Spelling Master',function(){sub(rSpelling,1)}],['Paraphrasing',function(){sub(function(){rLessons('para')},1)}],['Sentence Structures',function(){sub(rStructHome,1)}]];
 function rLearn(){
  var s=$('#s-learn');
- $$('.hero .btn',s).forEach(function(b){b.onclick=openHub});$('.hero',s).onclick=openHub;
- $$('.tile',s).forEach(function(t){var n=$('b',t).textContent.trim(),f=LEARN.filter(function(l){return l[0]===n})[0];
-  var sp=$('span',t);if(n==='Vocabulary Builder')sp.textContent='Words · pronunciation · meaning · examples';if(n==='Spelling Master')sp.textContent='1061 words · Learn & quiz';if(n==='Paraphrasing')sp.textContent='62 lessons · Learn & practice';if(n==='Sentence Structures')sp.textContent='166 structures · Learn & practice';
-  t.onclick=function(){f?f[1]():toast('Content for this section will be added')}});
+ var C=[['Vocabulary Builder','📘','linear-gradient(135deg,#0F766E,#2DD4BF)','Words · pronunciation · meaning · examples'],['Spelling Master','🔠','linear-gradient(135deg,#B45309,#FBBF24)','1061 words · Learn & quiz'],['Paraphrasing','🔁','linear-gradient(135deg,#2563EB,#60A5FA)','62 lessons · Learn & practice'],['Sentence Structures','🧩','linear-gradient(135deg,#7C3AED,#A78BFA)','166 structures · Learn & practice'],['Grammar Academy','📐','linear-gradient(135deg,#475569,#94A3B8)','Step-by-step grammar'],['Idea Generation','💡','linear-gradient(135deg,#EA580C,#FDBA74)','Writing and Speaking ideas'],['Reading Skills','🔍','linear-gradient(135deg,#1D4ED8,#93C5FD)','Skimming, Scanning, T/F/NG'],['Listening Skills','🎧','linear-gradient(135deg,#0E7490,#67E8F9)','Map, MCQ, Note completion']];
+ var hero=$('.hero',s);hero.className='lhero';hero.style.cssText='';hero.innerHTML='<em>🎤</em><b>Learn Speaking</b><span>Answer building, Part 1-3 preparation, learn pronunciation by listening.</span><button class="btn f" type="button">Get started</button>';hero.onclick=openHub;
+ var g=$('.grid2',s);g.className='lgrid';g.innerHTML=C.map(function(c){return '<div class="lcard" data-n="'+c[0]+'"><div class="lim" style="background:'+c[2]+'"><em>'+c[1]+'</em></div><div class="lbd"><b>'+c[0]+'</b><span>'+c[3]+'</span></div></div>'}).join('');
+ $$('.lcard',g).forEach(function(t){var f=LEARN.filter(function(l){return l[0]===t.dataset.n})[0];t.onclick=function(){f?f[1]():toast('Content for this section will be added')}});
 }
 
 /* lessons: para / s100 / b50 / ws */

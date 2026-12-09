@@ -90,3 +90,5 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 - Home: 4 module cards, Recommended = Learn Speaking + Vocabulary, extra sections (What you get, IELTS at a glance, Help, About). Learn Speaking opens inside app shell (nav visible, full width desktop, skeleton while loading, prefetch). Learn page: image-style gradient cards. Speaking practice: chat text box hidden, auto-submit after ~5.5-6.5s silence (was 1.5-2.8s).
 
 - Desktop layout: >=900px content zoomed (1.2/1.4/1.6 by width), max-width 1500, Home/Progress/Practice use 2-column flow without gaps, Settings groups in 2-col grid; fixed JS re-render crash on Learn/Home second visit.
+
+- Speaking examiner voice: tries Gemini TTS (gemini-2.5-flash-preview-tts, voice Kore, via existing proxy) with cache; falls back to phone/browser voice after 2 failures. UNTESTED against real API.

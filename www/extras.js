@@ -44,7 +44,7 @@ function primePage(){
 window.IMExtras={help:help,prime:primePage,isPrime:prime};
 
 /* ---- gating helper for tests ---- */
-window.IMGate={hidden:function(f){return ((window.IMCfg||{}).hidden||[]).indexOf(f)>=0},locked:function(f){return ((window.IMCfg||{}).primeOnly||[]).indexOf(f)>=0&&!prime()}};
+window.IMGate={isPrimeOnly:function(f){return ((window.IMCfg||{}).primeOnly||[]).indexOf(f)>=0},hidden:function(f){return ((window.IMCfg||{}).hidden||[]).indexOf(f)>=0},locked:function(f){return ((window.IMCfg||{}).primeOnly||[]).indexOf(f)>=0&&!prime()}};
 function gate(){}
 
 /* ---- notification bell (Home header) ---- */

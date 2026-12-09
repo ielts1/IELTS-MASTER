@@ -26,6 +26,7 @@ document.head.appendChild(c)}
 function fnum(n,d){return n==null||isNaN(n)?'—':Number(n).toFixed(d==null?1:d)}
 function dkey(ts){return new Date(ts).toISOString().slice(0,10)}
 function ago(ts){if(!ts)return '—';var m=Math.floor((Date.now()-ts)/6e4);if(m<1)return 'এইমাত্র';if(m<60)return H.bn(m)+' মিনিট আগে';var h=Math.floor(m/60);if(h<24)return H.bn(h)+' ঘণ্টা আগে';return H.bn(Math.floor(h/24))+' দিন আগে'}
+function avh(u,st){var ch=esc((u.name||u.email||'?').charAt(0).toUpperCase());return u.photo?'<div class="ada" style="background:url('+u.photo+') center/cover;'+(st||'')+'"></div>':'<div class="ada" style="'+(st||'')+'">'+ch+'</div>'}
 function isPrime(u){return u&&u.prime&&u.prime.until>Date.now()}
 function log(action){try{db.collection('adminlog').add({ts:Date.now(),by:IMAuth.email(),action:action})}catch(e){}}
 function saveCfg(patch,msg){return db.collection('config').doc('app').set(patch,{merge:true}).then(function(){window.IMCfg=Object.assign(window.IMCfg||{},patch);CFG=window.IMCfg;if(msg)H.toast(msg)}).catch(function(e){H.toast('সেভ হয়নি: '+((e&&e.code)||e))})}
@@ -94,7 +95,7 @@ function rUsers(b){
  U=U.filter(function(u){if(withMod&&!withMod[u.uid])return false;var t=((u.name||'')+' '+(u.email||'')).toLowerCase();return !uq||t.indexOf(uq.toLowerCase())>=0});
  var key={last:function(a,c){return (c.lastSeen||0)-(a.lastSeen||0)},new:function(a,c){return (c.createdAt||0)-(a.createdAt||0)},tests:function(a,c){return ((c.stats||{}).tests||0)-((a.stats||{}).tests||0)},band:function(a,c){return ((c.stats||{}).avgBand||0)-((a.stats||{}).avgBand||0)}}[usort];
  U.sort(key);
- b.innerHTML='<div class="adq"><input class="ki" id="uq" placeholder="🔍 নাম বা ইমেইল দিয়ে খুঁজুন" value="'+esc(uq)+'"></div><div class="adq"><select class="adsel" id="us" style="flex:1"><option value="last">শেষ দেখা</option><option value="new">নতুন আগে</option><option value="tests">বেশি টেস্ট</option><option value="band">বেশি Band</option></select><select class="adsel" id="um" style="flex:1"><option value="">সব মডিউল</option><option>Reading</option><option>Listening</option><option>Writing</option><option>Speaking</option></select></div><div class="adn" style="margin:0 2px 8px">'+H.bn(U.length)+' জন ইউজার</div><div class="cd" id="ul">'+(U.length?U.map(function(u,i){var s=u.stats||{};return '<div class="adrow" data-i="'+i+'" style="cursor:pointer"><div class="ada">'+esc((u.name||u.email||'?').charAt(0).toUpperCase())+'</div><div class="nm"><b>'+esc(u.name||'(নাম নেই)')+(u.banned?'<span class="adbg r">BAN</span>':'')+(isPrime(u)?'<span class="adbg g">PRIME</span>':'')+'</b><span>'+esc(u.email||'')+'</span><span>শেষ দেখা: '+ago(u.lastSeen)+'</span></div><div class="rt">'+H.bn(s.tests||0)+'<small>টেস্ট'+(s.avgBand?' · '+s.avgBand.toFixed(1):'')+'</small></div></div>'}).join(''):'<div class="adn">কেউ নেই</div>')+'</div>';
+ b.innerHTML='<div class="adq"><input class="ki" id="uq" placeholder="🔍 নাম বা ইমেইল দিয়ে খুঁজুন" value="'+esc(uq)+'"></div><div class="adq"><select class="adsel" id="us" style="flex:1"><option value="last">শেষ দেখা</option><option value="new">নতুন আগে</option><option value="tests">বেশি টেস্ট</option><option value="band">বেশি Band</option></select><select class="adsel" id="um" style="flex:1"><option value="">সব মডিউল</option><option>Reading</option><option>Listening</option><option>Writing</option><option>Speaking</option></select></div><div class="adn" style="margin:0 2px 8px">'+H.bn(U.length)+' জন ইউজার</div><div class="cd" id="ul">'+(U.length?U.map(function(u,i){var s=u.stats||{};return '<div class="adrow" data-i="'+i+'" style="cursor:pointer">'+avh(u)+'<div class="nm"><b>'+esc(u.name||'(নাম নেই)')+(u.banned?'<span class="adbg r">BAN</span>':'')+(isPrime(u)?'<span class="adbg g">PRIME</span>':'')+'</b><span>'+esc(u.email||'')+'</span><span>শেষ দেখা: '+ago(u.lastSeen)+'</span></div><div class="rt">'+H.bn(s.tests||0)+'<small>টেস্ট'+(s.avgBand?' · '+s.avgBand.toFixed(1):'')+'</small></div></div>'}).join(''):'<div class="adn">কেউ নেই</div>')+'</div>';
  $('#us',b).value=usort;$('#um',b).value=umod;
  var q=$('#uq',b);q.oninput=function(){uq=q.value;var p=q.selectionStart;rUsers(b);var n=$('#uq',b);n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
  $('#us',b).onchange=function(){usort=this.value;rUsers(b)};$('#um',b).onchange=function(){umod=this.value;rUsers(b)};
@@ -117,7 +118,7 @@ function profile(u){
   var ai=u.aiToday&&u.aiToday.d===new Date().toISOString().slice(0,10)?u.aiToday.n:0;
   function paint(){
    var F=A.filter(function(a){var d=dkey(a.ts||0);return (!pf.mod||a.mod===pf.mod)&&(!pf.from||d>=pf.from)&&(!pf.to||d<=pf.to)&&(!pf.bmin||(a.band||0)>=+pf.bmin)&&(!pf.bmax||(a.band||0)<=+pf.bmax)});
-   $('#pb',s).innerHTML='<div class="cd" style="display:flex;gap:14px;align-items:center"><div class="ada" style="width:56px;height:56px;font-size:24px">'+esc((u.name||u.email||'?').charAt(0).toUpperCase())+'</div><div style="min-width:0"><b style="font-size:17px">'+esc(u.name||'(নাম নেই)')+(u.banned?'<span class="adbg r">BAN</span>':'')+(isPrime(u)?'<span class="adbg g">PRIME</span>':'')+'</b><div class="adn">'+esc(u.email||'')+'<br>শুরু: '+(u.createdAt?H.fdate(u.createdAt):'—')+' · শেষ দেখা: '+ago(u.lastSeen)+'</div></div></div>'+
+   $('#pb',s).innerHTML='<div class="cd" style="display:flex;gap:14px;align-items:center">'+avh(u,'width:56px;height:56px;font-size:24px')+'<div style="min-width:0"><b style="font-size:17px">'+esc(u.name||'(নাম নেই)')+(u.banned?'<span class="adbg r">BAN</span>':'')+(isPrime(u)?'<span class="adbg g">PRIME</span>':'')+'</b><div class="adn">'+esc(u.email||'')+'<br>শুরু: '+(u.createdAt?H.fdate(u.createdAt):'—')+' · শেষ দেখা: '+ago(u.lastSeen)+'</div></div></div>'+(function(){var P=u.profile||{},R=[['ফোন',P.phone],['জন্ম তারিখ',P.dob],['লিঙ্গ',P.gender],['দেশ',P.country],['শহর',P.city],['প্রতিষ্ঠান',P.inst],['উদ্দেশ্য',P.purpose],['টেস্ট ধরন',P.type],['পরিচয়',P.bio]].filter(function(r){return r[1]});return R.length?'<div class="cd" style="font-size:13px;line-height:1.9">'+R.map(function(r){return '<div><span style="color:var(--mu)">'+r[0]+':</span> <b>'+esc(r[1])+'</b></div>'}).join('')+'</div>':''})()+
    '<div class="adk" style="margin-top:12px"><div class="cd"><small>মোট টেস্ট</small><b>'+H.bn(A.length)+'</b></div><div class="cd"><small>গড় Band</small><b>'+fnum(st.avgBand)+'</b><em>টার্গেট '+(tgt?Number(tgt).toFixed(1):'—')+'</em></div><div class="cd"><small>দৈনিক লক্ষ্য</small><b style="font-size:20px">'+(goal?H.bn(Math.floor(goal/60))+'ঘ '+H.bn(goal%60)+'মি':'—')+'</b></div><div class="cd"><small>আজ AI ব্যবহার</small><b>'+H.bn(ai)+'</b><em>মোট '+H.bn(u.aiTotal||0)+'</em></div></div>'+
    '<div class="adh" style="margin-top:4px">📈 অগ্রগতি (Band)</div><div class="cd">'+chart(bands)+'</div>'+
    '<div class="adh">কাজ করুন</div><div class="adg"><button type="button" data-a="msg">✉️ মেসেজ পাঠান</button><button type="button" data-a="prime">⭐ Prime দিন</button><button type="button" data-a="ban" class="'+(u.banned?'':'adbtn r')+'">'+(u.banned?'✅ ব্যান তুলুন':'🚫 ব্যান করুন')+'</button><button type="button" data-a="mail">📧 ইমেইল পাঠান</button><button type="button" data-a="reset">🔑 পাসওয়ার্ড রিসেট</button><button type="button" data-a="del" class="adbtn r" style="grid-column:1/-1">🗑 ইউজারের সব ডেটা মুছুন</button></div>'+
@@ -169,12 +170,29 @@ function rContent(b){
  }).catch(function(e){cb.innerHTML='<div class="cd note">লোড হয়নি: '+esc((e&&e.code)||e)+'</div>'})}
 function cTests(cb){
  var F=(window.FULL_TESTS||[]).map(function(t){return {f:'full-test-'+('0'+t.n).slice(-2)+'.html',t:'Full Test '+t.n}}),Sg=(window.SINGLE_TESTS||[]).map(function(t){return {f:'test-'+('0'+t.n).slice(-2)+'.html',t:'Single Test '+t.n+' — '+(t.t||'')}});
- var hid=(CFG.hidden||[]).slice(),po=(CFG.primeOnly||[]).slice();
- function row(x){var h=hid.indexOf(x.f)>=0,p=po.indexOf(x.f)>=0;return '<div class="adrow"><div class="nm"><b>'+esc(x.t)+(h?'<span class="adbg r">লুকানো</span>':'')+(p?'<span class="adbg g">PRIME</span>':'')+'</b><span>'+x.f+'</span></div><button class="adbtn" data-h="'+x.f+'" style="padding:8px 10px">'+(h?'দেখান':'লুকান')+'</button><button class="adbtn" data-p="'+x.f+'" style="padding:8px 10px">'+(p?'ফ্রি করুন':'⭐ Prime')+'</button></div>'}
- cb.innerHTML='<div class="adn" style="margin:0 2px 8px">কোন টেস্ট ইউজাররা দেখবে, আর কোনটা শুধু Prime ইউজারদের জন্য — এখান থেকে ঠিক করুন।</div><div class="adh">Full Test <small>'+H.bn(F.length)+'</small></div><div class="cd">'+F.map(row).join('')+'</div><div class="adh">Single Test <small>'+H.bn(Sg.length)+'</small></div><div class="cd">'+Sg.map(row).join('')+'</div>';
- function sv(){saveCfg({hidden:hid,primeOnly:po},'সেভ হয়েছে');log('tests visibility');cTests(cb)}
- $$('[data-h]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var k=bt.dataset.h,i=hid.indexOf(k);if(i>=0)hid.splice(i,1);else hid.push(k);sv()}});
- $$('[data-p]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var k=bt.dataset.p,i=po.indexOf(k);if(i>=0)po.splice(i,1);else po.push(k);sv()}})}
+ var hid=(CFG.hidden||[]).slice(),po=(CFG.primeOnly||[]).slice(),all=F.concat(Sg),timer=null;
+ function has(a,k){return a.indexOf(k)>=0}
+ function put(a,k,on){var i=a.indexOf(k);if(on&&i<0)a.push(k);if(!on&&i>=0)a.splice(i,1)}
+ function persist(){window.IMCfg.hidden=hid.slice();window.IMCfg.primeOnly=po.slice();CFG=window.IMCfg;clearTimeout(timer);timer=setTimeout(function(){saveCfg({hidden:hid.slice(),primeOnly:po.slice()},'সেভ হয়েছে');log('tests visibility')},400)}
+ function row(x){var h=has(hid,x.f),p=has(po,x.f);return '<div class="adrow" data-row="'+x.f+'"><div class="nm"><b>'+esc(x.t)+(h?'<span class="adbg r">লুকানো</span>':'')+(p?'<span class="adbg g">PRIME</span>':'')+'</b><span>'+x.f+'</span></div><button type="button" class="adbtn" data-h="'+x.f+'" style="padding:8px 10px">'+(h?'দেখান':'লুকান')+'</button><button type="button" class="adbtn" data-p="'+x.f+'" style="padding:8px 10px">'+(p?'ফ্রি করুন':'⭐ Prime')+'</button></div>'}
+ function draw(){
+  cb.innerHTML='<div class="adn" style="margin:0 2px 8px">কোন টেস্ট ইউজাররা দেখবে, আর কোনটা শুধু Prime ইউজারদের জন্য — এখান থেকে ঠিক করুন। একটা একটা করে অথবা নিচের বাটন দিয়ে একসাথে সবগুলো করা যায়।</div>'+
+  '<div class="adh" style="margin-top:0">⚡ একসাথে সব</div><div class="cd"><div class="adg">'+
+  '<button type="button" data-b="pall">⭐ সব টেস্ট Prime</button><button type="button" data-b="fall">🆓 সব টেস্ট ফ্রি</button>'+
+  '<button type="button" data-b="pfull">⭐ সব Full Test Prime</button><button type="button" data-b="psing">⭐ সব Single Test Prime</button>'+
+  '<button type="button" data-b="hall">🙈 সব লুকান</button><button type="button" data-b="sall">👁️ সব দেখান</button></div>'+
+  '<div class="adn" style="margin-top:8px">এখন: Prime '+H.bn(all.filter(function(x){return has(po,x.f)}).length)+'টি · লুকানো '+H.bn(all.filter(function(x){return has(hid,x.f)}).length)+'টি · মোট '+H.bn(all.length)+'টি</div></div>'+
+  '<div class="adh">Full Test <small>'+H.bn(F.length)+'</small></div><div class="cd">'+F.map(row).join('')+'</div><div class="adh">Single Test <small>'+H.bn(Sg.length)+'</small></div><div class="cd">'+Sg.map(row).join('')+'</div>';
+  $$('[data-h]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var k=bt.dataset.h;put(hid,k,!has(hid,k));persist();draw()}});
+  $$('[data-p]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var k=bt.dataset.p;put(po,k,!has(po,k));persist();draw()}});
+  $$('[data-b]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var m=bt.dataset.b,L=m==='pfull'?F:m==='psing'?Sg:all;
+   if(m==='pall'||m==='pfull'||m==='psing')L.forEach(function(x){put(po,x.f,true)});
+   else if(m==='fall')all.forEach(function(x){put(po,x.f,false)});
+   else if(m==='hall')all.forEach(function(x){put(hid,x.f,true)});
+   else if(m==='sall')all.forEach(function(x){put(hid,x.f,false)});
+   persist();draw();H.toast('হয়ে গেছে')}});
+ }
+ draw()}
 
 
 /* ================= email composer ================= */

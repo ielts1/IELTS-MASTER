@@ -6,13 +6,13 @@ var db=null,uid=null,timers={},synced={},ready=false;
 function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function jp(s,d){try{return s==null?d:JSON.parse(s)}catch(e){return d}}
 function hist(){return jp(g('im_hist'),[])}
-var SKIP=/^im_(hist|avatar|auth_)/;
+var SKIP=/^im_(hist|avatar|auth_|profile)/;
 function prefs(){var o={};Object.keys(localStorage).forEach(function(k){if(k.indexOf('im_')===0&&!SKIP.test(k)){var v=g(k);if(v&&v.length<20000)o[k]=v}});return o}
 function stats(){var h=hist(),b=h.map(function(x){return x.band}).filter(function(x){return typeof x==='number'});var m={};h.forEach(function(x){m[x.mod]=(m[x.mod]||0)+1});return{tests:h.length,avgBand:b.length?Math.round(b.reduce(function(a,c){return a+c},0)/b.length*10)/10:null,byMod:m,lastTs:h[0]?h[0].ts:null}}
 function today(){return new Date().toISOString().slice(0,10)}
 function aiN(k){var d=jp(g('im_aiuse'),{});return k==='t'?(d.t||0):(d.d===today()?(d.n||0):0)}
 function later(n,f,ms){clearTimeout(timers[n]);timers[n]=setTimeout(f,ms)}
-function pushPrefs(){if(!ready)return;var u=firebase.auth().currentUser;if(!u)return;db.collection('users').doc(uid).set({name:jp(g('im_name'),'')||u.displayName||'',email:u.email||'',lastSeen:Date.now(),stats:stats(),prefs:prefs(),aiTotal:aiN('t'),aiToday:{d:today(),n:aiN('d')}},{merge:true}).catch(function(){})}
+function pushPrefs(){if(!ready)return;var u=firebase.auth().currentUser;if(!u)return;db.collection('users').doc(uid).set({name:jp(g('im_name'),'')||u.displayName||'',email:u.email||'',lastSeen:Date.now(),stats:stats(),prefs:prefs(),aiTotal:aiN('t'),aiToday:{d:today(),n:aiN('d')},photo:jp(g('im_avatar'),'')||'',photoTs:+g('im_avatar_ts')||0,profile:jp(g('im_profile'),{})},{merge:true}).catch(function(){})}
 function pushHist(){if(!ready)return;var h=hist(),ids={};
  h.forEach(function(x){ids[x.id]=1;if(!synced[x.id]){synced[x.id]=1;db.collection('users').doc(uid).collection('hist').doc(String(x.id)).set(JSON.parse(JSON.stringify(x))).catch(function(){delete synced[x.id]})}});
  Object.keys(synced).forEach(function(id){if(!ids[id]){delete synced[id];db.collection('users').doc(uid).collection('hist').doc(String(id)).delete().catch(function(){})}});
@@ -22,6 +22,7 @@ window.IMSync={
  admin:function(){var u=window.IMAuth&&IMAuth.email();return !!u&&u.toLowerCase()===ADMIN},
  viewer:function(){var u=(window.IMAuth&&IMAuth.email()||'').toLowerCase();return u===ADMIN||((window.IMCfg&&IMCfg.admins)||[]).indexOf(u)>=0},
  db:function(){return db},uid:function(){return uid},
+ flush:function(){later('p',pushPrefs,300)},
  aiUse:function(){var d=jp(g('im_aiuse'),{});if(d.d!==today()){d.d=today();d.n=0}d.n=(d.n||0)+1;d.t=(d.t||0)+1;try{localStorage.setItem('im_aiuse',JSON.stringify(d))}catch(e){}later('p',pushPrefs,3000)},
  aiToday:function(){return aiN('d')},
  users:function(){return db.collection('users').get().then(function(q){return q.docs.map(function(d){var x=d.data();x.uid=d.id;return x})})},
@@ -36,6 +37,12 @@ function merge(cd,hs){
   if(Array.isArray(a)&&Array.isArray(b)){var u=a.slice();b.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});try{localStorage.setItem(k,JSON.stringify(u))}catch(e){}}
   else if(a&&b&&typeof a==='object'&&typeof b==='object'){Object.keys(b).forEach(function(z){if(typeof b[z]==='number'&&typeof a[z]==='number')a[z]=Math.max(a[z],b[z]);else if(!(z in a))a[z]=b[z]});try{localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
  });
+ /* photo + profile: newest wins */
+ try{
+  if(cd&&cd.photo&&(+cd.photoTs||0)>(+g('im_avatar_ts')||0)){localStorage.setItem('im_avatar',JSON.stringify(cd.photo));localStorage.setItem('im_avatar_ts',String(cd.photoTs||1))}
+  var lp=jp(g('im_profile'),{}),cpf=(cd&&cd.profile)||{};
+  if(cpf&&(+cpf.ts||0)>(+lp.ts||0)){localStorage.setItem('im_profile',JSON.stringify(cpf));if(cpf.name)localStorage.setItem('im_name',JSON.stringify(cpf.name))}
+ }catch(e){}
  /* history */
  var local=hist(),seen={};local.forEach(function(x){seen[x.id]=1});
  hs.forEach(function(x){if(!seen[x.id]){local.push(x);seen[x.id]=1}else if(x.teacher){local.forEach(function(l){if(l.id===x.id)l.teacher=x.teacher})}});

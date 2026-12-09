@@ -72,6 +72,8 @@ nav::before{content:"IELTS Master";position:absolute;left:22px;top:26px;font-siz
 .hxtip{background:#FEF3C7;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#78350F}
 #hxa,#hxb{display:flex;flex-direction:column;gap:14px}
 @media(min-width:900px){#hxa,#hxb{grid-column:1/-1}.hxq{max-width:560px}}
+.pfa{display:flex;align-items:center;gap:16px;padding:6px 2px}.pfb{display:flex;flex-direction:column;gap:8px}.pfb .btn{padding:8px 14px}
+.pfl select.ki{height:42px;border:1px solid var(--bd,#E2E8F0);border-radius:12px;padding:0 10px;background:#fff;font-size:14px}.pfc{display:flex;flex-direction:column;gap:12px}.pfl{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--mu)}.pfl .ki{font-weight:400;color:var(--tx,#0F172A)}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}

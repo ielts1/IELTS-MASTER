@@ -83,3 +83,6 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 - Admin: email composer (Gmail / mail app with BCC, copy addresses, optional in-app notification) in Inbox tab and on each user profile. Real server-side email sending is not set up (needs an email service key).
 
 - Home redesign: time-based greeting, gradient Band card, Quick Practice (Vocabulary/Spelling/Paraphrasing/Speaking), stats row, 7-day chart, Word of the Day, Tip of the day. Learn Speaking hub now opens straight to the 4 cards.
+
+- Edit Profile page (first/last name, phone, DOB, gender, country, city, institute, purpose, test type, bio); photo + profile now saved to Firestore (photo/photoTs/profile) and restored on login; admin users list/profile show photo + details.
+- Home: removed Word/Tip. Admin Content: Prime/Hide toggles now optimistic + debounced (no flip-flop), bulk buttons (all Prime/Free/Hide/Show, Full/Single). Reading cards: FREE / 🔒 PRIME / ⭐ PRIME · Unlocked consistent; re-render when config arrives.

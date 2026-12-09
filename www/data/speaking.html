@@ -313,7 +313,7 @@ async function gemVoice(t,done,fail){
   const s=GCTX.createBufferSource();s.buffer=b;s.connect(GCTX.destination);GSRC=s;s.onended=()=>{if(GSRC===s){GSRC=null;done&&done()}};s.start()
  }catch(e){if(my===GTOK)fail&&fail()}}
 function voice(t,done){
- let ok=false;try{ok=!!(P().on&&P().on())||!!KEY}catch(e){}
+ let ok=false;try{ok=((parent.IMCfg||{}).ttsGemini===true)&&(!!(P().on&&P().on())||!!KEY)}catch(e){}
  if(ok&&t&&t.length<900&&(window.GFAIL||0)<2){gemVoice(t,done,()=>{window.GFAIL=(window.GFAIL||0)+1;voiceOld(t,done)});return}
  voiceOld(t,done)}
 function voiceOld(t,done){

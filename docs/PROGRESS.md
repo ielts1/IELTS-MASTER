@@ -94,3 +94,5 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 - Speaking examiner voice: tries Gemini TTS (gemini-2.5-flash-preview-tts, voice Kore, via existing proxy) with cache; falls back to phone/browser voice after 2 failures. UNTESTED against real API.
 
 - Fix: Gemini TTS no longer counts toward AI daily limit; admins exempt from client limit; Speaking shows real limit/quota message; Speaking page full-width + larger on desktop.
+
+- Gemini TTS is OFF by default (free tier: 10 requests/day, 3/min). Enable only on paid billing by setting config/app.ttsGemini=true. Main text model free quota seen: Gemini 3.5 Flash Lite 500 req/day, 15 RPM, 250K TPM.

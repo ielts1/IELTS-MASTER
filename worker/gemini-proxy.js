@@ -44,6 +44,43 @@ export default {
     if (body && body.length > 8e6) return out({ error: { message: 'too large' } }, 413);
     const r = await fetch('https://generativelanguage.googleapis.com' + url.pathname + url.search, {
       method: req.method, headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body });
-    return new Response(await r.text(), { status: r.status, headers: { ...cors, 'content-type': 'application/json' } });
+    const txt = await r.text();
+    // Backup AIs: when Gemini is out of quota / busy, try Groq, then OpenRouter, then Cerebras (text only, no audio).
+    if ((r.status === 429 || r.status >= 500) && body && /:generateContent$/.test(url.pathname) && !/tts/.test(url.pathname) && !/inlineData|inline_data/.test(body)) {
+      const fb = await backup(body, env);
+      if (fb) return new Response(JSON.stringify(fb), { status: 200, headers: { ...cors, 'content-type': 'application/json', 'x-ai-provider': fb._p } });
+    }
+    return new Response(txt, { status: r.status, headers: { ...cors, 'content-type': 'application/json' } });
   }
 };
+
+
+// ---- backup providers (OpenAI-compatible) ----
+function toChat(body) {
+  const g = JSON.parse(body), msgs = [];
+  const sys = g.systemInstruction && g.systemInstruction.parts ? g.systemInstruction.parts.map(p => p.text || '').join('\n') : '';
+  if (sys) msgs.push({ role: 'system', content: sys });
+  (g.contents || []).forEach(c => msgs.push({ role: c.role === 'model' ? 'assistant' : 'user', content: (c.parts || []).map(p => p.text || '').join('\n') }));
+  const gc = g.generationConfig || {}, o = { messages: msgs, temperature: gc.temperature != null ? gc.temperature : 0.7 };
+  if (gc.maxOutputTokens) o.max_tokens = Math.min(gc.maxOutputTokens, 4096);
+  if (gc.responseMimeType === 'application/json') o.response_format = { type: 'json_object' };
+  return o;
+}
+async function backup(body, env) {
+  let base; try { base = toChat(body); } catch (e) { return null; }
+  const list = [
+    ['groq', env.GROQ_API_KEY, 'https://api.groq.com/openai/v1/chat/completions', env.GROQ_MODEL || 'llama-3.3-70b-versatile'],
+    ['openrouter', env.OPENROUTER_API_KEY, 'https://openrouter.ai/api/v1/chat/completions', env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free'],
+    ['cerebras', env.CEREBRAS_API_KEY, 'https://api.cerebras.ai/v1/chat/completions', env.CEREBRAS_MODEL || 'llama-3.3-70b']
+  ];
+  for (const [name, key, ep, model] of list) {
+    if (!key) continue;
+    try {
+      const res = await fetch(ep, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify({ ...base, model }) });
+      if (!res.ok) continue;
+      const j = await res.json(), text = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (text) return { candidates: [{ content: { role: 'model', parts: [{ text }] }, finishReason: 'STOP' }], _p: name };
+    } catch (e) {}
+  }
+  return null;
+}

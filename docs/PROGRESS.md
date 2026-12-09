@@ -101,5 +101,6 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 A. Speaking screen: bottom nav visible everywhere + big/full on desktop  [x done]
 B. Writing home: merged Cambridge test cards (Task1+Task2), small cards, one image, modes (both/T1/T2), category filter  [x done]
 C. Writing page: timer on top + auto-submit, less gap prompt/textarea, visible text selection  [x done]
-D. Speaking: Part1 random topic each time; Part2/3 ONLY from provided cue cards (data/cue.js), random, no repeat  [ ]
+D. Speaking: Part1 random topic each time; Part2/3 ONLY from provided cue cards (data/cue.js), random, no repeat  [x done]
 E. Check Cloudflare Worker backup AI deployed (user did)  [ ]
+- Speaking D done: Part 1 now uses only 2 random assigned topics (no default home/studies/hobbies); Part 2 random card from the 186 embedded cards (no repeat until all used); Part 3/Full use ONLY the official Part 3 questions found in cue.js for 67 cards (315 questions), random order, no repeat. Cards without Part 3 questions in the source are never used for Part 3.

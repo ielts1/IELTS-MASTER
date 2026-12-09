@@ -94,6 +94,24 @@ function rHome(){
  $$('.sec a',s).forEach(function(a){a.onclick=function(e){e.preventDefault();show(/History/.test(a.textContent)?'history':'learn')}});
  $$('.rec .cd',s).forEach(function(c,i){c.onclick=function(){i?openHub():sub(function(){rLessons('para')},1)}});
  var n=LS.get('name','');$('.wl b',s).textContent=n||'Your name';paintAv($('.av',s),n);
+ var hr=new Date().getHours();$('.wl small',s).textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+' 👋';
+ homeExtra(s,tg,o);
+}
+var TIPS=['Read the question first, then scan the passage for keywords - do not read every word.','In Writing Task 2, spend 5 minutes planning. A clear plan lifts Coherence score.','Listen for paraphrases: the audio rarely uses the exact words of the question.','In Speaking, extend every answer: give a reason and a short example.','Always check spelling and singular/plural in Listening answers.','Do not leave any answer blank: there is no negative marking.','Learn 5 new words every day and use each one in a sentence.','Keep 20 minutes for Writing Task 1 and 40 minutes for Task 2.'];
+function homeExtra(s,tg,o){
+ var a=$('#hxa'),b=$('#hxb'),m=$('.mock',s);
+ if(!a){a=document.createElement('div');a.id='hxa';m.after(a);b=document.createElement('div');b.id='hxb';$('.in',s).appendChild(b)}
+ var Q=[['Vocabulary','📘','var(--lb)',function(){sub(rVocab,1)}],['Spelling','✏️','var(--wb)',function(){sub(rSpelling,1)}],['Paraphrasing','🔁','var(--rb)',function(){sub(function(){rLessons('para')},1)}],['Speaking','🎤','var(--sb)',openHub]];
+ a.innerHTML='<div class="sec">Quick Practice</div><div class="hxq">'+Q.map(function(q,i){return '<button type="button" class="hxt" data-i="'+i+'"><i style="background:'+q[2]+'">'+q[1]+'</i><b>'+q[0]+'</b></button>'}).join('')+'</div>';
+ $$('.hxt',a).forEach(function(x){x.onclick=Q[x.dataset.i][3]});
+ var st=LS.get('study',{}),days=[],i,tot=0;for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),v=Math.round(st[k]||0);tot+=v;days.push([d.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,2),v,i===0])}
+ var mx=Math.max.apply(0,days.map(function(x){return x[1]}).concat([30])),H=hist(),cnt=H.length,dl=o&&tg>o?(tg-o).toFixed(1):0;
+ var tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+ b.innerHTML='<div class="hxs"><div><b>'+cnt+'</b><span>Tests done</span></div><div><b>'+hm(tot)+'</b><span>This week</span></div><div><b>'+(o?(o>=tg?'✓':dl):'—')+'</b><span>'+(o&&o>=tg?'Target reached':'Band to target')+'</span></div></div>'+
+ '<div class="sec">This Week</div><div class="cd"><div class="hxc">'+days.map(function(x){return '<div><small>'+(x[1]?x[1]:'')+'</small><i style="height:'+Math.max(4,x[1]/mx*70)+'px'+(x[2]?';background:var(--pr)':'')+'"></i><em>'+x[0]+'</em></div>'}).join('')+'</div></div>'+
+ '<div class="hxw cd" id="hxw" style="display:none"></div>'+
+ '<div class="hxtip"><b>💡 Tip of the day</b><span>'+tip+'</span></div>';
+ loadJS('vocab').then(function(D){if(!D||!D.length)return;var w=D[Math.floor(Date.now()/864e5)%D.length],el=$('#hxw');if(!el)return;el.style.display='';el.innerHTML='<small>WORD OF THE DAY</small><b>'+esc(w.w)+'</b>'+(w.p?'<span>'+esc(w.p)+'</span>':'')+(w.m?'<em>'+esc(w.m)+'</em>':'');el.onclick=function(){sub(rVocab,1)}}).catch(function(){});
 }
 function goMod(m){if(m==='Reading')sub(rReading,2);else if(m==='Listening')sub(rListening,2);else if(m==='Writing')sub(rWritingHome,2);else show('speaking',true,rSpeaking,2)}
 

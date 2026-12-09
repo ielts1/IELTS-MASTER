@@ -6,7 +6,7 @@ function getKey(){try{return localStorage.getItem('ielts_gkey')||''}catch(e){ret
 function setKey(v){try{localStorage.setItem('ielts_gkey',v)}catch(e){}}
 var MODEL_DEF='gemini-3.8-flash';
 var ORDER=['home','learn','practice','progress','history','settings'];
-var NOTAB=['speaking'];
+var NOTAB=[];
 var cur={id:'home',fn:null,tab:0},stack=[];
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function md(s){return esc(s).replace(/\*\*([\s\S]+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
@@ -272,7 +272,7 @@ function fbHTML(j,essay){
 /* ---------- Speaking (AI examiner, old app engine) ---------- */
 function rSpeaking(){
  var s=$('#s-speaking');
- s.innerHTML='<div class="tb"><button class="ib" data-back type="button" aria-label="Back" style="width:38px;height:38px">'+BACKSVG+'</button><b>Speaking · AI examiner</b></div><iframe id="spf" src="data/speaking.html" allow="microphone; autoplay" style="display:block;width:100%;max-width:520px;margin:0 auto;border:0;height:calc(100dvh/var(--z,1) - 74px)"></iframe>';
+ s.innerHTML='<div class="tb"><button class="ib" data-back type="button" aria-label="Back" style="width:38px;height:38px">'+BACKSVG+'</button><b>Speaking · AI examiner</b></div><iframe id="spf" src="data/speaking.html" allow="microphone; autoplay" style="display:block;width:100%;max-width:520px;margin:0 auto;border:0;height:calc(100dvh/var(--z,1) - 150px)"></iframe>';
  wireBack(s);
 }
 

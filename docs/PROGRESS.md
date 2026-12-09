@@ -86,3 +86,5 @@ Pending: Vocabulary Builder, Grammar Academy, Reading Skills, Listening Skills, 
 
 - Edit Profile page (first/last name, phone, DOB, gender, country, city, institute, purpose, test type, bio); photo + profile now saved to Firestore (photo/photoTs/profile) and restored on login; admin users list/profile show photo + details.
 - Home: removed Word/Tip. Admin Content: Prime/Hide toggles now optimistic + debounced (no flip-flop), bulk buttons (all Prime/Free/Hide/Show, Full/Single). Reading cards: FREE / 🔒 PRIME / ⭐ PRIME · Unlocked consistent; re-render when config arrives.
+
+- Home: 4 module cards, Recommended = Learn Speaking + Vocabulary, extra sections (What you get, IELTS at a glance, Help, About). Learn Speaking opens inside app shell (nav visible, full width desktop, skeleton while loading, prefetch). Learn page: image-style gradient cards. Speaking practice: chat text box hidden, auto-submit after ~5.5-6.5s silence (was 1.5-2.8s).

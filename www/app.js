@@ -477,8 +477,8 @@ function rAdminUser(u){
  show('sub',true,function(){var s=$('#s-sub');s.innerHTML='<div class="in">'+head(esc(u.name||u.email),esc(u.email||''))+'<div id="ad">'+SKH+'</div></div>';wireBack(s);
   IMSync.userHist(u.uid).then(function(a){
    $('#ad',s).outerHTML=a.length?a.map(function(h,i){return '<div class="cd" data-i="'+i+'" style="cursor:pointer"><b>'+esc(h.title||h.mod)+'</b><div class="note" style="font-size:13px;margin-top:4px">'+fdate(h.ts)+' · '+ftime(h.ts)+(h.band?' · Band '+Number(h.band).toFixed(1):'')+(h.total!=null?' · Correct '+bn(h.correct)+'/'+bn(h.total):'')+' · <span style="color:var(--pr,#2563EB);font-weight:700">View report ›</span></div></div>'}).join(''):'<div class="cd note">No records</div>';$$('[data-i]',s).forEach(function(c){c.onclick=function(){var h=a[+c.dataset.i];sub(function(){rDetail(h.id,h,true)},5)}})}).catch(function(e){$('#ad',s).textContent='Failed to load: '+((e&&e.code)||e)})},1)}
-function rSettings(){
- var s=$('#s-settings'),rows=$$('.st',s);
+function rSettings0(){
+ var s=$('#s-settings'),rows=$$('.st',s).filter(function(r){return !r.closest('#sx')});
  function setv(r,v){var sp=$('span',r);if(sp)sp.textContent=v}
  rows.forEach(function(r){var n=$('b',r).textContent.trim();
   if(n==='Exam Type'){r.style.display='none'}
@@ -506,6 +506,37 @@ function rSettings(){
  var pc=$('#explan');if(!pc){pc=document.createElement('div');pc.id='explan';pc.className='cd';er.parentNode.after(pc)}
  var cu=avg(),tg=LS.get('target',7);
  pc.innerHTML=e&&e.left>0?'<b style="font-size:15px">Exam plan</b><div class="note" style="margin-top:6px;font-size:13.5px;line-height:1.65">From today <b>'+bn(e.left)+' days</b> left (about '+bn(Math.ceil(e.left/7))+' weeks).<br>Target Band: <b>'+tg.toFixed(1)+'</b> · Current average: <b>'+(cu?cu.toFixed(1):'—')+'</b><br>'+(cu&&cu<tg?'About <b>'+((tg-cu)/Math.max(1,e.left/7)).toFixed(2)+'</b> Band to gain per week. Daily study of '+hm(LS.get('goal',90))+' is recommended.':' Daily '+hm(LS.get('goal',90))+' of study — keep going.')+'</div>':'<div class="note">Set an Exam Date to see your plan here.</div>';
+}
+
+function rSettings(){
+ rSettings0();
+ var s=$('#s-settings'),inn=$('.in',s);
+ var old=$('#sx');var pc0=$('#explan');if(old)old.remove();
+ Array.prototype.forEach.call(inn.children,function(c){if(c.id!=='explan')c.style.display='none'});
+ var rows=$$('.st',inn);
+ function R(n){return rows.filter(function(r){return $('b',r)&&$('b',r).textContent.trim()===n})[0]}
+ function V(r){var sp=r&&$('span',r),t=sp?sp.textContent:'';return t==='›'?'':t}
+ var x=document.createElement('div');x.id='sx';
+ var email=(window.IMAuth&&IMAuth.email())||'',nm=LS.get('name','')||'';
+ var prime=window.IMExtras&&IMExtras.isPrime&&IMExtras.isPrime();
+ var h='<h1 class="h1">Settings</h1>';
+ h+='<div class="sxp"><div class="av sxav" id="sxav"></div><div class="sxn"><b>'+esc(nm||'Your name')+'</b><span>'+esc(email||'Not signed in')+'</span></div><button type="button" class="sxe" data-r="Name">Edit</button></div>';
+ if(window.IMSync&&IMSync.viewer()&&$('#adrow'))h+='<div class="sxa" data-r="#adrow"><div class="sxai">🛡️</div><div class="sxat"><b>Admin Panel</b><span>Users · tests · messages · Prime · AI</span></div><i>›</i></div>';
+ h+='<div class="sxg" data-r="#prime"><div class="sxai">⭐</div><div class="sxat"><b>'+(prime?'Prime is active':'Go Prime')+'</b><span>'+(prime?'Thank you for supporting IELTS Master':'Unlock all tests and unlimited AI feedback')+'</span></div><i>›</i></div>';
+ function grp(t,items){var b='';items.forEach(function(it){var r=typeof it[2]==='string'&&it[2].charAt(0)==='#'?$(it[2],inn):R(it[2]);if(!r||r.style.display==='none')return;
+   var tg=$('.tg',r);b+='<div class="sxr" data-r="'+it[2]+'"><div class="sxi" style="background:'+it[3]+'">'+it[0]+'</div><div class="sxt">'+it[1]+'</div>'+(tg?'<div class="sxs'+(tg.classList.contains('off')?'':' on')+'"></div>':'<span class="sxv">'+esc(V(r))+'</span><i>›</i>')+'</div>'});
+  return b?'<div class="sxl">'+t+'</div><div class="sxc">'+b+'</div>':''}
+ h+=grp('Study',[['🎯','Target Band','Target Band','#E3EDFF'],['📅','Exam Date','#exrow','#FDF0D5'],['⏱️','Daily Goal','Daily Goal','#DDF5F1']]);
+ h+='<div id="sxplan"></div>';
+ h+=grp('App',[['🌓','Theme','Theme','#EDE9FE'],['🌐','Language','Language','#E3EDFF'],['🔊','Audio','Audio','#FCE4F0']]);
+ h+=grp('AI',[['🤖','AI Setup','AI Setup','#E3EDFF'],['✨','AI feedback','AI feedback on','#FDF0D5']]);
+ h+=grp('Data & privacy',[['💾','Backup','Backup','#DDF5F1'],['♻️','Restore','Restore','#FDF0D5'],['🔒','Privacy','Privacy','#EDE9FE'],['ℹ️','About','About','#F1F5F9']]);
+ h+='<button type="button" class="sxo" data-r="#acrow">Log out</button>';
+ x.innerHTML=h;inn.appendChild(x);
+ var pe=$('#explan');if(pe){$('#sxplan',x).appendChild(pe);pe.style.display=''}
+ paintAv($('#sxav',x),nm||'S');
+ $$('[data-r]',x).forEach(function(e){e.onclick=function(){var k=e.dataset.r;if(k==='#prime'){if(window.IMExtras)IMExtras.prime();return}var r=k.charAt(0)==='#'?$(k,inn):R(k);if(r&&r.onclick)r.onclick()}});
+ var ap=$('#sxav',x);ap.onclick=function(ev){ev.stopPropagation();var r=$('#avrow',inn);if(r&&r.onclick)r.onclick()};
 }
 function theme(){var t=LS.get('theme','auto'),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);$('#app').classList.toggle('dk',d);document.body.classList.toggle('dk',d);var m=$('meta[name=theme-color]');if(m)m.content=d?'#0B1220':'#2563EB'}
 theme();

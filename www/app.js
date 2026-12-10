@@ -8,6 +8,7 @@ var MODEL_DEF='gemini-3.8-flash';
 var ORDER=['home','learn','practice','progress','history','settings'];
 var NOTAB=[];
 var cur={id:'home',fn:null,tab:0},stack=[];
+(function(){if(document.getElementById('gtop'))return;var g=document.createElement('div');g.id='gtop';g.innerHTML='<div class="gl"><img src="icons/logo-mark.png" alt=""><span>IELTS Master</span></div><div class="gr"></div>';document.body.appendChild(g)})();
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function md(s){return esc(s).replace(/\*\*([\s\S]+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
 function toast(m){var t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:12px;font:600 13px sans-serif;z-index:60;max-width:80%;text-align:center';document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
@@ -33,7 +34,7 @@ function show(id,push,fn,tab,keep){
  cur={id:id,fn:fn||null,tab:ti};
  $$('.scr').forEach(function(s){s.hidden=s.id!=='s-'+id});
  $$('nav .tab').forEach(function(t,k){t.classList.toggle('on',k===ti)});
- $('nav').style.display=NOTAB.indexOf(id)>=0?'none':'';
+ $('nav').style.display=NOTAB.indexOf(id)>=0?'none':'';var gt=$('#gtop');if(gt)gt.style.display=NOTAB.indexOf(id)>=0?'none':'';
  var y=keep?window.scrollY:0;
  if(!keep)window.scrollTo(0,0);
  window.__blk=0;if(fn)fn();else render(id);
@@ -99,8 +100,8 @@ function aiWizard(done){
  $('#aio',o).onclick=function(){window.open('https://aistudio.google.com/apikey','_blank')};
 }
 function rHome(){
- var s0=$('#s-home'),in0=$('.in',s0);if(in0&&!$('.brand',s0)){var br=document.createElement('div');br.className='brand';br.innerHTML='<img src="icons/logo-mark.png" alt=""><span>IELTS Master</span>';in0.insertBefore(br,in0.firstChild)}
- var gb=$('#gbn',s0);if(window.IMGuest){if(!gb){gb=document.createElement('div');gb.id='gbn';gb.innerHTML='<b>Sign in first to use IELTS Master</b><span>You can look around everything. To take tests, practise Writing &amp; Speaking and save your results, please sign in or create a free account.</span><button class="btn" type="button">Sign in / Sign up</button>';$('.brand',s0).after(gb);$('button',gb).onclick=function(){IMAuth.login()}}}else if(gb)gb.remove();
+ var s0=$('#s-home'),in0=$('.in',s0);var ob=$('.brand',s0);if(ob)ob.remove();
+ var gb=$('#gbn',s0);if(window.IMGuest){if(!gb){gb=document.createElement('div');gb.id='gbn';gb.innerHTML='<b>Sign in first to use IELTS Master</b><span>You can look around everything. To take tests, practise Writing &amp; Speaking and save your results, please sign in or create a free account.</span><button class="btn" type="button">Sign in / Sign up</button>';in0.insertBefore(gb,in0.firstChild);$('button',gb).onclick=function(){IMAuth.login()}}}else if(gb)gb.remove();
  var s=$('#s-home'),b=$$('.band .bx b',s),tg=LS.get('target',7);b[0].textContent=tg.toFixed(1);var o=avg();b[1].textContent=o?o.toFixed(1):'—';
  var h=$('.hint',s);if(h)h.style.display='none';
  var g=LS.get('goal',90),sm=$$('.two .sm',s),st=studyToday();$('b',sm[0]).textContent=hm(st)+' / '+hm(g);$('.pb i',sm[0]).style.width=Math.min(100,st/g*100)+'%';

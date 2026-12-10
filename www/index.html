@@ -214,6 +214,14 @@ em.pm{font-style:normal;background:#FEF3C7;color:#92400E;font-size:10.5px;font-w
 #s-home .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;margin:2px 0 12px;color:var(--tx)}#s-home .brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 2px 8px rgba(15,23,42,.15)}
 #gbn{background:linear-gradient(135deg,#1D4ED8,#7C3AED);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 8px 22px rgba(37,99,235,.28)}#gbn b{display:block;font-size:20px;line-height:1.25;margin-bottom:6px}#gbn span{display:block;font-size:14px;line-height:1.5;opacity:.95;margin-bottom:12px}#gbn .btn{background:#fff;color:#1D4ED8;border:0;border-radius:13px;padding:12px 20px;font-weight:800;font-size:15px}
 @media(min-width:900px){#s-home .brand{display:none}}
+#gtop{font-family:Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;position:fixed;left:0;right:0;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 14px 6px;background:transparent;pointer-events:none}
+#gtop>*{pointer-events:auto}#gtop .gl{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:var(--tx,#0F172A);text-shadow:0 0 6px var(--bg,#F4F6FB),0 0 2px var(--bg,#F4F6FB)}
+#gtop .gl img{width:32px;height:32px;border-radius:9px;background:transparent;filter:drop-shadow(0 1px 3px rgba(15,23,42,.25))}
+#gtop .gr{display:flex;align-items:center;gap:8px;margin-right:0}#gtop .ib{background:transparent!important;border:0!important;box-shadow:none!important;width:42px;height:42px;color:var(--tx,#0F172A);filter:drop-shadow(0 0 4px var(--bg,#F4F6FB))}#gtop .ib svg{width:26px;height:26px}
+#s-home .top .ib{display:none!important}
+.scr>.in{padding-top:62px!important}.wtop{top:50px!important}#s-speaking{padding-top:50px}
+@media(min-width:900px){#gtop .gl{display:none}#gtop{justify-content:flex-end;padding-right:26px}}
+html.guest #gtop .gr{display:none}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}
@@ -328,4 +336,4 @@ input::selection,textarea::selection{background:#BFD4FF}
 <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
 </nav></div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ Back</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
-<script src="tts-bridge.js?v=1796897559" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="auth.js?v=1796897559"></script><script src="sync.js?v=1796897559"></script><script src="app.js?v=1796897559"></script><script src="admin.js?v=1796897559"></script><script src="extras.js?v=1796897559"></script></body></html>
+<script src="tts-bridge.js?v=1796897970" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="auth.js?v=1796897970"></script><script src="sync.js?v=1796897970"></script><script src="app.js?v=1796897970"></script><script src="admin.js?v=1796897970"></script><script src="extras.js?v=1796897970"></script></body></html>

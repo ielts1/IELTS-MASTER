@@ -7,7 +7,7 @@ var native=!!(window.Capacitor&&(Capacitor.isNativePlatform?Capacitor.isNativePl
 function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function s(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 var auth=null,gate=null;
-var BRIDGE='https://ielts1.github.io/IELTS-MASTER/google-bridge.html';
+var BRIDGE='https://ieltsmaster.github.io/google-bridge.html';
 window.IM_AI_PROXY='https://ielts-ai.sagarpaulsagar07.workers.dev';/* paste the Cloudflare Worker URL here (see worker/README-bn.md) */
 window.IMAI={on:function(){return !!window.IM_AI_PROXY},
  fetch:function(path,init){init=init||{};init.headers=init.headers||{};

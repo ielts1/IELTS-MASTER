@@ -1,6 +1,6 @@
 // IELTS Master - Gemini proxy (Cloudflare Worker).
 // Keeps the Gemini API key secret on the server. Only logged-in users (Firebase ID token) can use it.
-// Secrets/vars to set in Cloudflare: GEMINI_API_KEY (secret). Optional: ALLOW_ORIGIN (e.g. https://ielts1.github.io)
+// Secrets/vars to set in Cloudflare: GEMINI_API_KEY (secret). Optional: ALLOW_ORIGIN (e.g. https://ieltsmaster.github.io)
 const PROJECT = 'ielts-master-858b2';
 const JWK_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 let jwkCache = null, jwkAt = 0;

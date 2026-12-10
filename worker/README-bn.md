@@ -5,7 +5,7 @@
 3. Edit code চাপুন, সব মুছে `worker/gemini-proxy.js` এর পুরো লেখা পেস্ট করুন → Deploy।
 4. Settings → Variables and Secrets → Add:
    - Type **Secret**, নাম `GEMINI_API_KEY`, মান = আপনার Gemini API key।
-   - (ঐচ্ছিক) Type Text, নাম `ALLOW_ORIGIN`, মান `https://ielts1.github.io`
+   - (ঐচ্ছিক) Type Text, নাম `ALLOW_ORIGIN`, মান `https://ieltsmaster.github.io`
 5. Worker এর লিংকটা (https://ielts-ai.XXXX.workers.dev) আমাকে পাঠান। আমি অ্যাপে বসিয়ে দেব।
 
 ## ব্যাকআপ AI (Groq / OpenRouter / Cerebras)

@@ -49,10 +49,15 @@ function gl(keys){if(need()){window.__blk=1;return true}for(var i=0;i<(keys||[])
 function gf(k){if(feat(k)){window.__blk=1;return true}return false}
 function ghide(k){return !!(window.IMGate&&IMGate.hidden(k))}
 function glock(k){return !!(window.IMGate&&IMGate.locked(k))}
-function hideFeats(){var T=[['#hxrc','f:recent'],['#rcb','f:recent'],['#s-practice .mod .mr:nth-child(4)','f:speaking']];T.forEach(function(x){var e=$(x[0]);if(e)e.style.display=ghide(x[1])?'none':''});
- var M={'Spelling Master':'f:spelling','Paraphrasing':'f:para','Sentence Structures':'f:struct'};$$('#s-learn .lcard').forEach(function(c){var k=M[c.dataset.n];if(k)c.style.display=ghide(k)?'none':''});
+function lockUI(){function pm(e,k,on,off){if(e)e.textContent=glock(k)?'🔒 PRIME':off}
+ var pb=$('#s-practice .mod .mr:nth-child(4) .pst');if(pb){pb.textContent=glock('f:speaking')?'🔒 PRIME':'Start';pb.classList.toggle('pmb',glock('f:speaking'))}
+ var lb=$('#s-learn .lhero button');if(lb){lb.textContent=glock('f:learnspeaking')?'🔒 PRIME':'Get started';lb.classList.toggle('pmb',glock('f:learnspeaking'))}
+ var M={'Paraphrasing':'f:para','Sentence Structures':'f:struct'};$$('#s-learn .lcard').forEach(function(c){var k=M[c.dataset.n];if(!k)return;var b=$('.lbd b',c),m=$('.pm',c);if(glock(k)&&!m){var e=document.createElement('em');e.className='pm';e.textContent='🔒 PRIME';b.appendChild(e)}if(!glock(k)&&m)m.remove()});
+ pm($('#hxrc em'),'f:recent','›');pm($('#rcb em'),'f:recent','›')}
+function hideFeats(){lockUI();var T=[['#hxrc','f:recent'],['#rcb','f:recent'],['#s-practice .mod .mr:nth-child(4)','f:speaking']];T.forEach(function(x){var e=$(x[0]);if(e)e.style.display=ghide(x[1])?'none':''});
+ var M={'Paraphrasing':'f:para','Sentence Structures':'f:struct'};$$('#s-learn .lcard').forEach(function(c){var k=M[c.dataset.n];if(k)c.style.display=ghide(k)?'none':''});
  var lh=$('#s-learn .lhero');if(lh)lh.style.display=ghide('f:learnspeaking')?'none':'';
- var Q={'Structures':'f:struct','Spelling':'f:spelling','Paraphrasing':'f:para'};$$('#s-home .hxt').forEach(function(c){var k=Q[(c.textContent||'').trim().replace(/^\S+\s*/,'')]||Q[(c.textContent||'').trim()];if(k)c.style.display=ghide(k)?'none':''});
+ var Q={'Structures':'f:struct','Paraphrasing':'f:para'};$$('#s-home .hxt').forEach(function(c){var k=Q[(c.textContent||'').trim().replace(/^\S+\s*/,'')]||Q[(c.textContent||'').trim()];if(k)c.style.display=ghide(k)?'none':''});
  $$('#s-home .rec>*').forEach(function(c){if(/Learn Speaking/.test(c.textContent))c.style.display=ghide('f:learnspeaking')?'none':''})}
 $$('nav .tab').forEach(function(t){if(/History/.test(t.textContent))t.lastChild.textContent='My Results'});
 $$('nav .tab').forEach(function(t,k){t.onclick=function(){stack=[];show(ORDER[k],false)}});
@@ -94,6 +99,8 @@ function aiWizard(done){
  $('#aio',o).onclick=function(){window.open('https://aistudio.google.com/apikey','_blank')};
 }
 function rHome(){
+ var s0=$('#s-home'),in0=$('.in',s0);if(in0&&!$('.brand',s0)){var br=document.createElement('div');br.className='brand';br.innerHTML='<img src="icons/logo-mark.png" alt=""><span>IELTS Master</span>';in0.insertBefore(br,in0.firstChild)}
+ var gb=$('#gbn',s0);if(window.IMGuest){if(!gb){gb=document.createElement('div');gb.id='gbn';gb.innerHTML='<b>Sign in first to use IELTS Master</b><span>You can look around everything. To take tests, practise Writing &amp; Speaking and save your results, please sign in or create a free account.</span><button class="btn" type="button">Sign in / Sign up</button>';$('.brand',s0).after(gb);$('button',gb).onclick=function(){IMAuth.login()}}}else if(gb)gb.remove();
  var s=$('#s-home'),b=$$('.band .bx b',s),tg=LS.get('target',7);b[0].textContent=tg.toFixed(1);var o=avg();b[1].textContent=o?o.toFixed(1):'—';
  var h=$('.hint',s);if(h)h.style.display='none';
  var g=LS.get('goal',90),sm=$$('.two .sm',s),st=studyToday();$('b',sm[0]).textContent=hm(st)+' / '+hm(g);$('.pb i',sm[0]).style.width=Math.min(100,st/g*100)+'%';
@@ -174,7 +181,7 @@ function rReading(){
  var full=rtab==='full';
  var G=window.IMGate||{hidden:function(){return false},locked:function(){return false},isPrimeOnly:function(){return false}};
  var cards=(full?F.slice().reverse():S.slice()).filter(function(t){return !G.hidden((full?'full-test-':'test-')+('0'+t.n).slice(-2)+'.html')}).map(function(t){var nn=('0'+t.n).slice(-2),f=(full?'full-test-':'test-')+nn+'.html',bb=bestOf(f),lk=G.locked(f),img='reading/cards/'+(full?'full/full-test-':'single/test-')+nn+'.jpg';
-  return '<div class="rcard" data-f="'+f+'" data-t="'+(full?'Full Test '+t.n:'Single Test '+t.n)+'"><div class="rimg" style="background-image:url('+img+')"><span class="rbd">'+(G.isPrimeOnly&&G.isPrimeOnly(f)?(lk?'🔒 PRIME':'⭐ PRIME · Unlocked'):'FREE')+'</span>'+(bb?'<span class="rbb">Band '+bb.toFixed(1)+'</span>':'')+'</div><div class="rbody"><h3>'+(full?'Full Test ':'Test ')+nn+'</h3>'+(full?'<span class="rhot">🔥 RECENT EXAM TEST</span><div class="rtm">📖 Academic · Reading · 3 Passages<br>⏱ 60 min · 📅 '+esc(t.d)+'</div>':'<div class="rtt">'+esc(t.t||'')+'</div><div class="rtm">📖 Academic · Reading<br>📅 '+esc(t.d)+'</div>')+'<button class="btn f" type="button">'+(full?'Start Full Test →':'Start Test →')+'</button></div></div>'}).join('');
+  return '<div class="rcard" data-f="'+f+'" data-t="'+(full?'Full Test '+t.n:'Single Test '+t.n)+'"><div class="rimg" style="background-image:url('+img+')"><span class="rbd">'+(G.isPrimeOnly&&G.isPrimeOnly(f)?(lk?'🔒 PRIME':'⭐ PRIME · Unlocked'):'FREE')+'</span>'+(bb?'<span class="rbb">Band '+bb.toFixed(1)+'</span>':'')+'</div><div class="rbody"><h3>'+(full?'Full Test ':'Test ')+nn+'</h3>'+(full?'<span class="rhot">🔥 RECENT EXAM TEST</span><div class="rtm">📖 Academic · Reading · 3 Passages<br>⏱ 60 min · 📅 '+esc(t.d)+'</div>':'<div class="rtt">'+esc(t.t||'')+'</div><div class="rtm">📖 Academic · Reading<br>📅 '+esc(t.d)+'</div>')+'<button class="btn f'+(lk?' pmb':'')+'" type="button">'+(lk?'🔒 PRIME':full?'Start Full Test →':'Start Test →')+'</button></div></div>'}).join('');
  s.innerHTML='<div class="in wide">'+head('Reading',(full?'🏆 Recent Exam Full Tests':'🔥 Recent Exam Passages')+' · '+bn(full?F.length:S.length))+'<div class="chips"><div class="chip'+(full?' on':'')+'" data-t="full">Full Test '+bn(F.length)+'</div><div class="chip'+(!full?' on':'')+'" data-t="single">Single Test '+bn(S.length)+'</div></div><div class="rgrid">'+cards+'</div></div>';
  wireBack(s);$$('.chip',s).forEach(function(c){c.onclick=function(){rtab=c.dataset.t;rReading()}});
  $$('.rcard',s).forEach(function(r){r.onclick=function(){if(window.IMGate&&IMGate.locked(r.dataset.f)){toast('This is for Prime users');IMExtras.prime();return}openTest(r.dataset.f,r.dataset.t)}});
@@ -237,7 +244,7 @@ function rWritingHome(){
   var cats=['All'].concat(wmode==='1'?T1:wmode==='2'?T2:T1.concat(T2));if(cats.indexOf(wcat)<0)wcat='All';
   var L=M.filter(function(m){if(wmode==='1'&&!m.a||wmode==='2'&&!m.b)return false;if(wcat==='All')return true;return wmode==='1'?m.a.ty===wcat:wmode==='2'?m.b.ty===wcat:((m.a&&m.a.ty===wcat)||(m.b&&m.b.ty===wcat))});
   function band(m){var r=H.filter(function(h){return h.band&&(h.wid==='1_'+m.i1||h.wid==='2_'+m.i2)}).map(function(h){return h.band});return r.length?Math.max.apply(0,r):0}
-  s.innerHTML='<div class="in">'+head('Writing',bn(L.length)+' tests')+'<div class="rcb" id="rcb"><i>📝</i><div><b>Recent Exam Writing</b><span>100 real exam questions with model answers and vocabulary</span></div><em>›</em></div><div class="chips wseg">'+[['both','Task 1 + Task 2'],['1','Task 1'],['2','Task 2']].map(function(c){return '<div class="chip'+(wmode===c[0]?' on':'')+'" data-m="'+c[0]+'">'+c[1]+'</div>'}).join('')+'</div><div class="chips wcat">'+cats.map(function(c){return '<div class="chip'+(c===wcat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div><div class="wgrid">'+L.map(function(m){var bd=band(m),nm=m.n.replace('Cambridge ','Cam ').replace(' Test ',' · Test ');var tg=(wmode!=='2'&&m.a?'T1 '+m.a.ty:'')+(wmode==='both'?' · ':'')+(wmode!=='1'&&m.b?'T2 '+m.b.ty:'');return '<div class="wcd" data-n="'+esc(m.n)+'"><i>✍️</i><div><b>'+esc(nm)+'</b><span>'+esc(tg)+'</span></div>'+(bd?'<em>'+bd.toFixed(1)+'</em>':glock('rw:'+x.n)?'<em class="pm">🔒 PRIME</em>':'')+'</div>'}).join('')+'</div></div>';
+  s.innerHTML='<div class="in">'+head('Writing',bn(L.length)+' tests')+'<div class="rcb" id="rcb"><i>📝</i><div><b>Recent Exam Writing</b><span>100 real exam questions with model answers and vocabulary</span></div><em>›</em></div><div class="chips wseg">'+[['both','Task 1 + Task 2'],['1','Task 1'],['2','Task 2']].map(function(c){return '<div class="chip'+(wmode===c[0]?' on':'')+'" data-m="'+c[0]+'">'+c[1]+'</div>'}).join('')+'</div><div class="chips wcat">'+cats.map(function(c){return '<div class="chip'+(c===wcat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div><div class="wgrid">'+L.map(function(m){var bd=band(m),nm=m.n.replace('Cambridge ','Cam ').replace(' Test ',' · Test ');var tg=(wmode!=='2'&&m.a?'T1 '+m.a.ty:'')+(wmode==='both'?' · ':'')+(wmode!=='1'&&m.b?'T2 '+m.b.ty:'');return '<div class="wcd" data-n="'+esc(m.n)+'"><i>✍️</i><div><b>'+esc(nm)+'</b><span>'+esc(tg)+'</span></div>'+(bd?'<em>'+bd.toFixed(1)+'</em>':glock('wt:'+m.n)?'<em class="pm">🔒 PRIME</em>':'')+'</div>'}).join('')+'</div></div>';
   wireBack(s);$('#rcb',s).onclick=function(){sub(rRecentList,2)};try{hideFeats()}catch(e){}
   $$('.wseg .chip',s).forEach(function(c){c.onclick=function(){wmode=c.dataset.m;wcat='All';rWritingHome()}});
   $$('.wcat .chip',s).forEach(function(c){c.onclick=function(){wcat=c.dataset.c;rWritingHome()}});
@@ -377,7 +384,7 @@ function rLessons(k){
    var rows=g.intro.map(function(i,j){return {n:j+1,t:D[i].t,sub:'',i:i}}).concat(Object.keys(g.G).sort().map(function(n,j){var ix=g.G[n],dn=ix.filter(function(i){return done[i]}).length;return {n:j+3,t:'Step '+n,sub:D[ix[0]].t.replace(/^Step \d · /,'')+' · '+ix.length+' parts'+(dn?' · '+dn+' done':''),g:n}}));
    s.innerHTML='<div class="in">'+head(c.title,'10 lessons · '+bn(nd)+' done')+'<div class="cd mod">'+rows.map(function(r){return '<div class="mr" '+(r.g?'data-g="'+r.g+'"':'data-i="'+r.i+'"')+'><div class="ic" style="background:var(--pl);color:var(--pr);font-weight:800;font-size:14px">'+bn(r.n)+'</div><div class="ct"><b>'+esc(r.t)+'</b>'+(r.sub?'<span>'+esc(r.sub)+'</span>':'')+'</div><div class="sc"><span>'+(r.i!=null&&done[r.i]?'✓':'›')+'</span></div></div>'}).join('')+'</div></div>';
    wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){if(r.dataset.g){var n=r.dataset.g;sub(function(){rParaStep(n)},1)}else{var i=+r.dataset.i;sub(function(){rLesson(k,i)},1)}}});return}
-  s.innerHTML='<div class="in">'+head(c.title,bn(D.length)+' lessons · '+bn(Object.keys(done).length)+' done')+'<div class="cd mod">'+D.map(function(x,i){return '<div class="mr" data-i="'+i+'"><div class="ct"><b>'+esc(ltitle(x,i))+'</b></div><div class="sc"><span>'+(done[i]?'✓':'›')+'</span></div></div>'}).join('')+'</div></div>';
+  s.innerHTML='<div class="in">'+head(c.title,bn(D.length)+' lessons · '+bn(Object.keys(done).length)+' done')+'<div class="cd mod">'+D.map(function(x,i){if(ghide(k+':'+i))return '';return '<div class="mr" data-i="'+i+'"><div class="ct"><b>'+esc(ltitle(x,i))+'</b></div><div class="sc"><span>'+(glock(k+':'+i)?'<em class="pm">🔒 PRIME</em>':done[i]?'✓':'›')+'</span></div></div>'}).join('')+'</div></div>';
   wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var i=+r.dataset.i;sub(function(){rLesson(k,i)},1)}});
  }).catch(function(e){toast(e.message)});
 }
@@ -390,7 +397,7 @@ function rParaStep(n){
  }).catch(function(e){toast(e.message)});
 }
 function rLesson(k,i){
- if(gl(k==='para'?['f:para','para:'+i]:[]))return;
+ if(gl(k==='para'?['f:para','para:'+i]:['f:struct',k+':'+i]))return;
  var c=LCFG[k],s=$('#s-sub');
  loadJS(c.data).then(function(D){var x=D[i],txt=typeof x==='string'?x:x.x,done=LS.get('done_'+k,{}),tab='learn';
   function paint(){
@@ -413,7 +420,7 @@ function speak(t){
  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}
 }
 function rSpelling(){
- if(gl(['f:spelling']))return;
+ if(gl([]))return;
  var s=$('#s-sub');
  loadJS('spell').then(function(W){
   var m=LS.get('spmast',{}),mc=Object.keys(m).length;

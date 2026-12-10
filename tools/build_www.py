@@ -156,6 +156,12 @@ nav::before{content:"IELTS Master"!important;left:0!important;right:0;top:14px!i
 .stc b{font-size:16px}.stc span{font-size:12.5px;color:var(--tx);line-height:1.35;flex:1}.stc em{font-style:normal;font-size:11.5px;color:var(--mu);font-weight:700;margin-top:4px}
 @media(min-width:900px){.stg{grid-template-columns:repeat(4,1fr)}}
 .rgrid .wcd em.pm{background:#FEF3C7;color:#92400E;font-size:10.5px;font-weight:800;border-radius:7px;padding:3px 6px;font-style:normal}
+em.pm{font-style:normal;background:#FEF3C7;color:#92400E;font-size:10.5px;font-weight:800;border-radius:7px;padding:3px 7px;margin-left:6px;white-space:nowrap}
+.btn.pmb,.pst.pmb{background:linear-gradient(135deg,#F59E0B,#D97706)!important;color:#fff!important;border:0!important;letter-spacing:.03em}
+.hxrcard em,.rcb em{white-space:nowrap}
+#s-home .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;margin:2px 0 12px;color:var(--tx)}#s-home .brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 2px 8px rgba(15,23,42,.15)}
+#gbn{background:linear-gradient(135deg,#1D4ED8,#7C3AED);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 8px 22px rgba(37,99,235,.28)}#gbn b{display:block;font-size:20px;line-height:1.25;margin-bottom:6px}#gbn span{display:block;font-size:14px;line-height:1.5;opacity:.95;margin-bottom:12px}#gbn .btn{background:#fff;color:#1D4ED8;border:0;border-radius:13px;padding:12px 20px;font-weight:800;font-size:15px}
+@media(min-width:900px){#s-home .brand{display:none}}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}

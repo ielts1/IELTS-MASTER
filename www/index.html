@@ -186,6 +186,21 @@ nav::before{content:"IELTS Master";position:absolute;left:22px;top:26px;font-siz
 .rcb,.hxrcard{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#B45309,#F59E0B);color:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;margin-bottom:10px}
 .rcb i,.hxrcard i{font-style:normal;font-size:26px}.rcb div,.hxrcard div{flex:1;min-width:0}.rcb b,.hxrcard b{display:block;font-size:15px}.rcb span,.hxrcard span{font-size:12px;opacity:.95;color:#fff}.rcb em,.hxrcard em{font-style:normal;font-size:22px}
 .rgrid .wcd i{font-size:15px;font-weight:800;color:#fff}
+#s-practice .cd.mod{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:none;border:0;box-shadow:none;padding:0}
+#s-practice .mod .mr{position:relative;overflow:hidden;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 12px 14px;border-radius:20px;background:var(--cd);border:1px solid var(--ln);box-shadow:0 4px 14px rgba(15,23,42,.06)}
+#s-practice .mod .mr::before{content:"";position:absolute;left:0;right:0;top:0;height:72px;background:var(--g,#DBEAFE);opacity:.9}
+#s-practice .mod .mr .ic{position:relative;width:54px;height:54px;border-radius:18px;margin-bottom:2px;box-shadow:0 4px 10px rgba(15,23,42,.1)}
+#s-practice .mod .mr .ic svg{width:28px;height:28px}
+#s-practice .mod .mr .ct{position:relative;flex:1}#s-practice .mod .mr .ct b{font-size:17px}#s-practice .mod .mr .ct span{display:block;font-size:12px;margin-top:3px}
+#s-practice .mod .mr .sc{display:none}
+#s-practice .mod .mr .pst{position:relative;width:100%;margin-top:6px;border-radius:12px;padding:10px;font-size:14px;font-weight:700;background:var(--c,#2563EB);box-shadow:0 4px 10px rgba(15,23,42,.15)}
+#s-practice .mod .mr:nth-child(1){--c:#0F766E;--g:#CCFBF1}#s-practice .mod .mr:nth-child(2){--c:#2563EB;--g:#DBEAFE}#s-practice .mod .mr:nth-child(3){--c:#B45309;--g:#FEF3C7}#s-practice .mod .mr:nth-child(4){--c:#BE185D;--g:#FCE7F3}
+@media(min-width:900px){#s-practice .cd.mod{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:900px){
+nav{width:150px!important;padding:96px 10px 20px!important}
+nav::before{content:"IELTS Master"!important;left:0!important;right:0;top:14px!important;text-align:center;font-size:15px!important;padding-top:48px;background:url(icons/logo-mark.png) no-repeat top center/42px 42px}
+.tab{gap:9px!important;font-size:13px!important;padding:10px 10px!important}.tab svg{width:18px!important;height:18px!important}
+.scr{margin-left:150px!important}}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}
@@ -300,4 +315,4 @@ input::selection,textarea::selection{background:#BFD4FF}
 <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg>Settings</div>
 </nav></div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ Back</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
-<script src="tts-bridge.js?v=1796878893" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="auth.js?v=1796878893"></script><script src="sync.js?v=1796878893"></script><script src="app.js?v=1796878893"></script><script src="admin.js?v=1796878893"></script><script src="extras.js?v=1796878893"></script></body></html>
+<script src="tts-bridge.js?v=1796879509" onerror="this.remove()"></script><script src="reading/data/single.js"></script><script src="reading/data/full.js"></script><script src="listening/tests.js"></script><script src="auth.js?v=1796879509"></script><script src="sync.js?v=1796879509"></script><script src="app.js?v=1796879509"></script><script src="admin.js?v=1796879509"></script><script src="extras.js?v=1796879509"></script></body></html>

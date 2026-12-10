@@ -131,7 +131,7 @@ function homeExtra(s,tg,o){
 function goMod(m){if(m==='Reading')sub(rReading,2);else if(m==='Listening')sub(rListening,2);else if(m==='Writing')sub(rWritingHome,2);else show('speaking',true,rSpeaking,2)}
 
 /* ---------- practice ---------- */
-(function(){var s=$('#s-practice');$$('.mod .mr',s).forEach(function(r,i){r.onclick=function(){goMod(['Listening','Reading','Writing','Speaking'][i])}});
+(function(){var s=$('#s-practice');$$('.mod .mr',s).forEach(function(r,i){if(!$('.pst',r)){var b=document.createElement('button');b.type='button';b.className='btn f pst';b.textContent='Start';r.appendChild(b)}r.onclick=function(){goMod(['Listening','Reading','Writing','Speaking'][i])}});
  $('.mock .btn',s).onclick=function(){toast('Full Mock Test coming soon – for now take the four modules separately')};
  var cd=$$('.cd',s).filter(function(c){return /AI partner/.test(c.textContent)})[0];if(cd)cd.onclick=function(){show('speaking',true,rSpeaking,2)};
  $$('.chip',s).forEach(function(c){c.onclick=function(){$$('.chip',s).forEach(function(x){x.classList.remove('on')});c.classList.add('on')}})})();

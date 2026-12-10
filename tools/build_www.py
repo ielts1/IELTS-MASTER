@@ -149,6 +149,7 @@ nav{width:150px!important;padding:96px 10px 20px!important}
 nav::before{content:"IELTS Master"!important;left:0!important;right:0;top:14px!important;text-align:center;font-size:15px!important;padding-top:48px;background:url(icons/logo-mark.png) no-repeat top center/42px 42px}
 .tab{gap:9px!important;font-size:13px!important;padding:10px 10px!important}.tab svg{width:18px!important;height:18px!important}
 .scr{margin-left:150px!important}}
+#s-practice .chips{display:none!important}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}

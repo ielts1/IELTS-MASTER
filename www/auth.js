@@ -20,7 +20,7 @@ window.IMAI={on:function(){return !!window.IM_AI_PROXY},
   if(window.IM_AI_PROXY){var a=window.IMAuth&&IMAuth.token?IMAuth.token():Promise.resolve(null);
    return a.then(function(tk){if(!tk)return new Response(JSON.stringify({error:{message:'Please log in (unauthorized)'}}),{status:401});init.headers.authorization='Bearer '+tk;return fetch(window.IM_AI_PROXY.replace(/\/$/,'')+'/v1beta/'+path,init)})}
   var k=g('ielts_gkey')||'';init.headers['x-goog-api-key']=k;return fetch('https://generativelanguage.googleapis.com/v1beta/'+path,init)}};
-window.IMAuth={token:function(){var u=auth&&auth.currentUser;return u?u.getIdToken():Promise.resolve(null)},user:function(){return auth&&auth.currentUser||null},email:function(){return g('im_auth_email')||''},logout:function(){var d=function(){s('im_auth_uid',null);s('im_auth_email',null);location.reload()};if(auth)auth.signOut().then(d,d);else d()}};
+window.IMAuth={login:function(){mode='in';render()},token:function(){var u=auth&&auth.currentUser;return u?u.getIdToken():Promise.resolve(null)},user:function(){return auth&&auth.currentUser||null},email:function(){return g('im_auth_email')||''},logout:function(){var d=function(){s('im_auth_uid',null);s('im_auth_email',null);location.reload()};if(auth)auth.signOut().then(d,d);else d()}};
 
 var css=document.createElement('style');css.textContent='#authgate{position:fixed;inset:0;z-index:999;overflow:auto;background:linear-gradient(180deg,#E9F0FF 0%,#F5F8FE 38%,#F6F9FF 100%);color:#0F172A;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent}'+
 '#authgate:before{content:"";position:fixed;right:-90px;top:-60px;width:300px;height:300px;border-radius:50%;background:rgba(37,99,235,.07)}'+
@@ -35,6 +35,8 @@ var css=document.createElement('style');css.textContent='#authgate{position:fixe
 '#authgate .pb{width:100%;height:54px;border:0;border-radius:13px;background:linear-gradient(180deg,#3B82F6,#2563EB);color:#fff;font-size:17px;font-weight:700;margin-top:16px;box-shadow:0 8px 18px rgba(37,99,235,.28);display:flex;align-items:center;justify-content:center;gap:8px}#authgate .pb:disabled{opacity:.6}'+
 '#authgate .or{display:flex;align-items:center;gap:12px;color:#94A3B8;font-size:14px;margin:18px 0 14px}#authgate .or:before,#authgate .or:after{content:"";flex:1;height:1px;background:#E2E8F0}'+
 '#authgate .gb{width:100%;height:52px;border:1.5px solid #E2E8F0;border-radius:13px;background:#fff;color:#0F172A;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}'+
+'#authgate #axc{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.15);font-size:18px;color:#334155}'+
+'#gsi{display:block;position:fixed;right:14px;top:max(12px,env(safe-area-inset-top));z-index:60;background:#2563EB;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(37,99,235,.35);font-family:inherit}html.guest #imbell,html.guest .av{display:none!important}'+
 '#authgate .er{color:#DC2626;font-size:13.5px;margin:10px 0 0;min-height:4px;line-height:1.5}'+
 '#authgate .sw{margin:22px 0 0;font-size:15.5px;color:#475569}#authgate .sw button{background:none;border:0;color:#2563EB;font-weight:800;font-size:15.5px;padding:0 0 0 4px}'+
 '#authgate .ft{margin:30px 0 0;font-size:13px;color:#64748B;line-height:1.6}'+
@@ -57,6 +59,7 @@ function render(){
  (rs?'':'<div class="or">or continue with</div><button type="button" class="gb" id="ag">'+GG+' Continue with Google</button>')+
  '</form>'+(rs?'<p class="sw"><button type="button" id="al">← Back to Sign In</button></p>':'<p class="sw">'+(up?'Already have an account?':"Don't have an account?")+'<button type="button" id="al">'+(up?'Sign In':'Sign Up')+'</button></p>')+
  '<p class="ft">Signing in saves your test scores &amp; progress to the cloud.<br>Official IELTS Practice Platform • IELTS Master</p></div>';
+ if(window.IMGuest&&!gate.querySelector('#axc')){var xb=document.createElement('button');xb.type='button';xb.id='axc';xb.textContent='✕';xb.setAttribute('aria-label','Close');xb.onclick=function(){gate.remove();gate=null};gate.querySelector('.ac').appendChild(xb)}
  var er=function(t,ok){var e=gate.querySelector('#aer');e.textContent=t;e.style.color=ok?'#16A34A':'#DC2626'};
  var busy=function(b){gate.querySelector('#ab').disabled=b};
  gate.querySelector('#al').onclick=function(){mode=(mode==='in')?'up':'in';render()};
@@ -76,7 +79,8 @@ function render(){
   p.catch(function(e){er(msg(e));busy(false)})};
 }
 
-function enter(u){
+function guestOn(){window.IMGuest=true;document.documentElement.classList.add('guest');if(!document.getElementById('gsi')){var b=document.createElement('button');b.id='gsi';b.type='button';b.textContent='Sign in';b.onclick=function(){window.IMAuth.login()};document.body.appendChild(b)}}
+function enter(u){window.IMGuest=false;document.documentElement.classList.remove('guest');var gs=document.getElementById('gsi');if(gs)gs.remove();
  s('im_auth_uid',u.uid);s('im_auth_email',u.email||'');
  var last=g('im_auth_last');
  if(last&&last!==u.uid){/* different person on same device: start with clean local data */
@@ -91,17 +95,17 @@ function loadSDK(){return new Promise(function(res,rej){var a=document.createEle
 window.addEventListener('imdeeplink',function(ev){try{var q=new URL(ev.detail).searchParams,t=q.get('idToken');var B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;if(B&&B.close)B.close().catch(function(){});if(!t||!auth)return;auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t)).catch(function(e){var x=gate&&gate.querySelector('#aer');if(x){x.textContent=msg(e)}})}catch(e){}});
 function start(){
  var known=g('im_auth_uid');
- if(!known)render();
+ if(!known){guestOn()}
 
  loadSDK().then(function(){
   firebase.initializeApp(CFG);auth=firebase.auth();
   auth.onAuthStateChanged(function(u){
    if(u){enter(u)}
-   else{s('im_auth_uid',null);render()}
+   else{s('im_auth_uid',null);guestOn()}
   });
  }).catch(function(e){try{console.log('AUTHERR',e&&e.message||e&&e.type||e)}catch(_){}
   if(known){if(gate){gate.remove();gate=null}}/* offline: let a previously logged-in user in */
-  else{gate.innerHTML='<div class="ac"><div class="box" style="text-align:center"><p class="s">Sign-in system failed to load. Turn on internet and retry.</p><button class="pb" onclick="location.reload()">Retry</button></div></div>'}
+  else if(gate){gate.innerHTML='<div class="ac"><div class="box" style="text-align:center"><p class="s">Sign-in system failed to load. Turn on internet and retry.</p><button class="pb" onclick="location.reload()">Retry</button></div></div>'}
  });
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);

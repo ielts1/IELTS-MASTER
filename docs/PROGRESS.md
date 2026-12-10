@@ -109,3 +109,9 @@ E. Check Cloudflare Worker backup AI deployed (user did)  [ ]
 F. Writing page: chart name removed, word count under textbox, thin line between chart and box [x done]
 G. "Recent Exam Writing" (~100 questions from user's Google Drive PDF "Writing PDF" folder; each: question, paragraphs, vocabulary): new option inside Writing + Home card "Recent Exam Writing" linking to list; each opens like Cambridge writing (question on top, textbox, submit AI feedback) + "Show Model Answer" button showing all model paragraphs first then all vocabulary. BLOCKED: Drive not reachable from this session; need the PDF attached in chat.  [ ]
 - G in progress: PDF converted (tools/bijoy.py SutonnyMJ->Unicode, tools/build_wr.py) -> www/data/wr.js (100 essays: n,t,q,p[],k[[en,bn,def?]]). DONE: Recent Exam Writing (list, editor, model answer+vocab, Home card, history reopen).
+
+## H. Guest mode + Prime/Hide for everything (done 2026-12-10)
+- auth.js: no login wall on first open. `window.IMGuest`, top-right "Sign in" pill (#gsi), `IMAuth.login()` opens the same login page with a ✕ close button.
+- app.js: `need()/feat()/gl()/gf()` guards. Guests can browse lists but tests, writing editors, lessons, speaking, vocab, spelling, learn-speaking ask to sign in (show() auto-goes back when a leaf is blocked).
+- Gate keys in config hidden/primeOnly: `f:recent f:para f:speaking f:learnspeaking f:struct f:spelling`, `para:<idx>`, `rw:<n>`, `wt:<name>` (+ existing reading file names). Vocabulary is never gated. "Idea Generate" does not exist in the app.
+- admin.js: Content tabs ⚙️ Features / Paraphrasing / Recent Writing / Writing টেস্ট with per-item লুকান + Prime, bulk buttons and "first N free, rest Prime".

@@ -150,11 +150,45 @@ function act(u,k){
 /* ================= content ================= */
 var CK=[['w1','Writing Task 1',['n','ty','ti','q'],['নাম (যেমন Cambridge 21 Test 1)','ধরন (Bar chart…)','বিষয়','প্রশ্ন']],['w2','Writing Task 2',['n','ty','ti','q'],['নাম','ধরন (Opinion…)','বিষয়','প্রশ্ন']],['vocab','Vocabulary',['w','p','m','e'],['শব্দ','উচ্চারণ (বাংলায়)','অর্থ','উদাহরণ বাক্য']]];
 var ckind='tests';
+var GK=[['g_feat','⚙️ Features'],['g_para','Paraphrasing'],['g_rw','Recent Writing'],['g_wt','Writing টেস্ট']];
+var FEAT=[['f:recent','📝 Recent Exam Writing'],['f:para','🔁 Paraphrasing (পুরো অংশ)'],['f:speaking','🎤 Speaking Practice'],['f:learnspeaking','🎓 Learn Speaking'],['f:struct','🧩 Sentence Structures'],['f:spelling','🔠 Spelling Master']];
+function cGate(cb,kind){
+ var NOTE={g_feat:'পুরো ফিচার Prime বা লুকানো করুন। (Vocabulary সবসময় ফ্রি থাকে।)',g_para:'প্রতিটা Paraphrasing লেসন আলাদা করে ফ্রি / Prime / লুকানো করুন। যেমন প্রথম কয়েকটা ফ্রি রেখে বাকি Prime।',g_rw:'প্রতিটা Recent Exam Writing প্রশ্ন আলাদা করে ফ্রি / Prime / লুকানো করুন।',g_wt:'প্রতিটা Writing টেস্ট (Cambridge) আলাদা করে ফ্রি / Prime / লুকানো করুন।'};
+ function go(groups){cKeys(cb,NOTE[kind],groups,kind!=='g_feat')}
+ if(kind==='g_feat')return go([{h:'ফিচার',items:FEAT.map(function(x){return {f:x[0],t:x[1],s:x[0]}})}]);
+ if(kind==='g_para')return loadData('para').then(function(D){go([{h:'Paraphrasing লেসন',items:D.map(function(x,i){return {f:'para:'+i,t:(i+1)+'. '+x.t,s:'para:'+i}})}])});
+ if(kind==='g_rw')return loadData('wr').then(function(D){go([{h:'Recent Exam Writing',items:D.map(function(x){return {f:'rw:'+x.n,t:x.n+'. '+x.t,s:'rw:'+x.n}})}])});
+ Promise.all([loadData('w1'),loadData('w2')]).then(function(r){var seen={},L=[];r[0].concat(r[1]).forEach(function(x){var n=x.n;if(n&&!seen[n]){seen[n]=1;L.push({f:'wt:'+n,t:n,s:'Writing'})}});go([{h:'Writing টেস্ট',items:L}])})}
+function cKeys(cb,note,groups,withRest){
+ var hid=((window.IMCfg||{}).hidden||[]).slice(),po=((window.IMCfg||{}).primeOnly||[]).slice(),all=[],timer=null,nfree=5;
+ groups.forEach(function(g){all=all.concat(g.items)});
+ function has(a,k){return a.indexOf(k)>=0}
+ function put(a,k,on){var i=a.indexOf(k);if(on&&i<0)a.push(k);if(!on&&i>=0)a.splice(i,1)}
+ function persist(){window.IMCfg.hidden=hid.slice();window.IMCfg.primeOnly=po.slice();CFG=window.IMCfg;clearTimeout(timer);timer=setTimeout(function(){saveCfg({hidden:hid.slice(),primeOnly:po.slice()},'সেভ হয়েছে');log('gate visibility')},400)}
+ function row(x){var h=has(hid,x.f),p=has(po,x.f);return '<div class="adrow"><div class="nm"><b>'+esc(x.t)+(h?'<span class="adbg r">লুকানো</span>':'')+(p?'<span class="adbg g">PRIME</span>':'')+'</b><span>'+esc(x.s||'')+'</span></div><button type="button" class="adbtn" data-h="'+esc(x.f)+'" style="padding:8px 10px">'+(h?'দেখান':'লুকান')+'</button><button type="button" class="adbtn" data-p="'+esc(x.f)+'" style="padding:8px 10px">'+(p?'ফ্রি করুন':'⭐ Prime')+'</button></div>'}
+ function draw(){
+  cb.innerHTML='<div class="adn" style="margin:0 2px 8px">'+note+'</div>'+
+  '<div class="adh" style="margin-top:0">⚡ একসাথে সব</div><div class="cd"><div class="adg"><button type="button" data-b="pall">⭐ সব Prime</button><button type="button" data-b="fall">🆓 সব ফ্রি</button><button type="button" data-b="hall">🙈 সব লুকান</button><button type="button" data-b="sall">👁️ সব দেখান</button></div>'+
+  (withRest?'<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><span class="adn" style="margin:0">প্রথম</span><input class="ki" id="nfree" type="number" min="0" value="'+nfree+'" style="width:80px;text-align:center"><span class="adn" style="margin:0">টা ফ্রি, বাকি সব Prime</span><button type="button" class="adbtn p" data-b="rest" style="padding:10px 12px">করুন</button></div>':'')+
+  '<div class="adn" style="margin-top:8px">এখন: Prime '+H.bn(all.filter(function(x){return has(po,x.f)}).length)+'টি · লুকানো '+H.bn(all.filter(function(x){return has(hid,x.f)}).length)+'টি · মোট '+H.bn(all.length)+'টি</div></div>'+
+  groups.map(function(g){return '<div class="adh">'+esc(g.h)+' <small>'+H.bn(g.items.length)+'</small></div><div class="cd">'+g.items.map(row).join('')+'</div>'}).join('');
+  $$('[data-h]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var k=bt.dataset.h;put(hid,k,!has(hid,k));persist();draw()}});
+  $$('[data-p]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var k=bt.dataset.p;put(po,k,!has(po,k));persist();draw()}});
+  $$('[data-b]',cb).forEach(function(bt){bt.onclick=function(){if(!guard())return;var m=bt.dataset.b;
+   if(m==='pall')all.forEach(function(x){put(po,x.f,true)});
+   else if(m==='fall')all.forEach(function(x){put(po,x.f,false)});
+   else if(m==='hall')all.forEach(function(x){put(hid,x.f,true)});
+   else if(m==='sall')all.forEach(function(x){put(hid,x.f,false)});
+   else if(m==='rest'){var n=Math.max(0,parseInt(($('#nfree',cb)||{}).value,10)||0);nfree=n;all.forEach(function(x,i){put(po,x.f,i>=n)})}
+   persist();draw();H.toast('হয়ে গেছে')}});
+ }
+ draw()}
 function loadData(n){return new Promise(function(res){if(window['D_'+n])return res(window['D_'+n]);var s=document.createElement('script');s.src='data/'+n+'.js';s.onload=function(){res(window['D_'+n]||[])};s.onerror=function(){res([])};document.head.appendChild(s)})}
 function rContent(b){
- b.innerHTML='<div class="adt" id="ck"><button type="button" data-k="tests"'+(ckind==='tests'?' class="on"':'')+'>Reading টেস্ট</button>'+CK.map(function(c){return '<button type="button" data-k="'+c[0]+'"'+(ckind===c[0]?' class="on"':'')+'>'+c[1]+'</button>'}).join('')+'</div><div id="cb">'+sk()+'</div>';
+ b.innerHTML='<div class="adt" id="ck"><button type="button" data-k="tests"'+(ckind==='tests'?' class="on"':'')+'>Reading টেস্ট</button>'+GK.map(function(c){return '<button type="button" data-k="'+c[0]+'"'+(ckind===c[0]?' class="on"':'')+'>'+c[1]+'</button>'}).join('')+CK.map(function(c){return '<button type="button" data-k="'+c[0]+'"'+(ckind===c[0]?' class="on"':'')+'>'+c[1]+'</button>'}).join('')+'</div><div id="cb">'+sk()+'</div>';
  $$('#ck button',b).forEach(function(x){x.onclick=function(){ckind=x.dataset.k;rContent(b)}});
  var cb=$('#cb',b);if(ckind==='tests')return cTests(cb);
+ if(ckind.indexOf('g_')===0)return cGate(cb,ckind);
  var c=CK.filter(function(z){return z[0]===ckind})[0];
  Promise.all([loadData(c[0]),db.collection('content').doc(c[0]).get()]).then(function(r){
   var base=r[0],doc=r[1].exists?r[1].data():{},add=doc.add||[],hide=doc.hide||[];

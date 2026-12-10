@@ -36,11 +36,24 @@ function show(id,push,fn,tab,keep){
  $('nav').style.display=NOTAB.indexOf(id)>=0?'none':'';
  var y=keep?window.scrollY:0;
  if(!keep)window.scrollTo(0,0);
- if(fn)fn();else render(id);
+ window.__blk=0;if(fn)fn();else render(id);
+ if(window.__blk){window.__blk=0;back();return}try{hideFeats()}catch(e){}
  if(keep){window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y)})}
 }
 function back(){var p=stack.pop();if(!p)p={id:'home',fn:null,tab:0};show(p.id,false,p.fn,p.tab)}
 function sub(fn,tab){show('sub',true,fn,tab)}
+/* guest + Prime/hidden gating */
+function need(){if(window.IMGuest){window.IMAuth&&IMAuth.login&&IMAuth.login();return true}return false}
+function feat(k){var G=window.IMGate;if(!G)return false;if(G.hidden(k)){toast('Not available right now');return true}if(G.locked(k)){toast('This is for Prime users');window.IMExtras&&IMExtras.prime&&IMExtras.prime();return true}return false}
+function gl(keys){if(need()){window.__blk=1;return true}for(var i=0;i<(keys||[]).length;i++)if(feat(keys[i])){window.__blk=1;return true}return false}
+function gf(k){if(feat(k)){window.__blk=1;return true}return false}
+function ghide(k){return !!(window.IMGate&&IMGate.hidden(k))}
+function glock(k){return !!(window.IMGate&&IMGate.locked(k))}
+function hideFeats(){var T=[['#hxrc','f:recent'],['#rcb','f:recent'],['#s-practice .mod .mr:nth-child(4)','f:speaking']];T.forEach(function(x){var e=$(x[0]);if(e)e.style.display=ghide(x[1])?'none':''});
+ var M={'Spelling Master':'f:spelling','Paraphrasing':'f:para','Sentence Structures':'f:struct'};$$('#s-learn .lcard').forEach(function(c){var k=M[c.dataset.n];if(k)c.style.display=ghide(k)?'none':''});
+ var lh=$('#s-learn .lhero');if(lh)lh.style.display=ghide('f:learnspeaking')?'none':'';
+ var Q={'Structures':'f:struct','Spelling':'f:spelling','Paraphrasing':'f:para'};$$('#s-home .hxt').forEach(function(c){var k=Q[(c.textContent||'').trim().replace(/^\S+\s*/,'')]||Q[(c.textContent||'').trim()];if(k)c.style.display=ghide(k)?'none':''});
+ $$('#s-home .rec>*').forEach(function(c){if(/Learn Speaking/.test(c.textContent))c.style.display=ghide('f:learnspeaking')?'none':''})}
 $$('nav .tab').forEach(function(t){if(/History/.test(t.textContent))t.lastChild.textContent='My Results'});
 $$('nav .tab').forEach(function(t,k){t.onclick=function(){stack=[];show(ORDER[k],false)}});
 function render(id){var f={home:rHome,learn:rLearn,progress:rProgress,history:rHistory,settings:rSettings,practice:rPractice}[id];if(f)f()}
@@ -141,11 +154,11 @@ function rPractice(){
 }
 
 /* ---------- viewer (iframe overlay) ---------- */
-function openViewer(url,title){$('#viewer').classList.toggle('nb',/^reading\//.test(url));$('#vtitle').textContent=title;$('#vf').src=url;$('#viewer').hidden=false}
+function openViewer(url,title){if(need())return;$('#viewer').classList.toggle('nb',/^reading\//.test(url));$('#vtitle').textContent=title;$('#vf').src=url;$('#viewer').hidden=false}
 function closeViewer(){$('#viewer').hidden=true;$('#vf').src='about:blank'}
 $('#vback').onclick=closeViewer;
 function openHub(){sub(rHubScreen,1)}
-function rHubScreen(){var s=$('#s-sub');s.innerHTML='<div class="in hubw">'+head('Learn Speaking','')+'<div class="hubf"><div class="sk" style="height:100%;margin:0"></div><iframe src="data/hub.html" title="Learn Speaking"></iframe></div></div>';wireBack(s);var f=$('iframe',s);f.onload=function(){var k=$('.sk',s);if(k)k.remove()}}
+function rHubScreen(){if(gl(['f:learnspeaking']))return;var s=$('#s-sub');s.innerHTML='<div class="in hubw">'+head('Learn Speaking','')+'<div class="hubf"><div class="sk" style="height:100%;margin:0"></div><iframe src="data/hub.html" title="Learn Speaking"></iframe></div></div>';wireBack(s);var f=$('iframe',s);f.onload=function(){var k=$('.sk',s);if(k)k.remove()}}
 setTimeout(function(){try{fetch('data/hub.html',{cache:'force-cache'})}catch(e){}},4000);
 function openTest(file,title){openViewer('reading/'+file,title)}
 window.addEventListener('message',function(e){var d=e.data;if(!d||!d.imaster)return;
@@ -219,19 +232,20 @@ function wMerge(w1,w2){var M={};w1.forEach(function(x,i){(M[x.n]=M[x.n]||{n:x.n}
 function rWritingHome(){
  var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing','')+SKH+'</div>';wireBack(s);
  Promise.all([loadJS('w1'),loadJS('w2')]).then(function(R){
-  var M=wMerge(R[0],R[1]),H=hist().filter(function(h){return h.mod==='Writing'});
+  var M=wMerge(R[0],R[1]).filter(function(m){return !ghide('wt:'+m.n)}),H=hist().filter(function(h){return h.mod==='Writing'});
   var T1=[],T2=[];R[0].forEach(function(x){if(T1.indexOf(x.ty)<0)T1.push(x.ty)});R[1].forEach(function(x){if(T2.indexOf(x.ty)<0)T2.push(x.ty)});
   var cats=['All'].concat(wmode==='1'?T1:wmode==='2'?T2:T1.concat(T2));if(cats.indexOf(wcat)<0)wcat='All';
   var L=M.filter(function(m){if(wmode==='1'&&!m.a||wmode==='2'&&!m.b)return false;if(wcat==='All')return true;return wmode==='1'?m.a.ty===wcat:wmode==='2'?m.b.ty===wcat:((m.a&&m.a.ty===wcat)||(m.b&&m.b.ty===wcat))});
   function band(m){var r=H.filter(function(h){return h.band&&(h.wid==='1_'+m.i1||h.wid==='2_'+m.i2)}).map(function(h){return h.band});return r.length?Math.max.apply(0,r):0}
-  s.innerHTML='<div class="in">'+head('Writing',bn(L.length)+' tests')+'<div class="rcb" id="rcb"><i>📝</i><div><b>Recent Exam Writing</b><span>100 real exam questions with model answers and vocabulary</span></div><em>›</em></div><div class="chips wseg">'+[['both','Task 1 + Task 2'],['1','Task 1'],['2','Task 2']].map(function(c){return '<div class="chip'+(wmode===c[0]?' on':'')+'" data-m="'+c[0]+'">'+c[1]+'</div>'}).join('')+'</div><div class="chips wcat">'+cats.map(function(c){return '<div class="chip'+(c===wcat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div><div class="wgrid">'+L.map(function(m){var bd=band(m),nm=m.n.replace('Cambridge ','Cam ').replace(' Test ',' · Test ');var tg=(wmode!=='2'&&m.a?'T1 '+m.a.ty:'')+(wmode==='both'?' · ':'')+(wmode!=='1'&&m.b?'T2 '+m.b.ty:'');return '<div class="wcd" data-n="'+esc(m.n)+'"><i>✍️</i><div><b>'+esc(nm)+'</b><span>'+esc(tg)+'</span></div>'+(bd?'<em>'+bd.toFixed(1)+'</em>':'')+'</div>'}).join('')+'</div></div>';
-  wireBack(s);$('#rcb',s).onclick=function(){sub(rRecentList,2)};
+  s.innerHTML='<div class="in">'+head('Writing',bn(L.length)+' tests')+'<div class="rcb" id="rcb"><i>📝</i><div><b>Recent Exam Writing</b><span>100 real exam questions with model answers and vocabulary</span></div><em>›</em></div><div class="chips wseg">'+[['both','Task 1 + Task 2'],['1','Task 1'],['2','Task 2']].map(function(c){return '<div class="chip'+(wmode===c[0]?' on':'')+'" data-m="'+c[0]+'">'+c[1]+'</div>'}).join('')+'</div><div class="chips wcat">'+cats.map(function(c){return '<div class="chip'+(c===wcat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div><div class="wgrid">'+L.map(function(m){var bd=band(m),nm=m.n.replace('Cambridge ','Cam ').replace(' Test ',' · Test ');var tg=(wmode!=='2'&&m.a?'T1 '+m.a.ty:'')+(wmode==='both'?' · ':'')+(wmode!=='1'&&m.b?'T2 '+m.b.ty:'');return '<div class="wcd" data-n="'+esc(m.n)+'"><i>✍️</i><div><b>'+esc(nm)+'</b><span>'+esc(tg)+'</span></div>'+(bd?'<em>'+bd.toFixed(1)+'</em>':glock('rw:'+x.n)?'<em class="pm">🔒 PRIME</em>':'')+'</div>'}).join('')+'</div></div>';
+  wireBack(s);$('#rcb',s).onclick=function(){sub(rRecentList,2)};try{hideFeats()}catch(e){}
   $$('.wseg .chip',s).forEach(function(c){c.onclick=function(){wmode=c.dataset.m;wcat='All';rWritingHome()}});
   $$('.wcat .chip',s).forEach(function(c){c.onclick=function(){wcat=c.dataset.c;rWritingHome()}});
   $$('.wcd',s).forEach(function(c){c.onclick=function(){var n=c.dataset.n;sub(function(){rWritingEdit(n,wmode)},2)}});
  }).catch(function(e){toast(e.message)});
 }
 function rWritingEdit(name,mode,act){
+ if(gl(['wt:'+name]))return;
  var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing','')+SKH+'</div>';wireBack(s);
  Promise.all([loadJS('w1'),loadJS('w2')]).then(function(R){
   var m=wMerge(R[0],R[1]).filter(function(z){return z.n===name})[0];if(!m)return toast('Test not found');
@@ -268,18 +282,20 @@ function rWritingEdit(name,mode,act){
 var rcat='All';
 function rcType(q){q=q.toLowerCase();if(/both views|discuss both/.test(q))return 'Discuss both views';if(/advantages|benefits|drawbacks|disadvantages/.test(q))return 'Advantages / Disadvantages';if(/problem|solution|causes|solve/.test(q))return 'Problem / Solution';if(/agree|extent/.test(q))return 'Agree / Disagree';if(/positive or negative|positive development|negative development/.test(q))return 'Positive / Negative';return 'Two-part / Other'}
 function rRecentList(){
+ if(gf('f:recent'))return;
  var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Recent Exam Writing','')+SKH+'</div>';wireBack(s);
  loadJS('wr').then(function(D){
   var H=hist().filter(function(h){return h.mod==='Writing'&&/^R_/.test(h.wid||'')});
   var types=['All'];D.forEach(function(x){var ty=rcType(x.q);if(types.indexOf(ty)<0)types.push(ty)});if(types.indexOf(rcat)<0)rcat='All';
-  var L=D.filter(function(x){return rcat==='All'||rcType(x.q)===rcat});
-  s.innerHTML='<div class="in">'+head('Recent Exam Writing',bn(L.length)+' real exam questions')+'<div class="chips wcat">'+types.map(function(c){return '<div class="chip'+(c===rcat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div><div class="wgrid rgrid">'+L.map(function(x){var b=H.filter(function(h){return h.wid==='R_'+x.n&&h.band}).map(function(h){return h.band});var bd=b.length?Math.max.apply(0,b):0;return '<div class="wcd" data-n="'+x.n+'"><i>'+x.n+'</i><div><b>'+esc(x.t)+'</b><span>'+esc(rcType(x.q))+'</span></div>'+(bd?'<em>'+bd.toFixed(1)+'</em>':'')+'</div>'}).join('')+'</div></div>';
+  var L=D.filter(function(x){return !ghide('rw:'+x.n)&&(rcat==='All'||rcType(x.q)===rcat)});
+  s.innerHTML='<div class="in">'+head('Recent Exam Writing',bn(L.length)+' real exam questions')+'<div class="chips wcat">'+types.map(function(c){return '<div class="chip'+(c===rcat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div><div class="wgrid rgrid">'+L.map(function(x){var b=H.filter(function(h){return h.wid==='R_'+x.n&&h.band}).map(function(h){return h.band});var bd=b.length?Math.max.apply(0,b):0;return '<div class="wcd" data-n="'+x.n+'"><i>'+x.n+'</i><div><b>'+esc(x.t)+'</b><span>'+esc(rcType(x.q))+'</span></div>'+(bd?'<em>'+bd.toFixed(1)+'</em>':glock('rw:'+x.n)?'<em class="pm">🔒 PRIME</em>':'')+'</div>'}).join('')+'</div></div>';
   wireBack(s);
   $$('.wcat .chip',s).forEach(function(c){c.onclick=function(){rcat=c.dataset.c;rRecentList()}});
   $$('.wcd',s).forEach(function(c){c.onclick=function(){var n=+c.dataset.n;sub(function(){rRecentEdit(n)},2)}});
  }).catch(function(e){toast(e.message)});
 }
 function rRecentEdit(n){
+ if(gl(['f:recent','rw:'+n]))return;
  var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Recent Exam Writing','')+SKH+'</div>';wireBack(s);
  loadJS('wr').then(function(D){
   var e=D.filter(function(z){return z.n===n})[0];if(!e)return toast('Not found');
@@ -324,6 +340,7 @@ function fbHTML(j,essay){
 
 /* ---------- Speaking (AI examiner, old app engine) ---------- */
 function rSpeaking(){
+ if(gl(['f:speaking']))return;
  var s=$('#s-speaking');
  s.innerHTML='<div class="tb"><button class="ib" data-back type="button" aria-label="Back" style="width:38px;height:38px">'+BACKSVG+'</button><b>Speaking · AI examiner</b></div><iframe id="spf" src="data/speaking.html" allow="microphone; autoplay" style="display:block;width:100%;max-width:520px;margin:0 auto;border:0;height:calc(100dvh/var(--z,1) - 150px)"></iframe>';
  wireBack(s);
@@ -345,13 +362,15 @@ var LCFG={para:{title:'Paraphrasing',data:'para',prompt:'নিজের paraphr
  b50:{title:'Band 7–9 Structures',data:'b50',prompt:'এই formula দিয়ে ২–৩টি বাক্য লিখুন:',sys:'The student is practising IELTS Writing Task 2 sentence formulas. Check grammar and formula use; give corrected versions.'},
  ws:{title:'Writing Structures',data:'ws',prompt:'শেখা structure দিয়ে কিছু বাক্য লিখুন:',sys:'The student is practising English sentence structures. Check correctness and give improved versions.'}};
 function rStructHome(){
+ if(gf('f:struct'))return;
  var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Sentence Structures','Learn & practice')+'<div class="cd mod">'+[['s100','Sentence Structures','100 structures'],['b50','Band 7–9 Formulas','48 Writing Task 2 formulas'],['ws','Writing Structures','18 main lessons']].map(function(a){return '<div class="mr" data-k="'+a[0]+'"><div class="ic" style="background:var(--pl);color:var(--pr)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg></div><div class="ct"><b>'+a[1]+'</b><span>'+a[2]+'</span></div><div class="sc"><span>›</span></div></div>'}).join('')+'</div></div>';
  wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var k=r.dataset.k;sub(function(){rLessons(k)},1)}});
 }
 function ltitle(x,i){if(typeof x==='string'){var m=x.match(/\*\*([^*]+)\*\*/);return (i+1)+'. '+(m?m[1].replace(/^\d+\.\s*/,'').slice(0,70):'Lesson')}return (x.n?x.n+'. ':'')+(x.t||'Lesson '+(i+1))}
-function pgroup(D){var G={},intro=[];D.forEach(function(x,i){var m=/^Step (\d) · /.exec(x.t||'');if(m){(G[m[1]]=G[m[1]]||[]).push(i)}else intro.push(i)});return {G:G,intro:intro}}
+function pgroup(D){var G={},intro=[];D.forEach(function(x,i){if(ghide('para:'+i))return;var m=/^Step (\d) · /.exec(x.t||'');if(m){(G[m[1]]=G[m[1]]||[]).push(i)}else intro.push(i)});return {G:G,intro:intro}}
 var STC=['#2563EB','#0F766E','#B45309','#BE185D','#7C3AED','#0891B2','#DC2626','#4F46E5'];
 function rLessons(k){
+ if(k==='para'&&gf('f:para'))return;
  var c=LCFG[k],s=$('#s-sub');s.innerHTML='<div class="in">'+head(c.title,'')+SKH+'</div>';wireBack(s);
  loadJS(c.data).then(function(D){var done=LS.get('done_'+k,{});
   if(k==='para'){var g=pgroup(D),nd=Object.keys(done).length;
@@ -363,13 +382,15 @@ function rLessons(k){
  }).catch(function(e){toast(e.message)});
 }
 function rParaStep(n){
+ if(gf('f:para'))return;
  var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Step '+n,'')+SKH+'</div>';wireBack(s);
  loadJS('para').then(function(D){var done=LS.get('done_para',{}),ix=pgroup(D).G[n]||[],nm=D[ix[0]].t.replace(/^Step \d · /,'');
-  s.innerHTML='<div class="in">'+head('Step '+n+' · '+esc(nm),bn(ix.length)+' parts')+'<div class="cd mod">'+ix.map(function(i,j){var tt=D[i].t.replace(/^Step \d · /,'');if(j===0)tt='Overview – '+tt;return '<div class="mr" data-i="'+i+'"><div class="ic" style="background:var(--pl);color:var(--pr);font-weight:800;font-size:14px">'+bn(j+1)+'</div><div class="ct"><b>Part '+bn(j+1)+'</b><span>'+esc(tt)+'</span></div><div class="sc"><span>'+(done[i]?'✓':'›')+'</span></div></div>'}).join('')+'</div></div>';
+  s.innerHTML='<div class="in">'+head('Step '+n+' · '+esc(nm),bn(ix.length)+' parts')+'<div class="cd mod">'+ix.map(function(i,j){var tt=D[i].t.replace(/^Step \d · /,'');if(j===0)tt='Overview – '+tt;if(glock('para:'+i))tt='🔒 PRIME · '+tt;return '<div class="mr" data-i="'+i+'"><div class="ic" style="background:var(--pl);color:var(--pr);font-weight:800;font-size:14px">'+bn(j+1)+'</div><div class="ct"><b>Part '+bn(j+1)+'</b><span>'+esc(tt)+'</span></div><div class="sc"><span>'+(done[i]?'✓':'›')+'</span></div></div>'}).join('')+'</div></div>';
   wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var i=+r.dataset.i;sub(function(){rLesson('para',i)},1)}});
  }).catch(function(e){toast(e.message)});
 }
 function rLesson(k,i){
+ if(gl(k==='para'?['f:para','para:'+i]:[]))return;
  var c=LCFG[k],s=$('#s-sub');
  loadJS(c.data).then(function(D){var x=D[i],txt=typeof x==='string'?x:x.x,done=LS.get('done_'+k,{}),tab='learn';
   function paint(){
@@ -392,6 +413,7 @@ function speak(t){
  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}
 }
 function rSpelling(){
+ if(gl(['f:spelling']))return;
  var s=$('#s-sub');
  loadJS('spell').then(function(W){
   var m=LS.get('spmast',{}),mc=Object.keys(m).length;
@@ -430,6 +452,7 @@ function spkb(sz,solid,attr){return '<button class="ib" type="button" '+attr+' a
 function hlw(e,w){var i=e.toLowerCase().indexOf(w.toLowerCase());if(i<0)return esc(e);return esc(e.slice(0,i))+'<b style="color:var(--pr)">'+esc(e.slice(i,i+w.length))+'</b>'+esc(e.slice(i+w.length))}
 function vpool(D){var m=LS.get('vmast',{}),h=LS.get('vhard',{});return D.filter(function(x){return VF.f==='all'||(VF.f==='new'&&!m[x.w])||(VF.f==='done'&&m[x.w])||(VF.f==='hard'&&h[x.w])}).filter(function(x){var q=VF.q.trim().toLowerCase();return !q||x.w.toLowerCase().indexOf(q)>=0||(x.m||'').indexOf(q)>=0})}
 function rVocab(){
+ if(gl([]))return;
  var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Vocabulary','')+SKH+'</div>';wireBack(s);
  loadJS('vocab').then(function(D){
   var m=LS.get('vmast',{}),h=LS.get('vhard',{}),mc=D.filter(function(x){return m[x.w]}).length,P=vpool(D),shown=P.slice(0,VF.n);

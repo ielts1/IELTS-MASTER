@@ -155,6 +155,7 @@ nav::before{content:"IELTS Master"!important;left:0!important;right:0;top:14px!i
 .stc i{font-style:normal;width:34px;height:34px;border-radius:11px;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
 .stc b{font-size:16px}.stc span{font-size:12.5px;color:var(--tx);line-height:1.35;flex:1}.stc em{font-style:normal;font-size:11.5px;color:var(--mu);font-weight:700;margin-top:4px}
 @media(min-width:900px){.stg{grid-template-columns:repeat(4,1fr)}}
+.rgrid .wcd em.pm{background:#FEF3C7;color:#92400E;font-size:10.5px;font-weight:800;border-radius:7px;padding:3px 6px;font-style:normal}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}

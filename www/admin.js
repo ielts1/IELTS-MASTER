@@ -150,7 +150,7 @@ function act(u,k){
 /* ================= content ================= */
 var CK=[['w1','Writing Task 1',['n','ty','ti','q'],['নাম (যেমন Cambridge 21 Test 1)','ধরন (Bar chart…)','বিষয়','প্রশ্ন']],['w2','Writing Task 2',['n','ty','ti','q'],['নাম','ধরন (Opinion…)','বিষয়','প্রশ্ন']],['vocab','Vocabulary',['w','p','m','e'],['শব্দ','উচ্চারণ (বাংলায়)','অর্থ','উদাহরণ বাক্য']]];
 var ckind='tests';
-var GK=[['g_feat','⚙️ Features'],['g_para','Paraphrasing'],['g_rw','Recent Writing'],['g_wt','Writing টেস্ট'],['g_st','Structures'],['g_ig','Idea Generation']];
+var GK=[['g_feat','⚙️ Features'],['g_para','Paraphrasing'],['g_rw','Recent Writing'],['g_wt','Writing টেস্ট'],['g_st','Structures'],['g_ig','Idea Generation'],['g_mock','Mock Tests']];
 var FEAT=[['f:recent','📝 Recent Exam Writing'],['f:para','🔁 Paraphrasing (পুরো অংশ)'],['f:idea','💡 Writing Idea Generation (পুরো অংশ)'],['f:speaking','🎤 Speaking Practice'],['f:learnspeaking','🎓 Learn Speaking'],['f:struct','🧩 Sentence Structures (পুরো অংশ)']];
 function cGate(cb,kind){
  var NOTE={g_ig:'প্রতিটা স্টেজ আলাদা করে ফ্রি / Prime / লুকান। যেমন প্রথম ৩টা স্টেজ ফ্রি, বাকি Prime। চাইলে নিচে স্টেজের ভেতরের প্রতিটা পার্টও আলাদা করা যায়।',g_feat:'পুরো ফিচার Prime বা লুকানো করুন। প্রতিটা প্রশ্ন/লেসন আলাদা করতে উপরের ট্যাব (Paraphrasing, Recent Writing, Writing টেস্ট, Structures) ব্যবহার করুন। Vocabulary ও Spelling সবসময় ফ্রি।',g_para:'প্রতিটা Paraphrasing লেসন আলাদা করে ফ্রি / Prime / লুকানো করুন। যেমন প্রথম কয়েকটা ফ্রি রেখে বাকি Prime।',g_rw:'প্রতিটা Recent Exam Writing প্রশ্ন আলাদা করে ফ্রি / Prime / লুকানো করুন।',g_wt:'প্রতিটা Writing টেস্ট (Cambridge) আলাদা করে ফ্রি / Prime / লুকানো করুন।',g_st:'Sentence Structures-এর প্রতিটা লেসন আলাদা করে ফ্রি / Prime / লুকানো করুন।'};
@@ -158,11 +158,26 @@ function cGate(cb,kind){
  if(kind==='g_feat')return go([{h:'ফিচার',items:FEAT.map(function(x){return {f:x[0],t:x[1],s:x[0]}})}]);
  if(kind==='g_para')return loadData('para').then(function(D){go([{h:'Paraphrasing লেসন',items:D.map(function(x,i){return {f:'para:'+i,t:(i+1)+'. '+x.t,s:'para:'+i}})}])});
  if(kind==='g_ig')return loadData('ig').then(function(D){var S=(D&&D.stages)||[];var g=[{h:'সব স্টেজ (এখানে "প্রথম N টা ফ্রি" কাজ করে)',main:1,items:S.map(function(x,i){return {f:'ig:'+i,t:(i+1)+'. '+x.t,s:'পুরো স্টেজ'}})}];S.forEach(function(x,i){g.push({h:(i+1)+'. '+x.t+' — পার্টগুলো',items:x.p.map(function(p,j){return {f:'ig:'+i+':'+j,t:'Part '+(j+1)+' · '+p.t,s:''}})})});go(g)});
+ if(kind==='g_mock')return mockAdmin(cb);
  if(kind==='g_rw')return loadData('wr').then(function(D){go([{h:'Recent Exam Writing',items:D.map(function(x){return {f:'rw:'+x.n,t:x.n+'. '+x.t,s:'rw:'+x.n}})}])});
  if(kind==='g_st')return Promise.all([loadData('s100'),loadData('b50'),loadData('ws')]).then(function(r){
   function tt(x,i){if(typeof x==='string'){var m=x.match(/\*\*([^*]+)\*\*/);return (i+1)+'. '+(m?m[1].replace(/^\d+\.\s*/,'').slice(0,70):'Lesson')}return (x.n?x.n+'. ':'')+(x.t||'Lesson '+(i+1))}
   go([['s100','Sentence Structures (100)'],['b50','Band 7–9 Formulas'],['ws','Writing Structures']].map(function(g,j){return {h:g[1],items:r[j].map(function(x,i){return {f:g[0]+':'+i,t:tt(x,i),s:g[0]+':'+i}})}}))});
  Promise.all([loadData('w1'),loadData('w2')]).then(function(r){var seen={},L=[];r[0].concat(r[1]).forEach(function(x){var n=x.n;if(n&&!seen[n]){seen[n]=1;L.push({f:'wt:'+n,t:n,s:'Writing'})}});go([{h:'Writing টেস্ট',items:L}])})}
+
+function mockAdmin(cb){
+ var E=(window.IMCfg||{}).emailjs||{};
+ cb.innerHTML='<div class="adn" style="margin:0 2px 8px">প্রতিটা মক টেস্ট আলাদাভাবে ফ্রি / Prime / লুকানো করুন। ব্যবহারকারী একটা মক টেস্ট একবারই দিতে পারে — আবার দিতে দিতে নিচের “আনলক” ব্যবহার করুন।</div><div id="mkg"></div>'+
+ '<div class="adh">🔓 মক টেস্ট আনলক (ইউজার অনুযায়ী)</div><div class="cd"><input class="ki" id="mue" placeholder="ইউজারের ইমেইল"><button type="button" class="adbtn p" id="mus" style="margin-top:8px;width:100%">খুঁজুন</button><div id="mur" style="margin-top:10px"></div></div>'+
+ '<div class="adh">📧 রেজাল্ট ইমেইল (EmailJS — ফ্রি)</div><div class="cd" style="display:flex;flex-direction:column;gap:8px"><div class="adn" style="margin:0">emailjs.com এ ফ্রি অ্যাকাউন্ট খুলে Gmail সার্ভিস যোগ করুন, একটা টেমপ্লেট বানান (docs/EMAIL_SETUP-bn.md দেখুন), তারপর নিচের ৩টা ঘর পূরণ করুন। এগুলো পাবলিক কী — গোপন নয়।</div><input class="ki" id="ej1" placeholder="Public Key" value="'+esc(E.pub||'')+'"><input class="ki" id="ej2" placeholder="Service ID" value="'+esc(E.service||'')+'"><input class="ki" id="ej3" placeholder="Template ID" value="'+esc(E.template||'')+'"><button type="button" class="adbtn p" id="ejs">সেভ করুন</button></div>';
+ cKeys($('#mkg',cb),'',[{h:'মক টেস্ট',main:1,items:[1,2,3,4,5,6,7,8,9,10].map(function(n){return {f:'mock:'+n,t:'Mock Test '+(n<10?'0':'')+n,s:''}})}],true);
+ $('#ejs',cb).onclick=function(){if(!guard())return;saveCfg({emailjs:{pub:$('#ej1',cb).value.trim(),service:$('#ej2',cb).value.trim(),template:$('#ej3',cb).value.trim()}},'সেভ হয়েছে')};
+ $('#mus',cb).onclick=function(){var em=$('#mue',cb).value.trim().toLowerCase(),box=$('#mur',cb);if(!em)return;box.textContent='খুঁজছি…';
+  db.collection('users').where('email','==',em).get().then(function(q){if(q.empty){box.textContent='এই ইমেইলে কোনো ইউজার নেই';return}
+   var u=q.docs[0];return u.ref.collection('mocklock').get().then(function(m){
+    if(m.empty){box.textContent=(u.data().name||em)+' — কোনো মক টেস্ট ব্যবহার করেনি';return}
+    box.innerHTML='<div class="adn" style="margin:0 0 6px"><b>'+esc(u.data().name||em)+'</b> এর ব্যবহার করা মক টেস্ট:</div>'+m.docs.map(function(d){return '<div class="adrow"><div class="nm"><b>Mock Test '+esc(d.id)+'</b><span>'+new Date((d.data()||{}).ts||0).toLocaleString()+'</span></div><button type="button" class="adbtn p" data-u="'+esc(d.id)+'">আনলক করুন</button></div>'}).join('');
+    $$('[data-u]',box).forEach(function(bt){bt.onclick=function(){if(!guard())return;m.docs.filter(function(d){return d.id===bt.dataset.u})[0].ref.delete().then(function(){bt.textContent='✓ আনলক হয়েছে';bt.disabled=true;log('mock unlock '+em+' #'+bt.dataset.u);H.toast('আনলক হয়েছে')}).catch(function(e){H.toast(e.message)})}})})}).catch(function(e){box.textContent='ত্রুটি: '+e.message})}}
 function cKeys(cb,note,groups,withRest){
  var hid=((window.IMCfg||{}).hidden||[]).slice(),po=((window.IMCfg||{}).primeOnly||[]).slice(),all=[],timer=null,nfree=5;
  groups.forEach(function(g){all=all.concat(g.items)});

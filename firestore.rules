@@ -27,6 +27,13 @@ service cloud.firestore {
         allow read: if viewer();
         allow update, delete: if mainAdmin();
       }
+      // Mock test: one attempt per mock. User can create the lock once, only the admin can remove it (= unlock).
+      match /mocklock/{m} {
+        allow read: if signed() && request.auth.uid == uid;
+        allow create: if signed() && request.auth.uid == uid;
+        allow read: if viewer();
+        allow update, delete: if mainAdmin();
+      }
       match /inbox/{m} {
         allow read: if signed() && request.auth.uid == uid;
         allow update: if signed() && request.auth.uid == uid

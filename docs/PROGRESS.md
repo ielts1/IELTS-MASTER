@@ -120,3 +120,12 @@ G. "Recent Exam Writing" (~100 questions from user's Google Drive PDF "Writing P
 - Source: IDEA_GENERATION_2.pdf → `tools/ig_extract.py` (pdfplumber, Bijoy→Unicode) → `tools/build_ig.py` → `www/data/ig.js` (`D_ig.stages[].p[].b` blocks `[kind,lvl,text]`).
 - 39 stages (Art of IG, 8 Lenses, Question Analysis, Cambridge Idea Bank 1–4, Body Paragraphs, Mistakes, Workshop, Day 1–29 topics), 194 parts.
 - App: Learn → "Writing Idea Generation" card → `rIG/rIGStage/rIGPart`. Keys: `f:idea`, `ig:<stage>`, `ig:<stage>:<part>`. Admin → Content → "Idea Generation" tab (per stage/part Prime/Hide, "first N stages free").
+
+## J. Full Mock Tests (Mock 1 built; 2–10 waiting for Listening)
+- Spec: `docs/MOCK_SPEC.md`. Engine: `www/mock.js` (overlay `#mkx`), config `www/mock/mocks.js` (`window.MOCKS`, `MOCK_W1`), Task 1 images `www/mock/w1/`.
+- Mock 1 Listening = `www/mock/listening/test-01.html` (32 min, audio from `www/audio/Test 1.mp3`, no upload button). For other mocks: copy that file to `test-NN.html`, change ANSWERS/questions, set `lis` in mocks.js (`audio:'Test N'`).
+- Reading = existing `reading/full-test-NN.html` driven by parent (`startTest(id,60)`), result via postMessage `result`; shuffled mapping in mocks.js.
+- Speaking = `data/speaking.html?mock=<cue card idx>` (full mode, auto-start, finishes → postMessage `mockmod`).
+- Result: AI marks W1/W2/Speaking (retry, saved in LS `im_mock_pend_<uid>` so "Get my result" can resume), certificate card, hist entry mod 'Mock' (synced → admin sees), email via EmailJS (config `IMCfg.emailjs`).
+- One attempt: Firestore `users/{uid}/mocklock/{n}` (rules added; MUST re-publish firestore.rules). Admin → Content → Mock Tests: Prime/Hide per mock, unlock by user email, EmailJS keys.
+- TODO: certificate photo design from owner; Listening 2–10; audio upload by owner to www/audio.

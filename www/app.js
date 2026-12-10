@@ -117,7 +117,7 @@ function rHome(){
  var mods=['Listening','Reading','Writing','Speaking'],MI=[['🎧','#0F766E','#CCFBF1'],['📖','#2563EB','#DBEAFE'],['✍️','#B45309','#FEF3C7'],['🎤','#BE185D','#FCE7F3']],mb=$('.mod,.mcs',s);
  mb.className='mcs';mb.innerHTML=mods.map(function(m,i){var a=avg(m),pc=a?Math.round(a/9*100):0;return '<div class="mcc" data-m="'+m+'" style="--c:'+MI[i][1]+';--bg:'+MI[i][2]+'"><div class="mci">'+MI[i][0]+'</div><b>'+m+'</b><div class="mcb">'+(a?a.toFixed(1):'—')+'<small>Band</small></div><div class="mcp"><i style="width:'+pc+'%"></i></div><span>'+(a?pc+'% of Band 9':'Not started')+'</span></div>'}).join('');
  $$('.mcc',mb).forEach(function(c){c.onclick=function(){goMod(c.dataset.m)}});
- $('.mock .btn',s).onclick=function(){show('practice')};
+ $('.mock .btn',s).onclick=function(){openMocks()};
  fill($('.rl',s),hist().slice(0,3));
  $$('.sec a',s).forEach(function(a){a.onclick=function(e){e.preventDefault();show(/History/.test(a.textContent)?'history':'learn')}});
  var rc=$('.rec',s);rc.className='rec hxr';rc.innerHTML='<div class="hxc2" id="rcs" style="background:linear-gradient(135deg,#BE185D,#F472B6)"><em>🎤</em><b>Learn Speaking</b><span>Part 1, 2, 3 and Full Test</span></div><div class="hxc2" id="rcv" style="background:linear-gradient(135deg,#0F766E,#2DD4BF)"><em>📘</em><b>Vocabulary</b><span>Words, meaning and quiz</span></div>';
@@ -153,7 +153,7 @@ function goMod(m){if(m==='Reading')sub(rReading,2);else if(m==='Listening')sub(r
 
 /* ---------- practice ---------- */
 (function(){var s=$('#s-practice');$$('.mod .mr',s).forEach(function(r,i){if(!$('.pst',r)){var b=document.createElement('button');b.type='button';b.className='btn f pst';b.textContent='Start';r.appendChild(b)}r.onclick=function(){goMod(['Listening','Reading','Writing','Speaking'][i])}});
- $('.mock .btn',s).onclick=function(){toast('Full Mock Test coming soon – for now take the four modules separately')};
+ $('.mock .btn',s).onclick=function(){openMocks()};$('.mock .btn',s).textContent='View Full Mock Tests';
  var cd=$$('.cd',s).filter(function(c){return /AI partner/.test(c.textContent)})[0];if(cd)cd.onclick=function(){show('speaking',true,rSpeaking,2)};
  $$('.chip',s).forEach(function(c){c.onclick=function(){$$('.chip',s).forEach(function(x){x.classList.remove('on')});c.classList.add('on')}})})();
 function rPractice(){
@@ -169,11 +169,15 @@ function openHub(){sub(rHubScreen,1)}
 function rHubScreen(){if(gl(['f:learnspeaking']))return;var s=$('#s-sub');s.innerHTML='<div class="in hubw">'+head('Learn Speaking','')+'<div class="hubf"><div class="sk" style="height:100%;margin:0"></div><iframe src="data/hub.html" title="Learn Speaking"></iframe></div></div>';wireBack(s);var f=$('iframe',s);f.onload=function(){var k=$('.sk',s);if(k)k.remove()}}
 setTimeout(function(){try{fetch('data/hub.html',{cache:'force-cache'})}catch(e){}},4000);
 function openTest(file,title){openViewer('reading/'+file,title)}
-window.addEventListener('message',function(e){var d=e.data;if(!d||!d.imaster)return;
+window.addEventListener('message',function(e){var d=e.data;if(!d||!d.imaster)return;if(window.__mockRun)return;
  if(d.imaster==='home'){closeViewer();stack=[];show('home',false)}
  else if(d.imaster==='result'){addHist({mod:'Reading',title:d.title,sub:'Reading',band:Number(d.band)||null,correct:d.correct,total:d.total,wrong:d.total-d.correct,file:d.file,items:d.items||null,ts:Date.now()});toast('Result saved: Band '+(Number(d.band)||0).toFixed(1))}
  else if(d.imaster==='speaking'){addHist({mod:'Speaking',title:'Speaking · '+({p1:'Part 1',p2:'Part 2',p3:'Part 3',full:'Full Test',coach:'Coach'}[d.mode]||'Practice'),sub:'AI examiner',band:d.band||null,transcript:d.transcript,text:d.text,ts:Date.now()});toast('Feedback saved to My Results')}});
 
+/* ---------- Mock tests (engine lives in mock.js, loaded on demand) ---------- */
+function withMock(cb){if(window.IMMock&&IMMock.ready)return cb();var sc=document.createElement('script');sc.src='mock.js?v=1';sc.onload=function(){IMMock.load().then(cb).catch(function(e){toast('Mock test failed to load: '+e.message)})};sc.onerror=function(){toast('Could not load Mock Tests. Check your internet.')};document.head.appendChild(sc)}
+function openMocks(){if(need())return;sub(function(){var s=$('#s-sub');s.innerHTML='<div class="in wide">'+head('Full Mock Tests','')+SKH+'</div>';wireBack(s);withMock(function(){IMMock.list(s)})},2)}
+window.IMApp={gem:gem,$:$,$$:$$,esc:esc,md:md,bn:bn,head:head,wireBack:wireBack,sub:sub,show:show,toast:toast,LS:LS,addHist:addHist,hist:hist,fbHTML:fbHTML,imgData:imgData,jparse:jparse,SKH:SKH,glock:glock,ghide:ghide,need:need,fdate:fdate,back:back};
 /* ---------- Reading ---------- */
 var rtab='full';
 function rReading(){
@@ -580,8 +584,8 @@ function rHistory(){
  var box=$('#mrl',s);
  if(!f.length){box.innerHTML='<div class="empty">No results.</div>';return}
  box.innerHTML=f.map(function(h){var sub=h.total?bn(h.correct)+'/'+bn(h.total)+' correct':(h.sub||h.mod);
-  return '<div class="cd mra"><div class="mri">'+(MIC[h.mod]||'📝')+'</div><div class="mrt"><b>'+esc(h.title)+'</b><span>'+esc(h.mod)+' · '+esc(sub)+'</span><span>'+fdate(h.ts)+' · '+ago(h.ts)+'</span></div><div class="mrb">'+(h.band?'<b>'+h.band.toFixed(1)+'</b><i>/9.0</i>':'<i>—</i>')+'</div><div class="mrx"><button class="btn f" data-r="'+h.id+'" type="button">Report</button><button class="btn o" data-t="'+h.id+'" type="button">Retake</button></div></div>'}).join('');
- $$('[data-r]',box).forEach(function(b){b.onclick=function(){var id=b.dataset.r;sub(function(){rDetail(id)},4)}});
+  return '<div class="cd mra"><div class="mri">'+(MIC[h.mod]||'📝')+'</div><div class="mrt"><b>'+esc(h.title)+'</b><span>'+esc(h.mod)+' · '+esc(sub)+'</span><span>'+fdate(h.ts)+' · '+ago(h.ts)+'</span></div><div class="mrb">'+(h.band?'<b>'+h.band.toFixed(1)+'</b><i>/9.0</i>':'<i>—</i>')+'</div><div class="mrx"><button class="btn f" data-r="'+h.id+'" type="button">'+(h.mod==='Mock'?'Report Details':'Report')+'</button>'+(h.mod==='Mock'?'':'<button class="btn o" data-t="'+h.id+'" type="button">Retake</button>')+'</div></div>'}).join('');
+ $$('[data-r]',box).forEach(function(b){b.onclick=function(){var id=b.dataset.r;var hh=all.filter(function(x){return x.id===id})[0];if(hh&&hh.mod==='Mock'){withMock(function(){IMMock.report(hh)});return}sub(function(){rDetail(id)},4)}});
  $$('[data-t]',box).forEach(function(b){b.onclick=function(){var h=all.filter(function(x){return x.id===b.dataset.t})[0];if(!h)return;
   if(h.mod==='Reading'&&h.file)openTest(h.file,h.title);
   else if(h.mod==='Writing'&&h.wid){var p=h.wid.split('_');if(p[0]==='R'){sub(function(){rRecentEdit(+p[1])},2);return}loadJS(p[0]==='1'?'w1':'w2').then(function(D){var nm=D[+p[1]]&&D[+p[1]].n;if(nm)sub(function(){rWritingEdit(nm,p[0])},2)})}
@@ -589,6 +593,7 @@ function rHistory(){
 }
 function rDetail(id,rec,adm){
  var s=$('#s-sub'),h=rec||LS.get('hist',[]).filter(function(x){return x.id===id})[0];
+ if(h&&h.mod==='Mock'){withMock(function(){IMMock.report(h,adm)});return}
  if(!h){s.innerHTML='<div class="in">'+head('Record','')+'<div class="empty">Record not found.</div></div>';wireBack(s);return}
  var body='<div class="cd"><div class="band"><div class="bx t"><small>Band</small><b>'+(h.band?h.band.toFixed(1):'—')+'</b></div>'+(h.total?'<div class="bx"><small>Correct / Wrong</small><b style="font-size:28px"><span style="color:#16A34A">'+bn(h.correct)+'</span> / <span style="color:#DC2626">'+bn(h.wrong)+'</span></b><span>Total '+bn(h.total)+' questions</span></div>':'<div class="bx"><small>Module</small><b style="font-size:24px">'+esc(h.mod)+'</b></div>')+'</div></div><div class="cd" style="font-size:13.5px;color:var(--mu)">'+esc(h.title)+'<br>Date: '+fdate(h.ts)+' · Time: '+ftime(h.ts)+'</div>';
  if(!adm&&h.mod==='Reading'&&h.file)body+='<button class="btn f" id="again" type="button">Retake this test</button>';

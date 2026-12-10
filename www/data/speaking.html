@@ -33,6 +33,9 @@ input{flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid var(--
 #rep{white-space:pre-wrap;margin-top:12px}
 .box{padding:12px;border-radius:12px;border:1px solid var(--ac);margin-bottom:12px;background:var(--card);font-size:14px}
 @media(min-width:900px){body{max-width:none;padding:28px 6vw;zoom:1.25}h1{font-size:28px}.chip{font-size:17px;padding:14px 22px}#log{min-height:360px;padding:6px 0}.m{font-size:17px;max-width:70%}#mic{width:84px;height:84px;font-size:34px}button.b{padding:14px 22px;font-size:16px}}
+
+.mockm h1,.mockm p.s,.mockm #chips,.mockm #rs,.mockm #fb,.mockm #rt,.mockm #nx,.mockm #setup{display:none!important}
+.mockm #prep{display:none!important}
 </style></head><body>
 <h1>🎙️ IELTS Speaking লাইভ পার্টনার</h1>
 <p class="s">একটি মোড চাপলেই কল শুরু। এক্সামিনার প্রশ্ন করবে, আপনি মুখে উত্তর দেবেন।</p>
@@ -187,9 +190,10 @@ const P3Q={"0": ["What are the advantages and disadvantages of living in tall bu
 const P3IDX=Object.keys(P3Q).map(Number);
 let CUR=null,CURI=-1;
 function cardStr(c){return c.t+' | '+c.p.join(' | ')}
-function pickCard(p3){const idx=p3?P3IDX:CARDS.map((_,i)=>i);const i=pick(idx,p3?'ielts_cards_p3':'ielts_cards_all',1)[0];CUR=CARDS[i];CURI=i;return CUR}
+const MOCKP=new URLSearchParams(location.search);const MOCKI=MOCKP.has('mock')?parseInt(MOCKP.get('mock'),10):-1;const ISMOCK=MOCKI>=0;
+function pickCard(p3){if(ISMOCK){CUR=CARDS[MOCKI];CURI=MOCKI;return CUR}const idx=p3?P3IDX:CARDS.map((_,i)=>i);const i=pick(idx,p3?'ielts_cards_p3':'ielts_cards_all',1)[0];CUR=CARDS[i];CURI=i;return CUR}
 function p3Seed(){const q=P3Q[CURI]||[];const n=Math.min(5,q.length);const qs=pick(q,'ielts_p3q_'+CURI,n);return 'Part 3 questions: ask ONLY from this official list, in this exact shuffled order, one at a time: '+qs.map((x,i)=>(i+1)+') '+x).join(' ')+' . You may add a very short natural follow-up to what the candidate just said, but do not invent other topics or new main questions.'}
-function pick(arr,key,n){let h=[];try{h=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+function pick(arr,key,n){if(ISMOCK&&/^ielts_p3q_/.test(key))return arr.slice(0,n);let h=[];try{h=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
  let pool=arr.filter(x=>!h.includes(x));if(pool.length<n){h=[];pool=arr.slice()}
  const out=[];while(out.length<n){out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
  try{localStorage.setItem(key,JSON.stringify(h.concat(out)))}catch(e){}return out}
@@ -345,8 +349,8 @@ function replay(text){
  voice(t,()=>after(g))}
 function addReplay(d,text){const b=document.createElement('button');b.type='button';b.className='rpm';b.textContent='🔊';b.setAttribute('aria-label','আবার শুনুন');b.onclick=()=>replay(text);d.appendChild(b);return d}
 function after(g){if(g!==gen)return;
- if(over){st('✅ শেষ। এখন “ফিডব্যাক” বাটনে চাপ দিন।');return}
- if(phase==='prepwait'){st('কার্ডটি পড়ুন, তারপর “প্রস্তুতি শুরু” চাপুন।');return}
+ if(over){if(ISMOCK){mockFinish();return}st('✅ শেষ। এখন “ফিডব্যাক” বাটনে চাপ দিন।');return}
+ if(phase==='prepwait'){if(ISMOCK){setTimeout(()=>{if(phase==='prepwait')$('#prep').click()},800);st('Preparation time is starting…');return}st('কার্ডটি পড়ুন, তারপর “প্রস্তুতি শুরু” চাপুন।');return}
  startL()}
 function startL(){
  if(!SR){st('এই ব্রাউজারে স্পিচ রিকগনিশন সাপোর্ট নেই। Chrome ব্যবহার করুন।');try{$('#txt').focus()}catch(e){}return}
@@ -433,6 +437,18 @@ $('#fb').onclick=async()=>{
  const sys='You are an expert IELTS Speaking examiner and teacher. Based ONLY on the transcript (speech-to-text, so you cannot judge real pronunciation; say so briefly), write feedback in simple Bengali with English examples. Plain text, no markdown symbols. Include: 1) Estimated band (0-9, halves) for Fluency & Coherence, Lexical Resource, Grammatical Range & Accuracy, Pronunciation (rough guess), and overall. 2) Strengths. 3) Top 5 mistakes quoted from the candidate with corrections. 4) Better vocabulary/phrases to use. 5) Three concrete practice tasks for next time.';
  try{const _t=await api(SMART_MODEL,sys,[{role:'user',content:'TRANSCRIPT:\n'+tr.join('\n')}],3000);$('#rep').textContent=_t;try{const _m=_t.match(/(?:overall|ওভারঅল|সামগ্রিক)[^0-9]{0,40}([0-9](?:\.5)?)/i)||_t.match(/([0-9](?:\.5)?)\s*$/m);if(PAR)PAR.postMessage({imaster:'speaking',mode:mode,transcript:tr.slice(),text:_t,band:_m?parseFloat(_m[1]):null},'*')}catch(_e){}}
  catch(e){$('#rep').textContent='ফিডব্যাক আনা যায়নি: '+e.message}};
+
+/* ===== MOCK TEST MODE (?mock=<cue card index>) ===== */
+let MFIN=false;
+function mockFinish(){if(MFIN)return;MFIN=true;stopL();stopSpeak();st('✅ Speaking test finished. Saving…');try{if(PAR)PAR.postMessage({imaster:'mockmod',mod:'speaking',transcript:tr.slice()},'*')}catch(e){}}
+if(ISMOCK){
+ document.body.classList.add('mockm');
+ st('Starting the speaking test…');
+ const go=()=>{try{start('full',null)}catch(e){st('Could not start: '+e.message)}};
+ if(document.readyState==='complete')setTimeout(go,300);else window.addEventListener('load',()=>setTimeout(go,300));
+ // safety: if the examiner never says the closing words, finish after Part 3 has run long enough
+ setInterval(()=>{if(!MFIN&&over&&!busy)mockFinish()},3000);
+}
 if(TTS)TTS.getVoices();
 window.addEventListener('pagehide',()=>{try{stopL();stopSpeak()}catch(e){}});
 </script></body></html>

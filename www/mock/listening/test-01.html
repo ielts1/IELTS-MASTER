@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IELTS Listening – October 2026 Test 1</title>
+<style>
+:root {
+  --primary: #2563eb;
+  --success: #16a34a;
+  --success-bg: #dcfce7;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-500: #64748b;
+  --gray-700: #334155;
+  --gray-900: #0f172a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: #fff; color: var(--gray-900); line-height: 1.45;
+  min-height: 100vh; -webkit-font-smoothing: antialiased;
+}
+button, input { font-family: inherit; }
+
+/* TOP */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: #fff; border-bottom: 1px solid var(--gray-200);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; height: 48px;
+}
+.exit-btn {
+  background: var(--gray-100); border: none; border-radius: 8px;
+  padding: 6px 12px; font-size: 13px; font-weight: 500; color: var(--gray-700); cursor: pointer;
+}
+.clear-top-btn{background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;color:#be123c;cursor:pointer;margin-left:6px;}
+.timer {
+  font-size: 15px; font-weight: 600;
+  display: flex; align-items: center; gap: 6px;
+}
+.timer .dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; }
+
+/* AUDIO */
+.audio-bar {
+  background: #f0f7ff; border-bottom: 1px solid #dbeafe;
+  padding: 8px 12px; position: sticky; top: 48px; z-index: 90;
+}
+.audio-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.part-label { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.play-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: var(--primary); color: #fff; font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.time-display { font-size: 12px; color: var(--gray-500); min-width: 72px; white-space: nowrap; }
+.progress-wrap {
+  flex: 1; height: 5px; background: #bfdbfe; border-radius: 3px;
+  position: relative; cursor: pointer; min-width: 40px;
+}
+.progress-fill { height: 100%; background: var(--primary); border-radius: 3px; width: 0%; }
+.speed-btn {
+  background: var(--gray-100); border: none; border-radius: 6px;
+  padding: 4px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.audio-load-row {
+  margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.audio-load-row label {
+  font-size: 12px; color: var(--primary); font-weight: 600; cursor: pointer;
+  background: #eff6ff; padding: 4px 10px; border-radius: 6px; border: 1px solid #bfdbfe;
+}
+.audio-status { font-size: 11px; color: var(--gray-500); }
+
+/* SPLIT (review) */
+.split-wrap { display: flex; flex-direction: column; height: calc(100vh - 160px); }
+.split-top {
+  overflow-y: auto; background: #fafafa; border-bottom: 2px solid var(--gray-200);
+  padding: 12px 16px; font-size: 13px; line-height: 1.55; color: var(--gray-700);
+  max-height: 38vh; min-height: 80px;
+}
+.split-handle {
+  height: 14px; background: var(--gray-100); cursor: ns-resize;
+  display: flex; align-items: center; justify-content: center;
+  border-top: 1px solid var(--gray-200); border-bottom: 1px solid var(--gray-200);
+  user-select: none; flex-shrink: 0;
+}
+.split-handle::before {
+  content: ''; width: 40px; height: 4px; background: var(--gray-300); border-radius: 2px;
+}
+.split-bottom { flex: 1; overflow-y: auto; padding: 12px 16px 120px; }
+.learner-highlights-report{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:12px;color:#0f172a}.learner-highlights-report h3{font-size:14px;margin-bottom:8px}.learner-highlights-report p{font-size:12px;color:#64748b}.learner-highlight-part{margin:7px 0}.learner-highlight-part strong{display:block;font-size:12px;margin-bottom:5px}.learner-highlight-chip{display:inline-block;background:#fef08a;color:#713f12;border-radius:4px;padding:2px 5px;margin:2px;font-size:12px}
+.transcript-line { margin-bottom: 6px; }
+.transcript-line .spk { font-weight: 700; color: var(--gray-900); }
+
+/* MAIN */
+.main { max-width: 680px; margin: 0 auto; padding: 16px 16px 130px; }
+.section-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.section-meta { font-size: 13px; color: var(--gray-500); margin-bottom: 10px; }
+.practice-badge {
+  background: #eff6ff; color: var(--primary); font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 12px;
+}
+.instructions { font-size: 14px; color: var(--gray-700); margin-bottom: 14px; line-height: 1.5; }
+.instructions strong { color: var(--gray-900); }
+
+.notes-card {
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;
+}
+.notes-card .heading { font-weight: 700; font-size: 15px; margin-bottom: 12px; }
+.notes-card .subheading { font-weight: 600; font-size: 14px; margin: 14px 0 8px; color: var(--gray-700); }
+.note-line {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  margin: 10px 0; font-size: 14.5px; line-height: 1.6;
+}
+.q-box {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; height: 22px; padding: 0 5px;
+  background: var(--gray-900); color: #fff; font-size: 12px; font-weight: 700;
+  border-radius: 4px; margin: 0 3px;
+}
+.blank {
+  display: inline-block; border: 1.5px solid var(--gray-300); border-radius: 6px;
+  padding: 5px 10px; min-width: 110px; max-width: 170px;
+  font-size: 14px; outline: none; background: #fff;
+}
+.blank:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+.blank.correct { border-color: var(--success); background: var(--success-bg); color: #166534; font-weight: 600; }
+.blank.incorrect { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+.correct-tag { display: inline-block; font-size: 12px; color: var(--success); font-weight: 600; margin-left: 6px; }
+
+/* MCQ */
+.mcq-block { margin-bottom: 22px; }
+.mcq-q { font-size: 14.5px; font-weight: 500; margin-bottom: 10px; display: flex; gap: 8px; align-items: flex-start; }
+.mcq-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; margin: 4px 0; border-radius: 10px; cursor: pointer;
+  border: 1.5px solid transparent;
+}
+.mcq-option:hover { background: var(--gray-50); }
+.mcq-option .letter {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--gray-300);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: var(--gray-500); flex-shrink: 0;
+}
+.mcq-option.selected .letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+.mcq-option.correct-opt { background: var(--success-bg); border-color: #86efac; }
+.mcq-option.correct-opt .letter { background: var(--success); border-color: var(--success); color: #fff; }
+.mcq-option.wrong-opt { background: var(--danger-bg); border-color: #fca5a5; }
+.mcq-option.wrong-opt .letter { background: var(--danger); border-color: var(--danger); color: #fff; }
+.mcq-option .text { font-size: 14px; }
+
+/* Matching */
+.match-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+.match-label { font-size: 14px; min-width: 100px; }
+.drop-zone {
+  border: 1.5px dashed var(--gray-300); border-radius: 8px;
+  padding: 8px 12px; min-width: 150px; min-height: 38px;
+  font-size: 13.5px; color: var(--gray-500);
+  display: flex; align-items: center; gap: 6px;
+  cursor: pointer; background: #fafafa;
+}
+.drop-zone.active-target { outline: 2px solid var(--primary); background: #eff6ff; }
+.drop-zone.has-value { border-style: solid; border-color: var(--primary); background: #eff6ff; color: var(--gray-900); font-weight: 500; }
+.drop-zone.correct { border-color: var(--success); background: var(--success-bg); color: #166534; }
+.drop-zone.incorrect { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+.options-pool {
+  margin-top: 14px; background: var(--gray-50); border-radius: 12px;
+  padding: 12px; border: 1px solid var(--gray-200);
+}
+.options-pool .hint { font-size: 12px; color: var(--gray-500); margin-bottom: 8px; }
+.opt-chip {
+  display: block; width: 100%; text-align: left;
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 8px; padding: 10px 14px; margin: 5px 0;
+  font-size: 14px; cursor: pointer;
+}
+.opt-chip:hover { border-color: var(--primary); background: #eff6ff; }
+.opt-chip.picked { background: #dbeafe; border-color: var(--primary); }
+.opt-chip.used { opacity: 0.35; pointer-events: none; }
+
+/* Multi */
+.multi-block { margin-bottom: 24px; }
+.multi-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; margin: 4px 0; border-radius: 10px; cursor: pointer;
+  border: 1.5px solid transparent;
+}
+.multi-option:hover { background: var(--gray-50); }
+.multi-option .check {
+  width: 22px; height: 22px; border-radius: 5px; border: 2px solid var(--gray-300);
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+  flex-shrink: 0; color: transparent;
+}
+.multi-option.selected .check { background: var(--primary); border-color: var(--primary); color: #fff; }
+.multi-option.correct-opt { background: var(--success-bg); border-color: #86efac; }
+.multi-option.correct-opt .check { background: var(--success); border-color: var(--success); color: #fff; }
+.multi-option.wrong-opt { background: var(--danger-bg); border-color: #fca5a5; }
+.multi-option.wrong-opt .check { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* BOTTOM */
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: #fff; border-top: 1px solid var(--gray-200);
+  padding: 8px 10px 10px; box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+}
+.bottom-inner {
+  display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+  max-width: 720px; margin: 0 auto;
+}
+.nav-btn {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--gray-200);
+  background: #fff; font-size: 15px; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-btn:disabled { opacity: 0.3; }
+.q-numbers {
+  display: flex; flex-wrap: nowrap; gap: 3px; flex: 1; overflow-x: auto;
+  padding: 2px 0; -webkit-overflow-scrolling: touch;
+}
+.q-num-btn {
+  width: 26px; height: 26px; border-radius: 6px; flex-shrink: 0;
+  border: 1px solid var(--gray-200); background: #fff;
+  font-size: 10px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: var(--gray-700);
+}
+.q-num-btn.answered { background: var(--gray-700); color: #fff; border-color: var(--gray-700); }
+.q-num-btn.correct { background: var(--success); color: #fff; border-color: var(--success); }
+.q-num-btn.wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
+.q-num-btn.current { outline: 2px solid var(--primary); outline-offset: 1px; }
+.submit-btn {
+  background: #16a34a; color: #fff; border: none; border-radius: 8px;
+  padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  flex-shrink: 0; white-space: nowrap;
+}
+
+/* RESULTS */
+.results-page { display: none; max-width: 680px; margin: 0 auto; padding: 22px 16px 40px; color:#111827; }
+.results-page.show { display: block; }
+.report-heading {font-size:20px;font-weight:750;padding:0 2px 16px;border-bottom:1px solid #e5e7eb;margin-bottom:18px}
+.report-summary {display:grid;grid-template-columns:174px 1fr;gap:18px;align-items:center;margin-bottom:22px}
+.report-score-side {display:flex;justify-content:center}
+.band-circle {width:150px;height:150px;border-radius:50%;border:8px solid #e2e8f0;border-right-color:#2563eb;border-top-color:#2563eb;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#111827;margin:0}
+.band-circle small {font-size:13px;font-weight:500;color:#64748b}
+.report-meta {min-width:0}
+.report-pills {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.report-pill {background:#eff6ff;color:#1d4ed8;border-radius:18px;padding:7px 13px;font-size:13px;font-weight:650}
+.report-pill.exam {background:#f1f5f9;color:#475569}
+.results-title {text-align:left;font-size:25px;font-weight:800;margin-bottom:7px}
+.results-sub {text-align:left;font-size:15px;color:#64748b;line-height:1.45;margin:0}
+.stats-row {display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 22px;border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;background:#fff}
+.stat-card {background:#fff;border-right:1px solid #e5e7eb;border-radius:0;padding:17px 18px;text-align:left}
+.stat-card:last-child{border-right:0}
+.stat-card .val {font-size:25px;font-weight:800;color:#111827;white-space:nowrap}
+.stat-card .lbl {font-size:14px;color:#64748b;margin-top:2px}
+.by-part h3 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.part-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.part-card { background: #fff; border: 1px solid var(--gray-200); border-radius: 10px; padding: 12px; }
+.part-card .name { font-size: 12px; color: var(--gray-500); }
+.part-card .score { font-size: 16px; font-weight: 700; margin: 2px 0; }
+.part-bar { height: 4px; background: var(--gray-200); border-radius: 2px; overflow: hidden; }
+.part-bar-fill { height: 100%; background: var(--primary); border-radius: 2px; }
+.answer-review-title{font-size:22px;font-weight:800;margin:26px 0 14px}
+.review-tabs { display:flex;gap:6px;margin-bottom:14px;flex-wrap:nowrap;overflow-x:auto;padding:6px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:17px }
+.review-tab {flex:1;white-space:nowrap;padding:12px 14px;border-radius:12px;border:0;font-size:14px;font-weight:700;background:transparent;color:#475569;cursor:pointer}
+.review-tab.active {background:#111827;color:#fff}
+.answer-item {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 10px;
+  padding: 12px; margin-bottom: 8px;
+}
+.answer-item.wrong-item { border-color: #fecaca; background: #fff5f5; }
+.answer-item.skip-item { border-color: #fde68a; background: #fffbeb; }
+.answer-item .q-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+}
+.answer-item .num { font-weight: 700; font-size: 14px; }
+.badge-correct { background: var(--success-bg); color: #166534; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+.badge-wrong { background: var(--danger-bg); color: #991b1b; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+.badge-skip { background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+.ans-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ans-box { flex: 1; min-width: 120px; background: var(--gray-50); border-radius: 8px; padding: 8px 10px; }
+.ans-box .lbl { font-size: 10px; color: var(--gray-500); text-transform: uppercase; font-weight: 600; margin-bottom: 2px; }
+.ans-box .val { font-size: 14px; font-weight: 500; }
+.ans-box.correct-ans { background: var(--success-bg); }
+.ans-box.wrong-ans { background: var(--danger-bg); }
+.results-actions { display: flex; gap: 10px; margin-top: 20px; }
+.results-actions button {
+  flex: 1; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none;
+}
+.btn-details { background: var(--primary); color: #fff; }
+.btn-exit { background: var(--gray-100); color: var(--gray-700); }
+.btn-clear { background:#fff1f2; color:#be123c; border:1px solid #fecdd3!important; }
+
+.review-banner {
+  display: none; background: #fef3c7; color: #92400e; text-align: center;
+  padding: 8px; font-size: 13px; font-weight: 600; position: sticky; top: 0; z-index: 95;
+}
+.review-banner.show { display: block; }
+.hidden { display: none !important; }
+.part-panel { display: none; }
+.part-panel.active { display: block; }
+
+/* CSS Custom Highlight paints text without DOM wrappers or layout shifts. */
+::highlight(learner-yellow){background-color:#fde047;color:inherit}
+.selection-menu{position:fixed;z-index:9999;display:flex;align-items:stretch;gap:0;padding:5px;background:#050505;border:1px solid #111;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.selection-menu.hidden{display:none!important}
+.selection-menu button{border:0;border-radius:5px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;background:#050505;color:#fff}
+.selection-menu button:disabled{opacity:.38;cursor:default}
+.selection-divider{width:1px;background:#737373;margin:3px 4px}
+.transcript-line{cursor:text;border-radius:4px;padding:2px 3px}
+.transcript-line:has(.answer-evidence){background:#f0fdf4;border-left:3px solid #16a34a;padding:5px 7px}.answer-evidence{background:#bbf7d0;color:#14532d;border-radius:3px}
+.q-evidence-tag{display:inline-block;margin-left:7px;padding:1px 6px;border-radius:10px;background:#16a34a;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+.markable{user-select:text;-webkit-user-select:text}
+
+@media(max-width:520px){.results-page{padding:18px 12px 32px}.report-summary{grid-template-columns:118px 1fr;gap:12px}.band-circle{width:112px;height:112px;border-width:7px;font-size:29px}.results-title{font-size:21px}.results-sub{font-size:13px}.stat-card{padding:13px 10px}.stat-card .val{font-size:21px}.stat-card .lbl{font-size:12px}.review-tab{padding:11px 10px;font-size:12px}}
+.audio-load-row label{display:none!important}.audio-load-row{justify-content:center}
+</style>
+</head>
+<body>
+
+<div class="review-banner" id="reviewBanner">Detailed Report · Green = Correct · Red = Incorrect · Audio + Transcript available</div>
+
+<div class="topbar" id="topbar">
+  <div style="display:flex;align-items:center"><span style="font-weight:800;font-size:13px;color:#fff;opacity:.9">MOCK · Listening</span></div>
+  <div class="timer"><span class="dot"></span> <span id="timerText">32:00</span></div>
+  <div style="width:60px"></div>
+</div>
+
+<div class="audio-bar" id="audioBar">
+  <div class="audio-row">
+    <span class="part-label" id="audioPartLabel">Part 1:</span>
+    <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+    <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+    <div class="progress-wrap" id="progressWrap" onclick="seekAudio(event)">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <button class="speed-btn" id="speedBtn" onclick="cycleSpeed()">1x</button>
+  </div>
+  <div class="audio-load-row" id="audioLoadRow">
+    <label>
+      📁 Load Audio File
+      <input type="file" accept="audio/*,.mp3" id="audioFileInput" style="display:none" onchange="loadAudioFile(this)">
+    </label>
+    <span class="audio-status" id="audioStatus">Loading audio…</span>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
+</div>
+
+<!-- TEST AREA -->
+<div id="testArea">
+  <div class="main" id="testMain">
+
+    <!-- PART 1 -->
+    <div class="part-panel active" id="part1">
+      <div class="section-title">Questions 1–10</div>
+      <div class="section-meta"><span class="practice-badge">Practice this section only</span></div>
+      <div class="instructions">Complete the notes below.<br>Write <strong>ONE WORD AND/OR A NUMBER</strong> for each answer.</div>
+      <div class="notes-card">
+        <div class="heading">Film Club Membership Inquiry</div>
+        <div class="subheading">General information:</div>
+        <div class="note-line">The name of the town: <span class="q-box">1</span>
+          <input class="blank" data-q="1" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="note-line">The special program is only for <span class="q-box">2</span>
+          <input class="blank" data-q="2" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="note-line">The upper limit of age: <span class="q-box">3</span>
+          <input class="blank" data-q="3" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="note-line">Telephone number: <span class="q-box">4</span>
+          <input class="blank" data-q="4" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="note-line">The benefit of the membership includes free <span class="q-box">5</span>
+          <input class="blank" data-q="5" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="subheading">Recommend drama types:</div>
+        <div class="note-line">Monday: learn about the <span class="q-box">6</span>
+          <input class="blank" data-q="6" type="text" autocomplete="off" spellcheck="false"> of the cinema
+        </div>
+        <div class="note-line">Wednesday: watch a <span class="q-box">7</span>
+          <input class="blank" data-q="7" type="text" autocomplete="off" spellcheck="false"> film
+        </div>
+        <div class="note-line">Thursday: take part in a training course in <span class="q-box">8</span>
+          <input class="blank" data-q="8" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="note-line">Friday: read <span class="q-box">9</span>
+          <input class="blank" data-q="9" type="text" autocomplete="off" spellcheck="false"> in the class.
+        </div>
+        <div class="note-line">Saturday: watch some special films for <span class="q-box">10</span>
+          <input class="blank" data-q="10" type="text" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+    </div>
+
+    <!-- PART 2 -->
+    <div class="part-panel" id="part2">
+      <div class="section-title">Questions 11–15</div>
+      <div class="section-meta"><span class="practice-badge">Practice this section only</span></div>
+      <div class="instructions">Choose the correct letter, <strong>A, B or C</strong>.</div>
+
+      <div class="mcq-block" data-q="11">
+        <div class="mcq-q"><span class="q-box">11</span> What point is made about the history of the company?</div>
+        <label class="mcq-option" onclick="selectMCQ(this,11,'A')"><span class="letter">A</span><span class="text">It was quickly established.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,11,'B')"><span class="letter">B</span><span class="text">It took a long time to establish.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,11,'C')"><span class="letter">C</span><span class="text">It was set up by a relative.</span></label>
+      </div>
+      <div class="mcq-block" data-q="12">
+        <div class="mcq-q"><span class="q-box">12</span> Why should the company recruit more temporary staff?</div>
+        <label class="mcq-option" onclick="selectMCQ(this,12,'A')"><span class="letter">A</span><span class="text">It plans to develop new products.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,12,'B')"><span class="letter">B</span><span class="text">The old staff are having an illness.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,12,'C')"><span class="letter">C</span><span class="text">It aims to meet the new demands of customers.</span></label>
+      </div>
+      <div class="mcq-block" data-q="13">
+        <div class="mcq-q"><span class="q-box">13</span> How long will the employees work in the company?</div>
+        <label class="mcq-option" onclick="selectMCQ(this,13,'A')"><span class="letter">A</span><span class="text">a few weeks</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,13,'B')"><span class="letter">B</span><span class="text">half a year</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,13,'C')"><span class="letter">C</span><span class="text">indefinitely</span></label>
+      </div>
+      <div class="mcq-block" data-q="14">
+        <div class="mcq-q"><span class="q-box">14</span> The largest number of positions are in the department of</div>
+        <label class="mcq-option" onclick="selectMCQ(this,14,'A')"><span class="letter">A</span><span class="text">administration.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,14,'B')"><span class="letter">B</span><span class="text">production.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,14,'C')"><span class="letter">C</span><span class="text">package delivery.</span></label>
+      </div>
+      <div class="mcq-block" data-q="15">
+        <div class="mcq-q"><span class="q-box">15</span> What’s the current problem with the company?</div>
+        <label class="mcq-option" onclick="selectMCQ(this,15,'A')"><span class="letter">A</span><span class="text">outdated machines</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,15,'B')"><span class="letter">B</span><span class="text">inadequate skills</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,15,'C')"><span class="letter">C</span><span class="text">late payment</span></label>
+      </div>
+
+      <div class="section-title" style="margin-top:28px">Questions 16–20</div>
+      <div class="instructions">What is the responsibility of each temporary staff member?<br>
+        Choose <strong>FIVE</strong> answers from the box and write the correct letter, <strong>A–F</strong>, next to Questions 16–20.</div>
+
+      <div class="match-area">
+        <div class="match-row"><span class="match-label"><span class="q-box">16</span> 1st person</span>
+          <div class="drop-zone" data-q="16" onclick="selectDrop(16)">Drop answer here</div></div>
+        <div class="match-row"><span class="match-label"><span class="q-box">17</span> 2nd person</span>
+          <div class="drop-zone" data-q="17" onclick="selectDrop(17)">Drop answer here</div></div>
+        <div class="match-row"><span class="match-label"><span class="q-box">18</span> 3rd person</span>
+          <div class="drop-zone" data-q="18" onclick="selectDrop(18)">Drop answer here</div></div>
+        <div class="match-row"><span class="match-label"><span class="q-box">19</span> 4th person</span>
+          <div class="drop-zone" data-q="19" onclick="selectDrop(19)">Drop answer here</div></div>
+        <div class="match-row"><span class="match-label"><span class="q-box">20</span> 5th person</span>
+          <div class="drop-zone" data-q="20" onclick="selectDrop(20)">Drop answer here</div></div>
+      </div>
+      <div class="options-pool">
+        <div class="hint">Tap an option first, then tap a blank above</div>
+        <div class="opt-chip" data-val="A" onclick="pickChip(this,'A')">A. computer</div>
+        <div class="opt-chip" data-val="B" onclick="pickChip(this,'B')">B. wage</div>
+        <div class="opt-chip" data-val="C" onclick="pickChip(this,'C')">C. production</div>
+        <div class="opt-chip" data-val="D" onclick="pickChip(this,'D')">D. maintenance</div>
+        <div class="opt-chip" data-val="E" onclick="pickChip(this,'E')">E. research and development</div>
+        <div class="opt-chip" data-val="F" onclick="pickChip(this,'F')">F. maintaining customer relationship</div>
+      </div>
+    </div>
+
+    <!-- PART 3 -->
+    <div class="part-panel" id="part3">
+      <div class="section-title">Questions 21–24</div>
+      <div class="section-meta"><span class="practice-badge">Practice this section only</span></div>
+      <div class="instructions">Choose the correct letter, <strong>A, B or C</strong>.</div>
+
+      <div class="mcq-block" data-q="21">
+        <div class="mcq-q"><span class="q-box">21</span> What first attracted Terence to the topic of Ife sculptures?</div>
+        <label class="mcq-option" onclick="selectMCQ(this,21,'A')"><span class="letter">A</span><span class="text">He read several journal articles.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,21,'B')"><span class="letter">B</span><span class="text">He attended an exhibition.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,21,'C')"><span class="letter">C</span><span class="text">He spent some time in Nigeria.</span></label>
+      </div>
+      <div class="mcq-block" data-q="22">
+        <div class="mcq-q"><span class="q-box">22</span> In his presentation, Terence will focus on sculptures featuring</div>
+        <label class="mcq-option" onclick="selectMCQ(this,22,'A')"><span class="letter">A</span><span class="text">abstract designs.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,22,'B')"><span class="letter">B</span><span class="text">fish and wild animals.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,22,'C')"><span class="letter">C</span><span class="text">people.</span></label>
+      </div>
+      <div class="mcq-block" data-q="23">
+        <div class="mcq-q"><span class="q-box">23</span> How did Terence finance his trip to Ife?</div>
+        <label class="mcq-option" onclick="selectMCQ(this,23,'A')"><span class="letter">A</span><span class="text">He received money from an arts organisation.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,23,'B')"><span class="letter">B</span><span class="text">His mother and father paid for him.</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,23,'C')"><span class="letter">C</span><span class="text">He wrote about the trip for a newspaper.</span></label>
+      </div>
+      <div class="mcq-block" data-q="24">
+        <div class="mcq-q"><span class="q-box">24</span> What was most memorable for Terence about his trip?</div>
+        <label class="mcq-option" onclick="selectMCQ(this,24,'A')"><span class="letter">A</span><span class="text">helping at an archaeological site</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,24,'B')"><span class="letter">B</span><span class="text">the professor he met</span></label>
+        <label class="mcq-option" onclick="selectMCQ(this,24,'C')"><span class="letter">C</span><span class="text">the artists he got to know</span></label>
+      </div>
+
+      <div class="section-title" style="margin-top:22px">Questions 25–26</div>
+      <div class="instructions">Choose <strong>TWO</strong> letters, A–E.</div>
+      <div class="multi-block" data-group="25-26">
+        <div class="mcq-q"><span class="q-box">25</span><span class="q-box">26</span> Which TWO additions will Terence make to the part of the presentation on the sculptures?</div>
+        <label class="multi-option" onclick="toggleMulti(this,'25-26','A')"><span class="check">✓</span><span class="text">A. enlarged pictures of the sculptures</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'25-26','B')"><span class="check">✓</span><span class="text">B. more material about the subjects</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'25-26','C')"><span class="check">✓</span><span class="text">C. more about his personal opinion of the art works</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'25-26','D')"><span class="check">✓</span><span class="text">D. extra information about the techniques used</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'25-26','E')"><span class="check">✓</span><span class="text">E. additional information about the artists</span></label>
+      </div>
+
+      <div class="section-title">Questions 27–28</div>
+      <div class="instructions">Choose <strong>TWO</strong> letters, A–E.</div>
+      <div class="multi-block" data-group="27-28">
+        <div class="mcq-q"><span class="q-box">27</span><span class="q-box">28</span> Which TWO additions will Terence make to the section on history?</div>
+        <label class="multi-option" onclick="toggleMulti(this,'27-28','A')"><span class="check">✓</span><span class="text">A. data about the kings in the Ife area</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'27-28','B')"><span class="check">✓</span><span class="text">B. extra information about the surrounding region</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'27-28','C')"><span class="check">✓</span><span class="text">C. examination of the beliefs of the Ife people</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'27-28','D')"><span class="check">✓</span><span class="text">D. an explanation of the development of modern Ife</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'27-28','E')"><span class="check">✓</span><span class="text">E. more details of past activities of the Ife people</span></label>
+      </div>
+
+      <div class="section-title">Questions 29–30</div>
+      <div class="instructions">Choose <strong>TWO</strong> letters, A–E.</div>
+      <div class="multi-block" data-group="29-30">
+        <div class="mcq-q"><span class="q-box">29</span><span class="q-box">30</span> Which TWO features of his research in Nigeria will Terence discuss in his presentation?</div>
+        <label class="multi-option" onclick="toggleMulti(this,'29-30','A')"><span class="check">✓</span><span class="text">A. the influence of the sculptures on western artists</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'29-30','B')"><span class="check">✓</span><span class="text">B. the uncertainty over who made the sculptures</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'29-30','C')"><span class="check">✓</span><span class="text">C. the sources of the materials used for the sculptures</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'29-30','D')"><span class="check">✓</span><span class="text">D. the problems he faced in collecting information</span></label>
+        <label class="multi-option" onclick="toggleMulti(this,'29-30','E')"><span class="check">✓</span><span class="text">E. the original discovery of the sculptures</span></label>
+      </div>
+    </div>
+
+    <!-- PART 4 -->
+    <div class="part-panel" id="part4">
+      <div class="section-title">Questions 31–40</div>
+      <div class="section-meta"><span class="practice-badge">Practice this section only</span></div>
+      <div class="instructions">Complete the notes below.<br>Write <strong>ONE WORD ONLY</strong> for each answer.</div>
+      <div class="notes-card">
+        <div class="heading">A CASE STUDY ON FUMIGANTS</div>
+        <div class="subheading">Problems with traditional fumigation</div>
+        <div class="note-line">Some chemicals released during fumigation may damage the Earth’s <span class="q-box">31</span>
+          <input class="blank" data-q="31" type="text" autocomplete="off" spellcheck="false"> layer.
+        </div>
+        <div class="note-line">After methyl bromide treatment, paintings may lose some of their original <span class="q-box">32</span>
+          <input class="blank" data-q="32" type="text" autocomplete="off" spellcheck="false">.
+        </div>
+        <div class="note-line">To prevent dangerous gas from escaping, food can be placed inside a sealed <span class="q-box">33</span>
+          <input class="blank" data-q="33" type="text" autocomplete="off" spellcheck="false">.
+        </div>
+        <div class="note-line">In countries with humid conditions, the treatment is often more <span class="q-box">34</span>
+          <input class="blank" data-q="34" type="text" autocomplete="off" spellcheck="false"> because additional equipment is required.
+        </div>
+        <div class="subheading">An alternative treatment</div>
+        <div class="note-line">Researchers created an environment containing almost no oxygen.</div>
+        <div class="note-line">The total <span class="q-box">35</span>
+          <input class="blank" data-q="35" type="text" autocomplete="off" spellcheck="false"> period used in the experiment lasted fourteen days.
+        </div>
+        <div class="note-line">Air was removed from the sealed space and replaced with <span class="q-box">36</span>
+          <input class="blank" data-q="36" type="text" autocomplete="off" spellcheck="false">.
+        </div>
+        <div class="note-line">The new method was tested on an old wooden <span class="q-box">37</span>
+          <input class="blank" data-q="37" type="text" autocomplete="off" spellcheck="false"> that had been attacked by insects.
+        </div>
+        <div class="note-line">The treatment killed the insects without causing visible damage to the object.</div>
+        <div class="subheading">A possible biological solution</div>
+        <div class="note-line">Scientists have examined protective substances found in the skin of certain <span class="q-box">38</span>
+          <input class="blank" data-q="38" type="text" autocomplete="off" spellcheck="false">.
+        </div>
+        <div class="note-line">These natural chemicals behave in a similar way to <span class="q-box">39</span>
+          <input class="blank" data-q="39" type="text" autocomplete="off" spellcheck="false">, as they destroy harmful organisms.
+        </div>
+        <div class="note-line">One current limitation is that the substances become less effective when exposed to <span class="q-box">40</span>
+          <input class="blank" data-q="40" type="text" autocomplete="off" spellcheck="false">.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar" id="bottomBar">
+  <div class="bottom-inner">
+    <button class="nav-btn" id="prevBtn" onclick="changePart(-1)">←</button>
+    <button class="nav-btn" id="nextBtn" onclick="changePart(1)">→</button>
+    <div class="q-numbers" id="qNumbers"></div>
+    <button class="submit-btn" id="submitBtn" onclick="mockSubmit()">Submit ✈</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results-page" id="resultsPage">
+  <div class="report-heading">Test 1 – Report</div>
+  <div class="report-summary">
+    <div class="report-score-side"><div class="band-circle"><span id="bandVal">0.0</span><small>Band score</small></div></div>
+    <div class="report-meta">
+      <div class="report-pills"><span class="report-pill">Listening</span><span class="report-pill exam">Exam · Single test</span></div>
+      <div class="results-title">Test complete</div>
+      <div class="results-sub" id="resultsSub">Your listening test result is ready.</div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="lbl">Correct</div><div class="val" id="statCorrect">0 / 40</div></div>
+    <div class="stat-card"><div class="lbl">Accuracy</div><div class="val" id="statAccuracy">0%</div></div>
+    <div class="stat-card"><div class="lbl">Time</div><div class="val" id="statTime">0 sec</div></div>
+  </div>
+  <div class="results-actions" style="margin:0 0 26px">
+    <button class="btn-details" onclick="showDetailedReport()">📝 Detailed Report</button>
+    <button class="btn-exit" onclick="location.reload()">⌂ Listening Home</button>
+  </div>
+  <div class="answer-review-title">Answer review</div>
+  <div class="review-tabs" id="reviewTabs">
+    <button class="review-tab active" onclick="filterReview('all',this)">All 40</button>
+    <button class="review-tab" onclick="filterReview('correct',this)">Correct <span id="tabCorrect">0</span></button>
+    <button class="review-tab" onclick="filterReview('wrong',this)">Wrong <span id="tabWrong">0</span></button>
+    <button class="review-tab" onclick="filterReview('skip',this)">Skipped <span id="tabSkip">0</span></button>
+  </div>
+  <div id="answerList"></div>
+</div>
+
+
+<div id="selectionMenu" class="selection-menu hidden" role="toolbar" aria-label="Text highlighting">
+  <button id="menuHighlight" type="button">Highlight</button>
+  <span class="selection-divider" aria-hidden="true"></span>
+  <button id="menuRemove" type="button">Remove</button>
+</div>
+
+<script>
+const ANSWERS = {
+  1:['holbrook'], 2:['students'], 3:['22'], 4:['89460733','8946 0733','8946-0733','89460733'],
+  5:['parking'], 6:['history'], 7:['horror'], 8:['software'], 9:['biography'], 10:['teenagers'],
+  11:['A'],12:['A'],13:['B'],14:['C'],15:['C'],
+  16:['B'],17:['C'],18:['D'],19:['A'],20:['F'],
+  21:['B'],22:['C'],23:['A'],24:['B'],
+  '25-26':['A','D'], '27-28':['B','C'], '29-30':['B','E'],
+  31:['ozone'],32:['colour','color'],33:['bag'],34:['expensive'],
+  35:['exposure'],36:['nitrogen'],37:['sculpture'],38:['frogs'],
+  39:['pesticides'],40:['moisture']
+};
+const MATCH_LABELS = {
+  A:'A. computer', B:'B. wage', C:'C. production',
+  D:'D. maintenance', E:'E. research and development',
+  F:'F. maintaining customer relationship'
+};
+const TRANSCRIPTS = {
+  1: `Hello, Amherst Film Club.
+This is Daniel speaking.
+How can I help you today?
+Hi there.
+Um, I'd like to apply for the student membership.
+<span class="answer-evidence">I actually live in a little town called Holbrook.</span><span class="q-evidence-tag">Q1</span>
+That's H-O-L-B-R-O-O-K.
+Right, Holbrook.
+Thanks for spelling that.
+So you're asking about the student option?
+Yeah, I wasn't sure.
+You've got family and community memberships too, right?
+We do.
+<span class="answer-evidence">But just to be clear, this package is specifically for students, no other groups.</span><span class="q-evidence-tag">Q2</span>
+Oh, okay, great.
+By the way, I'm twenty-one.
+Do I still qualify?
+Yes, you're fine.
+<span class="answer-evidence">Up until last year, the cutoff was twenty, but we raised the maximum to twenty-two this year.</span><span class="q-evidence-tag">Q3</span>
+That's a relief.
+Uh, if you need to reach me, could you use my home phone?
+My mobile's broken at the moment.
+<span class="answer-evidence">The number is eight nine four six zero seven three three.</span><span class="q-evidence-tag">Q4</span>
+Got it.
+And here's a nice bonus.
+<span class="answer-evidence">Members can leave their cars on site without paying anything at all, so parking is completely free.</span><span class="q-evidence-tag">Q5</span>
+Oh, that'll save me some money.
+Could you, um, tell me what happens during the week?
+Sure thing.
+<span class="answer-evidence">On Monday, we run a session on the history of the cinema.</span><span class="q-evidence-tag">Q6</span>
+Basically, how movies have developed, you know, from the silent black and white days through to today's digital era.
+Sounds fascinating.
+What about midweek?
+Let me think.
+Some people suggested a comedy, but no.
+<span class="answer-evidence">On Wednesday, we'll actually show a horror film.</span><span class="q-evidence-tag">Q7</span>
+Oh, okay.
+That's fine.
+Thursday is more practical.
+<span class="answer-evidence">It's about software, showing you how to develop things like a simple captioning program or a storyboard tool.</span><span class="q-evidence-tag">Q8</span>
+That could be useful.
+<span class="answer-evidence">Friday, we sit down with a biography of a famous director.</span><span class="q-evidence-tag">Q9</span>
+Next month, though, we might swap that for sessions on performing skills.
+I'll let everyone know once I have the details.
+Great, and what's on at the weekend?
+<span class="answer-evidence">On Saturday, we run a set of screenings designed especially for teenagers, so mostly young people around thirteen to seventeen years old.</span><span class="q-evidence-tag">Q10</span>
+Perfect.
+That's exactly the kind of info I was looking for.
+Thanks so much.
+No problem at all.
+Welcome aboard.`,
+  2: `Good morning, everyone.
+My name's Janet Parker, and I'm the human resources manager of this company.
+Thank you for joining us and coming to this training session, which I hope will help you quickly learn about our company and know what you will do in your position.
+First, I'll briefly introduce the history of our company.
+We're quite an old company specializing in electric toys for more than thirty years.
+The founder, Ronald Stevenson, got the idea of establishing his own company when he finished his apprenticeship.
+<span class="answer-evidence">With the support of his grandfather, he got enough startup capital, and the company was set up and succeeded in a short period.</span><span class="q-evidence-tag">Q11</span>
+To satisfy the demands of customers, we've expanded the premises considerably over the past years, and the number of staff members has grown up on a regular basis.
+<span class="answer-evidence">Recently, we found the sales of our products creeping up very slowly, and we've decided to introduce new electronic toys to give that a boost.</span><span class="q-evidence-tag">Q12</span>
+So we have to look for more workers to help us, and that's the reason why you are here.
+The first week may be pretty challenging as there will be a lot of new information.
+But don't worry too much about trying to remember everything.
+The important thing is to check with someone if you're unsure what to do.
+<span class="answer-evidence">According to the contract, you'll be expected to work here for six months.</span><span class="q-evidence-tag">Q13</span>
+Some of you asked me if there is a possibility for you to be employed as our fulltime member.
+I can't give you a definite answer now.
+It'll depend on your job performance during the employment and whether we have job vacancies then.
+<span class="answer-evidence">About two hundred full-time staff members in our company, seventy percent of whom are responsible for sending out goods, while the minority of jobs are in the manufacturing line.</span><span class="q-evidence-tag">Q14</span>
+You will work in different departments according to our needs, which I'll explain to you in detail later.
+Working in our company, you'll be impressed by our modern machinery and production methods, advanced skills, and friendly working atmosphere.
+However, I must tell you one thing which is not so pleasant.
+<span class="answer-evidence">Because the manager of the payroll department is on sick leave these days, I'm afraid that you won't get paid on time this month.</span><span class="q-evidence-tag">Q15</span>
+But don't worry too much, it'll be solved very soon.
+In the second part of this training session, I'll explain what you will be responsible for in the following working days.
+There are five positions, and you'll be working in different departments.
+<span class="answer-evidence">As I've mentioned before, we're in urgent need of someone who can deal with the salary problem, so our staff can get paid as soon as possible, and that's the primary job for the first person.</span><span class="q-evidence-tag">Q16</span>
+<span class="answer-evidence">Then the second of you will be working in the manufacturing line to help develop new products, and I'm sure you will be pretty busy in the following days.</span><span class="q-evidence-tag">Q17</span>
+<span class="answer-evidence">The third person will work on the sixth floor, and your main job is to look after the mechanical side.</span><span class="q-evidence-tag">Q18</span>
+It includes checking equipment daily to ensure they are working correctly and doing some repair work if necessary.
+Without your help, many processes like manufacturing or packaging won't work well.
+<span class="answer-evidence">Then the fourth person will work in the technology department to deal with problems related to software and hardware.</span><span class="q-evidence-tag">Q19</span>
+We're getting new laptops next week, and you must install new programs.
+And the last of you will work in the after-sale service department.
+<span class="answer-evidence">You are expected to keep a long-term relationship with customers, including collecting feedback regularly, dealing with customer complaints, enhancing customer satisfaction, et cetera.</span><span class="q-evidence-tag">Q20</span>
+Okay, now that's all I want to share with you today.
+Are there any questions?`,
+  3: `Okay, Terence.
+Now, I've looked through your preliminary outline and notes for the presentation on the art of the Ife region in Africa.
+That's in Nigeria, right?
+Yes.
+I'm concentrating on Ife sculptures from the twelfth to the fifteenth century.
+How did you get interested in that?
+I know there have been some recent articles in the journals about African sculpture.
+<span class="answer-evidence">Well, I've read most of those now, but initially, I got my introduction to this at a special display at the City Museum a few years ago.</span><span class="q-evidence-tag">Q21</span>
+I just happened to be there and saw these works and thought they were fantastic, and I even went to Nigeria last summer to see more of them.
+I've seen the photos for your presentation, and I must say the sculptures are gorgeous portrayals of what appear to be kings and queens.
+Yes.
+<span class="answer-evidence">I decided to concentrate on those as they're the most typical.</span><span class="q-evidence-tag">Q22</span>
+They're interesting because they're so naturalistic, unlike the abstract figures we often associate with African art.
+There's also a lovely sculpture of a mudfish and one of the scaly crocodile, but I didn't get very good pictures of those, so I won't spend long on them.
+Right.
+So what was the city of Ife like when these works were made?
+It, it's on the Niger River, isn't it?
+Yeah.
+The boat traffic's what made it a center of commerce then, as it still is today, but nowadays it's better known as the home of a big university.
+Speaking of modern day Ife, tell me about your trip.
+[chuckles] I was incredibly lucky to be able to get enough money to go.
+My parents encouraged me, but they couldn't afford to send me.
+<span class="answer-evidence">I applied for a grant from the Arts Council, and in the end, I got it.</span><span class="q-evidence-tag">Q23</span>
+I also wrote a series of articles about my trip for the local newspaper, but I didn't get any money for that.
+I was just pleased to get them published.
+And the highlight of the trip?
+<span class="answer-evidence">That had to be meeting a professor working on the site in Ife who had been a young boy when they first discovered the sculptures by accident at a building site in nineteen thirtyeight.</span><span class="q-evidence-tag">Q24</span>
+He had been working at the site.
+Of course, I also got to talk to lots of artists who are working there today, and I got to try my hand at making a little sculpture myself.
+Well, let's see what you might do to improve what you're planning for your presentation.
+<span class="answer-evidence">About the sculptures themselves, I think I need to add as much as possible about the details of the way they were made.</span><span class="q-evidence-tag">Q25–26</span>
+Of course, I can't add anything about the artists who made them because nobody really knows anything about them.
+All good points, and you've certainly said enough about what the sculptures depict, uh, what the subjects are.
+That's well covered.
+<span class="answer-evidence">But I'd make some bigger photos of them so you can clearly see the fine detail.</span><span class="q-evidence-tag">Q25–26</span>
+Okay.
+And I would limit my personal reactions to these works of art if I were you.
+I know you think they're fantastic.
+[chuckles] You're right.
+I'll contain my enthusiasm.
+[chuckles] What about the section of the presentation which I call history?
+<span class="answer-evidence">I'd like to go into more depth about the history of that whole area, you know, in the countries around Nigeria.</span><span class="q-evidence-tag">Q27–28</span>
+That would make the presentation stronger, but I think you've covered the situation regarding the rulers of the country quite well, and you've got plenty already about what the Ife people were doing then and the way their society was structured.
+And in fact, I think you could cut out the bit about modern Nigerian history because it's not relevant.
+I agree.
+That doesn't fit.
+<span class="answer-evidence">But perhaps I should concentrate more on the religious beliefs since all these sculptures do seem to have some kind of religious association.</span><span class="q-evidence-tag">Q27–28</span>
+Good.
+I can lend you a book on that.
+Oh.
+Now, probably the part the class will find most interesting is the report of your trip to Nigeria and the research you did there.
+Uh, so I gather you managed to use the university library in Ife.
+Yes.
+As soon as I'd explained why I wanted the information, that was no problem.
+They couldn't have been more helpful.
+<span class="answer-evidence">There were some interesting accounts of how the first sculptures were found and what happened to them, which I want to include.</span><span class="q-evidence-tag">Q29–30</span>
+What struck me when I saw the sculptures in Nigeria is the extent to which twentieth-century European artists were influenced by them.
+But that's beyond the scope of my presentation, I think.
+Yes.
+What about the sources of the materials they used?
+You don't mention that anywhere.
+I didn't manage to find out much about that.
+<span class="answer-evidence">I want to cover the theories about who the original sculptors were, though.</span><span class="q-evidence-tag">Q29–30</span>
+Yes.
+The idea that a lot of them may have been made by the same person.
+That's very interesting.
+It is, isn't it?
+Right.
+Well, thanks for all the advice.
+Now I think I need to work`,
+  4: `--Part 4.
+You will hear a lecturer discussing the use of fumigants in food storage and the conservation of historical objects. 1st, you have some time to look at questions 31 to 40.
+Now listen carefully and answer questions 31 to 40.
+Good morning, everyone.
+In today's lecture, I'm gonna discuss a case study on fumigants.
+Fumigants are chemicals, usually gases, that destroy insects, bacteria, and other organisms.
+They're commonly used to protect stored food, but they can also be used in museums to prevent damage to paintings, furniture, and other historical objects.
+I'll begin by looking at some of the problems associated with traditional chemical fumigants.
+Then I'll describe a safer method that was tested on a museum object.
+Finally, we'll consider a possible biological alternative.
+Let's begin with the environmental effects of chemical fumigation.
+Although chemical fumigants can be highly effective, their use may have serious consequences for the atmosphere.
+<span class="answer-evidence">In particular, some of the chemicals released during the process can affect the ozone layer.</span><span class="q-evidence-tag">Q31</span>
+This is important because the ozone layer protects the Earth from harmful ultraviolet radiation.
+As a result, the use of traditional fumigants has now been restricted in many countries.
+One of the most common fumigants used in the past was methyl bromide.
+It was popular because it killed a wide range of insects in a relatively short time.
+However, it was later discovered that the chemical could cause damage to certain museum pieces.
+<span class="answer-evidence">For example, if methyl bromide was used on a painting, it could reduce the strength of its color.</span><span class="q-evidence-tag">Q32</span>
+In some cases, pigments became noticeably less bright after treatment.
+There were also health and safety concerns.
+Because the gas was dangerous to breathe, both the object and the chemical had to be completely contained.
+<span class="answer-evidence">In the food industry, for example, food could be kept inside a sealed bag while the fumigant was introduced.</span><span class="q-evidence-tag">Q33</span>
+This prevented the gas from escaping.
+However, the effectiveness and cost of fumigation depend on time and setting.
+Climate is crucial.
+In humid countries, extra equipment may be required to control the treatment conditions.
+<span class="answer-evidence">That can make the process slower and more expensive.</span><span class="q-evidence-tag">Q34</span>
+Now let's turn to an alternative method.
+Instead of using methyl bromide, researchers created an environment with almost no oxygen.
+The goal was to kill the insects without harming the objects.
+<span class="answer-evidence">The total exposure time was 14 days.</span><span class="q-evidence-tag">Q35</span>
+That's longer than some chemical treatments, but it was much safer, both for the objects and for the people carrying out the treatment.
+<span class="answer-evidence">The object was placed in a sealed environment where air was removed and replaced with nitrogen.</span><span class="q-evidence-tag">Q36</span>
+Since insects need oxygen, they eventually died.
+<span class="answer-evidence">The method was tested on an old wooden sculpture that had been badly infested.</span><span class="q-evidence-tag">Q37</span>
+At the end of the 14 days, the insects had been destroyed and the wood was unharmed.
+The study showed that nitrogen could be an effective alternative.
+However, the process requires careful control.
+Even a small leak could reduce its effectiveness.
+Finally, a different approach has been proposed by scientists.
+<span class="answer-evidence">Some are studying chemicals found in the skins of certain frogs.</span><span class="q-evidence-tag">Q38</span>
+These substances help protect the animals from infection.
+<span class="answer-evidence">Researchers have found that they can destroy harmful microorganisms, so they act like natural pesticides, killing bacteria before they cause an infection.</span><span class="q-evidence-tag">Q39</span>
+Scientists hope that similar compounds could one day protect food or artifacts without the environmental damage caused by traditional fumigants.
+<span class="answer-evidence">However, they're not very effective in the presence of moisture.</span><span class="q-evidence-tag">Q40</span>
+Water may dilute them or break them down, so more research is needed.
+To conclude, traditional fumigants work, but may harm the environment or the objects treated.
+Nitrogen treatment is safer, though slower, and natural chemicals could offer a new direction if we solve the moisture problem.`
+};
+
+function getBand(s) {
+  if (s>=39) return 9.0; if (s>=37) return 8.5; if (s>=35) return 8.0;
+  if (s>=32) return 7.5; if (s>=30) return 7.0; if (s>=26) return 6.5;
+  if (s>=23) return 6.0; if (s>=18) return 5.5; if (s>=16) return 5.0;
+  if (s>=13) return 4.5; if (s>=10) return 4.0; if (s>=8) return 3.5;
+  if (s>=6) return 3.0; if (s>=4) return 2.5; return 0.0;
+}
+
+let currentPart = 1, timeLeft = 32*60, timerInt = null, startTime = Date.now();
+let isReview = false, userAns = {}, results = null;
+let pickedChip = null, speeds = [1,1.25,1.5,0.75], speedIdx = 0;
+let audioReady = false;
+
+
+// CSS Custom Highlight: paint selected text without wrapping DOM nodes or moving words.
+const listeningMarkStoreKey='ielts_listening_marks_oct2026_test1_v2';
+const listeningMarkMetaKey='ielts_listening_mark_meta_oct2026_test1_v1';
+let listeningSavedRange=null, listeningRanges=[], listeningHighlightMeta=[];
+const listeningHighlight=('highlights' in CSS && typeof Highlight!=='undefined');
+function listeningRootFor(node){
+  const el=node?.nodeType===3?node.parentElement:node;
+  return el?.closest('#testMain')||null;
+}
+function listeningRangeAllowed(r){
+  const a=listeningRootFor(r.startContainer),b=listeningRootFor(r.endContainer);
+  if(!a||a!==b||r.collapsed)return false;
+  // The matching/drag-and-drop answer bank is deliberately not highlightable.
+  // Other question text and MCQ/multiple-choice options remain highlightable.
+  const forbidden=a.querySelectorAll('[draggable="true"],.drag-option,.drop-zone,.options-pool,.opt-chip,.predator-option,input,textarea,select,button,#selectionMenu');
+  for(const el of forbidden){try{if(r.intersectsNode(el))return false;}catch(e){}}
+  return true;
+}
+function listeningCaptureRange(){
+  const sel=window.getSelection();
+  if(!sel||sel.isCollapsed||!sel.rangeCount)return null;
+  const r=sel.getRangeAt(0);
+  return listeningRangeAllowed(r)?r.cloneRange():null;
+}
+function listeningRangeOffsets(r){
+  const root=document.getElementById('testMain');
+  if(!root||!r)return null;
+  const start=listeningTextOffset(root,r.startContainer,r.startOffset);
+  const end=listeningTextOffset(root,r.endContainer,r.endOffset);
+  return start===null||end===null?null:{start:Math.min(start,end),end:Math.max(start,end)};
+}
+function listeningOverlaps(a,b){
+  const x=listeningRangeOffsets(a),y=listeningRangeOffsets(b);
+  return !!(x&&y&&x.start<y.end&&y.start<x.end);
+}
+function listeningHideMenu(){document.getElementById('selectionMenu')?.classList.add('hidden');}
+function listeningShowMenu(){
+  const r=listeningCaptureRange();if(!r){listeningHideMenu();return;}
+  listeningSavedRange=r;
+  const menu=document.getElementById('selectionMenu'),rect=r.getBoundingClientRect();
+  const marked=listeningRanges.some(x=>listeningOverlaps(x,r));
+  document.getElementById('menuHighlight').disabled=marked;
+  document.getElementById('menuRemove').disabled=!marked;
+  menu.classList.remove('hidden');
+  menu.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-menu.offsetWidth-8))+'px';
+  menu.style.top=Math.min(window.innerHeight-menu.offsetHeight-8,rect.bottom+8)+'px';
+}
+function listeningTextOffset(root,container,offset){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let total=0,n;
+  while((n=walker.nextNode())){if(n===container)return total+offset;total+=n.nodeValue.length;}
+  return null;
+}
+function listeningNodeAtOffset(root,wanted){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let total=0,n;
+  while((n=walker.nextNode())){const end=total+n.nodeValue.length;if(wanted<=end)return{node:n,offset:Math.max(0,wanted-total)};total=end;}
+  return null;
+}
+function listeningSerializeMarks(){
+  const root=document.getElementById('testMain');if(!root)return;
+  const data=listeningRanges.map(r=>{
+    const a=listeningTextOffset(root,r.startContainer,r.startOffset),b=listeningTextOffset(root,r.endContainer,r.endOffset);
+    return a===null||b===null?null:[a,b];
+  }).filter(Boolean);
+  try{localStorage.setItem(listeningMarkStoreKey,JSON.stringify(data));localStorage.setItem(listeningMarkMetaKey,JSON.stringify(listeningHighlightMeta));}catch(e){}
+}
+function listeningMetaForRange(r){
+  const el=r.startContainer.nodeType===3?r.startContainer.parentElement:r.startContainer;
+  const panel=el?.closest('.part-panel');
+  const part=panel?.id?.match(/part(\d+)/)?.[1]||'Unknown';
+  return {part, text:r.toString().replace(/\s+/g,' ').trim()};
+}
+function listeningPaintMarks(){
+  if(!listeningHighlight)return;
+  CSS.highlights.delete('learner-yellow');
+  if(listeningRanges.length)CSS.highlights.set('learner-yellow',new Highlight(...listeningRanges));
+}
+function listeningRestoreMarks(){
+  const root=document.getElementById('testMain');if(!root)return;
+  try{
+    const data=JSON.parse(localStorage.getItem(listeningMarkStoreKey)||'[]');
+    listeningRanges=data.map(pair=>{
+      const a=listeningNodeAtOffset(root,pair[0]),b=listeningNodeAtOffset(root,pair[1]);
+      if(!a||!b)return null;
+      const r=document.createRange();r.setStart(a.node,a.offset);r.setEnd(b.node,b.offset);return r;
+    }).filter(Boolean);
+    try{listeningHighlightMeta=JSON.parse(localStorage.getItem(listeningMarkMetaKey)||'[]');}catch(e){listeningHighlightMeta=[];}
+    if(!listeningHighlightMeta.length)listeningHighlightMeta=listeningRanges.map(listeningMetaForRange);
+    listeningPaintMarks();
+  }catch(e){listeningRanges=[];listeningPaintMarks();}
+}
+function listeningApplyHighlight(){
+  const r=listeningSavedRange||listeningCaptureRange();if(!r||!listeningRangeAllowed(r))return;
+  if(listeningRanges.some(x=>listeningOverlaps(x,r))){listeningHideMenu();return;}
+  const saved=r.cloneRange();listeningRanges.push(saved);listeningHighlightMeta.push(listeningMetaForRange(saved));listeningPaintMarks();
+  window.getSelection()?.removeAllRanges();listeningSavedRange=null;listeningHideMenu();listeningSerializeMarks();
+}
+function listeningRemoveHighlight(){
+  const r=listeningSavedRange||listeningCaptureRange();
+  if(!r||!listeningRangeAllowed(r))return;
+  const before=listeningRanges.length;
+  // One tap removes every existing highlight touched by the selected text.
+  const keep=[];
+  listeningRanges.forEach((markedRange,index)=>{if(!listeningOverlaps(markedRange,r))keep.push({range:markedRange,meta:listeningHighlightMeta[index]||listeningMetaForRange(markedRange)});});
+  listeningRanges=keep.map(x=>x.range);listeningHighlightMeta=keep.map(x=>x.meta);
+  if(before===listeningRanges.length){listeningHideMenu();return;}
+  listeningPaintMarks();
+  window.getSelection()?.removeAllRanges();
+  listeningSavedRange=null;
+  listeningHideMenu();
+  listeningSerializeMarks();
+}
+document.addEventListener('selectionchange',()=>{clearTimeout(window._listeningSelectionTimer);window._listeningSelectionTimer=setTimeout(listeningShowMenu,130);});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#selectionMenu')&&!window.getSelection()?.toString())listeningHideMenu();});
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('menuHighlight')?.addEventListener('mousedown',e=>e.preventDefault());
+  document.getElementById('menuRemove')?.addEventListener('mousedown',e=>e.preventDefault());
+  document.getElementById('menuHighlight')?.addEventListener('click',listeningApplyHighlight);
+  document.getElementById('menuRemove')?.addEventListener('click',listeningRemoveHighlight);
+  listeningRestoreMarks();
+});
+
+/* ---- MOCK TEST MODE ---- */
+const MOCK = true;
+const MOCK_AUDIO_BASE = '../../audio/' + (new URLSearchParams(location.search).get('a') || 'Test 1');
+try { localStorage.removeItem(listeningMarkStoreKey); localStorage.removeItem(listeningMarkMetaKey); } catch(e) {}
+function loadMockAudio(a) {
+  const exts = ['.mp3','.m4a','.wav','.ogg']; let i = 0;
+  const tryNext = () => {
+    if (i >= exts.length) { document.getElementById('audioStatus').textContent = 'Audio file not found. Ask the admin to upload it to the audio folder.'; return; }
+    a.src = encodeURI(MOCK_AUDIO_BASE + exts[i++]); a.load();
+  };
+  a.onerror = () => { tryNext(); };
+  tryNext();
+}
+function mockSubmit() {
+  if (confirm('Submit the Listening test now? You cannot come back to it.')) submitTest();
+}
+function init() {
+  buildQNumbers();
+  document.querySelectorAll('.blank').forEach(inp => inp.addEventListener('input', updateAnswered));
+  const a = document.getElementById('audio');
+  a.addEventListener('timeupdate', updateProgress);
+  a.addEventListener('loadedmetadata', onAudioReady);
+  a.addEventListener('canplay', onAudioReady);
+  a.addEventListener('error', () => {
+    document.getElementById('audioStatus').textContent = 'Audio file not found. Ask the admin to upload it to the audio folder.';
+  });
+  // try relative first
+  loadMockAudio(a);
+  startTimer();
+  goPart(1);
+}
+
+function onAudioReady() {
+  const a = document.getElementById('audio');
+  if (a.duration && !isNaN(a.duration)) {
+    audioReady = true;
+    document.getElementById('audioStatus').textContent = 'Audio ready ✓';
+    document.getElementById('audioLoadRow').style.opacity = '0.6';
+    if(!window.__autoPlayed){window.__autoPlayed=1;try{a.play().then(()=>{document.getElementById('playBtn').textContent='⏸'}).catch(()=>{})}catch(e){}}
+    document.getElementById('timeDisplay').textContent = `0:00 / ${fmt(a.duration)}`;
+  }
+}
+
+function loadAudioFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const a = document.getElementById('audio');
+  a.src = URL.createObjectURL(file);
+  a.load();
+  document.getElementById('audioStatus').textContent = 'Loading: ' + file.name;
+  a.oncanplay = () => {
+    audioReady = true;
+    document.getElementById('audioStatus').textContent = 'Audio ready ✓ (' + file.name + ')';
+    document.getElementById('timeDisplay').textContent = `0:00 / ${fmt(a.duration)}`;
+  };
+}
+
+function buildQNumbers() {
+  const wrap = document.getElementById('qNumbers');
+  wrap.innerHTML = '';
+  const ranges = {1:[1,10],2:[11,20],3:[21,30],4:[31,40]};
+  const [from,to] = ranges[currentPart];
+  for (let i=from;i<=to;i++) {
+    const b = document.createElement('button');
+    b.className = 'q-num-btn';
+    b.textContent = i;
+    b.dataset.q = i;
+    b.onclick = () => jumpQ(i);
+    wrap.appendChild(b);
+  }
+  updateAnswered();
+}
+
+function startTimer() {
+  timerInt = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft/60), s = timeLeft%60;
+    document.getElementById('timerText').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (timeLeft <= 0) { clearInterval(timerInt); submitTest(); }
+  }, 1000);
+}
+
+function togglePlay() {
+  const a = document.getElementById('audio');
+  if (!audioReady) {
+    alert('Audio is not ready yet. Please wait a moment.');
+    return;
+  }
+  const btn = document.getElementById('playBtn');
+  if (a.paused) { a.play(); btn.textContent = '❚❚'; }
+  else { a.pause(); btn.textContent = '▶'; }
+}
+function updateProgress() {
+  const a = document.getElementById('audio');
+  if (!a.duration) return;
+  document.getElementById('progressFill').style.width = (a.currentTime/a.duration*100)+'%';
+  document.getElementById('timeDisplay').textContent = `${fmt(a.currentTime)} / ${fmt(a.duration)}`;
+}
+function seekAudio(e) {
+  const a = document.getElementById('audio');
+  if (!a.duration) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  a.currentTime = ((e.clientX-rect.left)/rect.width) * a.duration;
+}
+function cycleSpeed() {
+  speedIdx = (speedIdx+1)%speeds.length;
+  document.getElementById('audio').playbackRate = speeds[speedIdx];
+  document.getElementById('speedBtn').textContent = speeds[speedIdx]+'x';
+}
+function fmt(s) {
+  if (!s || isNaN(s)) return '0:00';
+  return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+}
+
+function goPart(n) {
+  currentPart = n;
+  document.querySelectorAll('.part-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('part'+n).classList.add('active');
+  document.getElementById('audioPartLabel').textContent = 'Part '+n+':';
+  document.getElementById('prevBtn').disabled = n===1;
+  document.getElementById('nextBtn').disabled = n===4;
+  buildQNumbers();
+  // update transcript if in review split
+  const top = document.getElementById('splitTranscript');
+  if (top) top.innerHTML = formatTranscript(TRANSCRIPTS[n]||'');
+  // Re-apply saved text highlights after switching panels (Android/WebView compatibility).
+  if (typeof listeningPaintMarks === 'function') {
+    requestAnimationFrame(() => listeningPaintMarks());
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function changePart(d) {
+  const n = currentPart + d;
+  if (n>=1 && n<=4) goPart(n);
+}
+function jumpQ(q) {
+  let p = 1;
+  if (q>=11&&q<=20) p=2; else if (q>=21&&q<=30) p=3; else if (q>=31) p=4;
+  goPart(p);
+  document.querySelectorAll('.q-num-btn').forEach(b=>b.classList.remove('current'));
+  const btn = document.querySelector(`.q-num-btn[data-q="${q}"]`);
+  if (btn) btn.classList.add('current');
+  const el = document.querySelector(`[data-q="${q}"]`);
+  if (el) el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function selectMCQ(el, q, val) {
+  if (isReview) return;
+  el.closest('.mcq-block').querySelectorAll('.mcq-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  userAns[q] = val;
+  updateAnswered();
+}
+function toggleMulti(el, group, val) {
+  if (isReview) return;
+  const block = el.closest('.multi-block');
+  if (el.classList.contains('selected')) el.classList.remove('selected');
+  else {
+    if (block.querySelectorAll('.multi-option.selected').length >= 2) return;
+    el.classList.add('selected');
+  }
+  const vals = Array.from(block.querySelectorAll('.multi-option.selected')).map(o =>
+    o.querySelector('.text').textContent.trim()[0]
+  ).sort();
+  userAns[group] = vals;
+  updateAnswered();
+}
+
+function pickChip(chip, val) {
+  if (isReview) return;
+  document.querySelectorAll('.opt-chip').forEach(c => c.classList.remove('picked'));
+  chip.classList.add('picked');
+  pickedChip = val;
+}
+function selectDrop(q) {
+  if (isReview) return;
+  if (!pickedChip) {
+    // clear if already has value
+    const zone = document.querySelector(`.drop-zone[data-q="${q}"]`);
+    if (zone.classList.contains('has-value')) {
+      const old = zone.dataset.val;
+      zone.textContent = 'Drop answer here';
+      zone.classList.remove('has-value');
+      delete zone.dataset.val;
+      delete userAns[q];
+      document.querySelectorAll('.opt-chip').forEach(c => {
+        if (c.dataset.val === old) c.classList.remove('used');
+      });
+      updateAnswered();
+    }
+    return;
+  }
+  const zone = document.querySelector(`.drop-zone[data-q="${q}"]`);
+  // free previous if any
+  if (zone.dataset.val) {
+    document.querySelectorAll('.opt-chip').forEach(c => {
+      if (c.dataset.val === zone.dataset.val) c.classList.remove('used');
+    });
+  }
+  zone.textContent = MATCH_LABELS[pickedChip];
+  zone.classList.add('has-value');
+  zone.dataset.val = pickedChip;
+  userAns[q] = pickedChip;
+  document.querySelectorAll('.opt-chip').forEach(c => {
+    c.classList.remove('picked');
+    if (c.dataset.val === pickedChip) c.classList.add('used');
+  });
+  pickedChip = null;
+  updateAnswered();
+}
+
+function updateAnswered() {
+  document.querySelectorAll('.blank').forEach(inp => {
+    if (inp.value.trim()) userAns[inp.dataset.q] = inp.value.trim();
+    else delete userAns[inp.dataset.q];
+  });
+  document.querySelectorAll('.q-num-btn').forEach(btn => {
+    const q = parseInt(btn.dataset.q);
+    let answered = false;
+    if (q>=25 && q<=30) {
+      const g = q<=26 ? '25-26' : q<=28 ? '27-28' : '29-30';
+      answered = userAns[g] && userAns[g].length > 0;
+    } else answered = !!userAns[q];
+    btn.classList.toggle('answered', answered && !isReview);
+  });
+}
+
+function normalize(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g,'').trim(); }
+function isCorrect(q, val) {
+  const key = ANSWERS[q];
+  if (!key) return false;
+  if (Array.isArray(val) && typeof val[0] === 'string' && val[0].length===1) {
+    const a=[...val].sort(), b=[...key].sort();
+    return a.length===b.length && a.every((v,i)=>v===b[i]);
+  }
+  return key.some(k => normalize(k) === normalize(val||''));
+}
+
+function submitTest() {
+  // Flush learner highlights before the question panels are rearranged for review.
+  listeningSerializeMarks();
+  updateAnswered();
+  clearInterval(timerInt);
+  document.getElementById('audio').pause();
+  document.getElementById('playBtn').textContent = '▶';
+
+  let total=0, wrong=0, skip=0;
+  const byPart={1:0,2:0,3:0,4:0};
+  const detail={};
+
+  for (let q=1;q<=40;q++) {
+    if (q>=25&&q<=30) continue;
+    const u = userAns[q];
+    const ok = isCorrect(q, u||'');
+    const skipped = !u || (typeof u==='string' && !u.trim());
+    detail[q] = { user: u||'', correct: ok, key: ANSWERS[q], skip: skipped };
+    if (skipped) skip++;
+    else if (ok) {
+      total++;
+      if (q<=10) byPart[1]++;
+      else if (q<=20) byPart[2]++;
+      else if (q<=24) byPart[3]++;
+      else byPart[4]++;
+    } else wrong++;
+  }
+  [['25-26',25,26],['27-28',27,28],['29-30',29,30]].forEach(([g,q1,q2]) => {
+    const u = userAns[g]||[];
+    const k = ANSWERS[g];
+    let got = 0;
+    k.forEach(c => { if (u.includes(c)) got++; });
+    total += got;
+    byPart[3] += got;
+    const skipped = u.length===0;
+    if (skipped) skip += 2;
+    else wrong += (2-got);
+    detail[g] = { user: u, correct: got===2, key: k, marks: got, skip: skipped };
+    detail[q1] = { user: u.join(', ')||'', correct: u.includes(k[0]), key: k, skip: skipped };
+    detail[q2] = { user: u.join(', ')||'', correct: u.includes(k[1]), key: k, skip: skipped };
+  });
+
+  results = { total, wrong, skip, byPart, detail };
+  if (MOCK) {
+    try { document.getElementById('audio').pause(); } catch(e) {}
+    document.body.innerHTML = '<div style="padding:40px 20px;text-align:center;font-family:system-ui;color:#334155">Saving your answers…</div>';
+    try { parent.postMessage({ imaster:'mockmod', mod:'listening', total, wrong, skip, byPart, band:getBand(total), detail, elapsed:Math.floor((Date.now()-startTime)/1000) }, '*'); } catch(e) {}
+    return;
+  }
+  const elapsedSeconds = Math.max(0,Math.floor((Date.now()-startTime)/1000));
+  const elapsed = elapsedSeconds < 60 ? `${elapsedSeconds} sec` : `${Math.floor(elapsedSeconds/60)} min ${String(elapsedSeconds%60).padStart(2,'0')} sec`;
+
+  document.getElementById('testArea').classList.add('hidden');
+  document.getElementById('bottomBar').classList.add('hidden');
+  document.getElementById('audioBar').classList.add('hidden');
+  document.getElementById('topbar').style.display = 'none';
+
+  document.getElementById('bandVal').textContent = getBand(total).toFixed(1);
+  document.getElementById('resultsSub').textContent = total===40 ? 'Excellent work! You answered every question correctly.' : 'Review your answers below to see where marks were gained or lost.';
+  document.getElementById('statCorrect').textContent = total+' / 40';
+  document.getElementById('statAccuracy').textContent = Math.round(total/40*100)+'%';
+  document.getElementById('statTime').textContent = elapsed;
+  document.getElementById('tabCorrect').textContent = total;
+  document.getElementById('tabWrong').textContent = wrong;
+  document.getElementById('tabSkip').textContent = skip;
+
+  // Optional per-part score container: older layouts do not include this node.
+  // Never let an optional widget prevent the main report from rendering.
+  const partScoresGrid = document.getElementById('partScoresGrid');
+  if (partScoresGrid) {
+    partScoresGrid.innerHTML = [1,2,3,4].map(p => `
+      <div class="part-card">
+        <div class="name">Part ${p}</div>
+        <div class="score">${byPart[p]}/10</div>
+        <div class="part-bar"><div class="part-bar-fill" style="width:${byPart[p]*10}%"></div></div>
+      </div>`).join('');
+  }
+
+  renderAnswerList('all');
+  document.getElementById('resultsPage').classList.add('show');
+  window.scrollTo({top:0});
+}
+
+function filterReview(mode, btn) {
+  document.querySelectorAll('.review-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderAnswerList(mode);
+}
+
+function renderAnswerList(mode) {
+  const list = document.getElementById('answerList');
+  let html = '';
+  for (let q=1;q<=40;q++) {
+    const d = results.detail[q];
+    if (!d) continue;
+    if (mode==='correct' && !d.correct) continue;
+    if (mode==='wrong' && (d.correct || d.skip)) continue;
+    if (mode==='skip' && !d.skip) continue;
+
+    let badge = d.skip ? '<span class="badge-skip">Skipped</span>' :
+                d.correct ? '<span class="badge-correct">✓ Correct</span>' :
+                '<span class="badge-wrong">✕ Wrong</span>';
+    let cls = d.skip ? 'skip-item' : d.correct ? '' : 'wrong-item';
+    const keyStr = Array.isArray(d.key) ? d.key.join(' / ') : d.key;
+    const userStr = d.user || '—';
+
+    html += `<div class="answer-item ${cls}">
+      <div class="q-header"><span class="num">Question ${q}</span>${badge}</div>
+      <div class="ans-row">
+        <div class="ans-box ${d.correct?'correct-ans':(d.skip?'':'wrong-ans')}">
+          <div class="lbl">Your answer</div><div class="val">${userStr}</div>
+        </div>
+        <div class="ans-box correct-ans">
+          <div class="lbl">Correct answer</div><div class="val">${keyStr}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+  list.innerHTML = html || '<p style="color:#64748b;text-align:center;padding:20px">No items</p>';
+}
+
+function formatTranscript(t) {
+  return t.split('\n').map(line => {
+    line = line.trim();
+    if (!line) return '';
+    return `<div class="transcript-line markable">${line}</div>`;
+  }).join('');
+}
+
+function listeningHighlightsReportHTML(){
+  const items=(listeningHighlightMeta||[]).filter(x=>x&&x.text);
+  if(!items.length)return '<section class="learner-highlights-report"><h3>Your Highlights</h3><p>No highlights were saved during this test.</p></section>';
+  const grouped={};items.forEach(x=>{const k=x.part||'Unknown';(grouped[k]||(grouped[k]=[])).push(x.text);});
+  return '<section class="learner-highlights-report"><h3>Your Highlights</h3>'+Object.keys(grouped).sort().map(k=>'<div class="learner-highlight-part"><strong>Part '+k+'</strong>'+grouped[k].map(t=>'<span class="learner-highlight-chip">'+escapeHTML(t)+'</span>').join('')+'</div>').join('')+'</section>';
+}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function clearAttempt(){
+  if(!confirm('Clear all answers and highlights and start this test again?'))return;
+  try{localStorage.removeItem(listeningMarkStoreKey);localStorage.removeItem(listeningMarkMetaKey);}catch(e){}
+  location.reload();
+}
+
+function showDetailedReport() {
+  isReview = true;
+  document.getElementById('resultsPage').classList.remove('show');
+  document.getElementById('testArea').classList.remove('hidden');
+  document.getElementById('bottomBar').classList.remove('hidden');
+  document.getElementById('audioBar').classList.remove('hidden');
+  document.getElementById('topbar').style.display = 'flex';
+  document.getElementById('reviewBanner').classList.add('show');
+  document.getElementById('submitBtn').classList.add('hidden');
+  document.getElementById('audioLoadRow').classList.add('hidden');
+
+  // build split view
+  const main = document.getElementById('testMain');
+  const wrap = document.createElement('div');
+  wrap.className = 'split-wrap';
+  wrap.id = 'splitWrap';
+  wrap.innerHTML = `
+    <div class="split-top" id="splitTranscript">${formatTranscript(TRANSCRIPTS[1])}</div>
+    <div class="split-handle" id="splitHandle"></div>
+    <div class="split-bottom" id="splitBottom"></div>`;
+  const bottom = wrap.querySelector('#splitBottom');
+  // move part panels into bottom
+  while (main.firstChild) bottom.appendChild(main.firstChild);
+  main.appendChild(wrap);
+  // Keep the learner's original yellow text highlights attached to the same
+  // question text nodes when the question panels move into the Detailed Report.
+  // Repainting does not wrap or replace text nodes, so layout and word positions stay unchanged.
+  listeningPaintMarks();
+  main.style.padding = '0';
+  main.style.maxWidth = '100%';
+
+  // resizable handle
+  const handle = document.getElementById('splitHandle');
+  const topEl = document.getElementById('splitTranscript');
+  let dragging = false;
+  handle.addEventListener('mousedown', () => dragging = true);
+  handle.addEventListener('touchstart', () => dragging = true, {passive:true});
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const rect = wrap.getBoundingClientRect();
+    let h = e.clientY - rect.top;
+    h = Math.max(60, Math.min(h, rect.height-120));
+    topEl.style.maxHeight = h + 'px';
+    topEl.style.height = h + 'px';
+  });
+  window.addEventListener('touchmove', e => {
+    if (!dragging) return;
+    const rect = wrap.getBoundingClientRect();
+    let h = e.touches[0].clientY - rect.top;
+    h = Math.max(60, Math.min(h, rect.height-120));
+    topEl.style.maxHeight = h + 'px';
+    topEl.style.height = h + 'px';
+  }, {passive:true});
+  window.addEventListener('mouseup', () => dragging = false);
+  window.addEventListener('touchend', () => dragging = false);
+
+  document.querySelectorAll('.blank').forEach(i => i.disabled = true);
+  document.querySelectorAll('.opt-chip').forEach(c => c.style.pointerEvents = 'none');
+
+  // mark blanks
+  document.querySelectorAll('.blank').forEach(inp => {
+    const q = inp.dataset.q;
+    const d = results.detail[q];
+    if (!d) return;
+    inp.value = d.user || '';
+    if (d.correct) inp.classList.add('correct');
+    else if (!d.skip) {
+      inp.classList.add('incorrect');
+      const tag = document.createElement('span');
+      tag.className = 'correct-tag';
+      tag.textContent = '✓ ' + d.key[0];
+      inp.parentNode.insertBefore(tag, inp.nextSibling);
+    } else {
+      const tag = document.createElement('span');
+      tag.className = 'correct-tag';
+      tag.textContent = '✓ ' + d.key[0];
+      inp.parentNode.insertBefore(tag, inp.nextSibling);
+    }
+  });
+
+  [11,12,13,14,15,21,22,23,24].forEach(q => {
+    const d = results.detail[q];
+    if (!d) return;
+    const block = document.querySelector(`.mcq-block[data-q="${q}"]`);
+    if (!block) return;
+    block.querySelectorAll('.mcq-option').forEach(opt => {
+      const letter = opt.querySelector('.letter').textContent;
+      if (letter === d.key[0]) opt.classList.add('correct-opt');
+      if (d.user && letter === d.user) {
+        opt.classList.add('selected');
+        if (!d.correct) opt.classList.add('wrong-opt');
+      }
+    });
+  });
+
+  for (let q=16;q<=20;q++) {
+    const d = results.detail[q];
+    if (!d) continue;
+    const zone = document.querySelector(`.drop-zone[data-q="${q}"]`);
+    if (d.user) {
+      zone.textContent = MATCH_LABELS[d.user] || d.user;
+      zone.classList.add('has-value');
+    }
+    if (d.correct) zone.classList.add('correct');
+    else {
+      zone.classList.add('incorrect');
+      const tag = document.createElement('span');
+      tag.className = 'correct-tag';
+      tag.textContent = '✓ ' + (MATCH_LABELS[d.key[0]]||d.key[0]);
+      zone.parentNode.appendChild(tag);
+    }
+  }
+
+  [['25-26'],['27-28'],['29-30']].forEach(([g]) => {
+    const d = results.detail[g];
+    if (!d) return;
+    const block = document.querySelector(`.multi-block[data-group="${g}"]`);
+    if (!block) return;
+    const userSet = new Set(d.user||[]);
+    const correctSet = new Set(d.key);
+    block.querySelectorAll('.multi-option').forEach(opt => {
+      const letter = opt.querySelector('.text').textContent.trim()[0];
+      if (correctSet.has(letter)) opt.classList.add('correct-opt');
+      if (userSet.has(letter)) {
+        opt.classList.add('selected');
+        if (!correctSet.has(letter)) opt.classList.add('wrong-opt');
+      }
+    });
+  });
+
+  document.querySelectorAll('.q-num-btn').forEach(btn => {
+    const q = parseInt(btn.dataset.q);
+    btn.classList.remove('answered');
+    const d = results.detail[q];
+    if (d) {
+      if (d.correct) btn.classList.add('correct');
+      else if (!d.skip) btn.classList.add('wrong');
+    }
+  });
+
+  goPart(1);
+  // Final repaint after the report has moved the original question nodes and
+  // inserted answer-correction labels. The original Range objects still point
+  // to those same text nodes, so highlights remain on the exact selected words.
+  listeningSerializeMarks();
+  requestAnimationFrame(() => {
+    listeningPaintMarks();
+    requestAnimationFrame(() => listeningPaintMarks());
+  });
+}
+
+init();
+</script>
+</body>
+</html>

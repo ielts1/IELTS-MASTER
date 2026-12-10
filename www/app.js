@@ -349,11 +349,24 @@ function rStructHome(){
  wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var k=r.dataset.k;sub(function(){rLessons(k)},1)}});
 }
 function ltitle(x,i){if(typeof x==='string'){var m=x.match(/\*\*([^*]+)\*\*/);return (i+1)+'. '+(m?m[1].replace(/^\d+\.\s*/,'').slice(0,70):'Lesson')}return (x.n?x.n+'. ':'')+(x.t||'Lesson '+(i+1))}
+function pgroup(D){var G={},intro=[];D.forEach(function(x,i){var m=/^Step (\d) · /.exec(x.t||'');if(m){(G[m[1]]=G[m[1]]||[]).push(i)}else intro.push(i)});return {G:G,intro:intro}}
+var STC=['#2563EB','#0F766E','#B45309','#BE185D','#7C3AED','#0891B2','#DC2626','#4F46E5'];
 function rLessons(k){
  var c=LCFG[k],s=$('#s-sub');s.innerHTML='<div class="in">'+head(c.title,'')+SKH+'</div>';wireBack(s);
  loadJS(c.data).then(function(D){var done=LS.get('done_'+k,{});
+  if(k==='para'){var g=pgroup(D),nd=Object.keys(done).length;
+   s.innerHTML='<div class="in">'+head(c.title,bn(D.length)+' lessons · '+bn(nd)+' done')+'<div class="cd mod">'+g.intro.map(function(i){return '<div class="mr" data-i="'+i+'"><div class="ct"><b>'+esc(D[i].t)+'</b></div><div class="sc"><span>'+(done[i]?'✓':'›')+'</span></div></div>'}).join('')+'</div><div class="sec">8 Paraphrasing Steps</div><div class="stg">'+Object.keys(g.G).sort().map(function(n){var ix=g.G[n],dn=ix.filter(function(i){return done[i]}).length,nm=D[ix[0]].t.replace(/^Step \d · /,'');return '<div class="stc" data-g="'+n+'" style="--c:'+STC[n-1]+'"><i>'+n+'</i><b>Step '+n+'</b><span>'+esc(nm)+'</span><em>'+bn(ix.length)+' parts'+(dn?' · '+dn+' done':'')+'</em></div>'}).join('')+'</div></div>';
+   wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var i=+r.dataset.i;sub(function(){rLesson(k,i)},1)}});
+   $$('.stc',s).forEach(function(r){r.onclick=function(){var n=r.dataset.g;sub(function(){rParaStep(n)},1)}});return}
   s.innerHTML='<div class="in">'+head(c.title,bn(D.length)+' lessons · '+bn(Object.keys(done).length)+' done')+'<div class="cd mod">'+D.map(function(x,i){return '<div class="mr" data-i="'+i+'"><div class="ct"><b>'+esc(ltitle(x,i))+'</b></div><div class="sc"><span>'+(done[i]?'✓':'›')+'</span></div></div>'}).join('')+'</div></div>';
   wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var i=+r.dataset.i;sub(function(){rLesson(k,i)},1)}});
+ }).catch(function(e){toast(e.message)});
+}
+function rParaStep(n){
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Step '+n,'')+SKH+'</div>';wireBack(s);
+ loadJS('para').then(function(D){var done=LS.get('done_para',{}),ix=pgroup(D).G[n]||[],nm=D[ix[0]].t.replace(/^Step \d · /,'');
+  s.innerHTML='<div class="in">'+head('Step '+n+' · '+esc(nm),bn(ix.length)+' parts')+'<div class="cd mod">'+ix.map(function(i,j){var tt=D[i].t.replace(/^Step \d · /,'');if(j===0)tt='Overview – '+tt;return '<div class="mr" data-i="'+i+'"><div class="ic" style="background:var(--pl);color:var(--pr);font-weight:800;font-size:14px">'+bn(j+1)+'</div><div class="ct"><b>Part '+bn(j+1)+'</b><span>'+esc(tt)+'</span></div><div class="sc"><span>'+(done[i]?'✓':'›')+'</span></div></div>'}).join('')+'</div></div>';
+  wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var i=+r.dataset.i;sub(function(){rLesson('para',i)},1)}});
  }).catch(function(e){toast(e.message)});
 }
 function rLesson(k,i){

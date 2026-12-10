@@ -150,6 +150,11 @@ nav::before{content:"IELTS Master"!important;left:0!important;right:0;top:14px!i
 .tab{gap:9px!important;font-size:13px!important;padding:10px 10px!important}.tab svg{width:18px!important;height:18px!important}
 .scr{margin-left:150px!important}}
 #s-practice .chips{display:none!important}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.stc{position:relative;background:var(--cd);border:1px solid var(--ln);border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.06);display:flex;flex-direction:column;gap:3px;cursor:pointer;border-top:4px solid var(--c)}
+.stc i{font-style:normal;width:34px;height:34px;border-radius:11px;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.stc b{font-size:16px}.stc span{font-size:12.5px;color:var(--tx);line-height:1.35;flex:1}.stc em{font-style:normal;font-size:11.5px;color:var(--mu);font-weight:700;margin-top:4px}
+@media(min-width:900px){.stg{grid-template-columns:repeat(4,1fr)}}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}

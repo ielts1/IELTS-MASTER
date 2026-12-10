@@ -7,3 +7,4 @@ self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')re
   /* big data files: show cached copy instantly, refresh in background */
   e.respondWith(caches.open(C).then(function(c){return c.match(r).then(function(m){var n=fetch(r).then(function(x){if(x&&x.ok)c.put(r,x.clone());return x}).catch(function(){return m});return m||n})}));return}
  e.respondWith(fetch(r,{cache:'no-store'}).then(function(x){var c=x.clone();caches.open(C).then(function(y){y.put(r,c)});return x}).catch(function(){return caches.match(r)}))});
+/* deploy retrigger */

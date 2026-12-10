@@ -150,13 +150,14 @@ function act(u,k){
 /* ================= content ================= */
 var CK=[['w1','Writing Task 1',['n','ty','ti','q'],['নাম (যেমন Cambridge 21 Test 1)','ধরন (Bar chart…)','বিষয়','প্রশ্ন']],['w2','Writing Task 2',['n','ty','ti','q'],['নাম','ধরন (Opinion…)','বিষয়','প্রশ্ন']],['vocab','Vocabulary',['w','p','m','e'],['শব্দ','উচ্চারণ (বাংলায়)','অর্থ','উদাহরণ বাক্য']]];
 var ckind='tests';
-var GK=[['g_feat','⚙️ Features'],['g_para','Paraphrasing'],['g_rw','Recent Writing'],['g_wt','Writing টেস্ট'],['g_st','Structures']];
-var FEAT=[['f:recent','📝 Recent Exam Writing'],['f:para','🔁 Paraphrasing (পুরো অংশ)'],['f:speaking','🎤 Speaking Practice'],['f:learnspeaking','🎓 Learn Speaking'],['f:struct','🧩 Sentence Structures (পুরো অংশ)']];
+var GK=[['g_feat','⚙️ Features'],['g_para','Paraphrasing'],['g_rw','Recent Writing'],['g_wt','Writing টেস্ট'],['g_st','Structures'],['g_ig','Idea Generation']];
+var FEAT=[['f:recent','📝 Recent Exam Writing'],['f:para','🔁 Paraphrasing (পুরো অংশ)'],['f:idea','💡 Writing Idea Generation (পুরো অংশ)'],['f:speaking','🎤 Speaking Practice'],['f:learnspeaking','🎓 Learn Speaking'],['f:struct','🧩 Sentence Structures (পুরো অংশ)']];
 function cGate(cb,kind){
- var NOTE={g_feat:'পুরো ফিচার Prime বা লুকানো করুন। প্রতিটা প্রশ্ন/লেসন আলাদা করতে উপরের ট্যাব (Paraphrasing, Recent Writing, Writing টেস্ট, Structures) ব্যবহার করুন। Vocabulary ও Spelling সবসময় ফ্রি।',g_para:'প্রতিটা Paraphrasing লেসন আলাদা করে ফ্রি / Prime / লুকানো করুন। যেমন প্রথম কয়েকটা ফ্রি রেখে বাকি Prime।',g_rw:'প্রতিটা Recent Exam Writing প্রশ্ন আলাদা করে ফ্রি / Prime / লুকানো করুন।',g_wt:'প্রতিটা Writing টেস্ট (Cambridge) আলাদা করে ফ্রি / Prime / লুকানো করুন।',g_st:'Sentence Structures-এর প্রতিটা লেসন আলাদা করে ফ্রি / Prime / লুকানো করুন।'};
+ var NOTE={g_ig:'প্রতিটা স্টেজ আলাদা করে ফ্রি / Prime / লুকান। যেমন প্রথম ৩টা স্টেজ ফ্রি, বাকি Prime। চাইলে নিচে স্টেজের ভেতরের প্রতিটা পার্টও আলাদা করা যায়।',g_feat:'পুরো ফিচার Prime বা লুকানো করুন। প্রতিটা প্রশ্ন/লেসন আলাদা করতে উপরের ট্যাব (Paraphrasing, Recent Writing, Writing টেস্ট, Structures) ব্যবহার করুন। Vocabulary ও Spelling সবসময় ফ্রি।',g_para:'প্রতিটা Paraphrasing লেসন আলাদা করে ফ্রি / Prime / লুকানো করুন। যেমন প্রথম কয়েকটা ফ্রি রেখে বাকি Prime।',g_rw:'প্রতিটা Recent Exam Writing প্রশ্ন আলাদা করে ফ্রি / Prime / লুকানো করুন।',g_wt:'প্রতিটা Writing টেস্ট (Cambridge) আলাদা করে ফ্রি / Prime / লুকানো করুন।',g_st:'Sentence Structures-এর প্রতিটা লেসন আলাদা করে ফ্রি / Prime / লুকানো করুন।'};
  function go(groups){cKeys(cb,NOTE[kind],groups,kind!=='g_feat')}
  if(kind==='g_feat')return go([{h:'ফিচার',items:FEAT.map(function(x){return {f:x[0],t:x[1],s:x[0]}})}]);
  if(kind==='g_para')return loadData('para').then(function(D){go([{h:'Paraphrasing লেসন',items:D.map(function(x,i){return {f:'para:'+i,t:(i+1)+'. '+x.t,s:'para:'+i}})}])});
+ if(kind==='g_ig')return loadData('ig').then(function(D){var S=(D&&D.stages)||[];var g=[{h:'সব স্টেজ (এখানে "প্রথম N টা ফ্রি" কাজ করে)',main:1,items:S.map(function(x,i){return {f:'ig:'+i,t:(i+1)+'. '+x.t,s:'পুরো স্টেজ'}})}];S.forEach(function(x,i){g.push({h:(i+1)+'. '+x.t+' — পার্টগুলো',items:x.p.map(function(p,j){return {f:'ig:'+i+':'+j,t:'Part '+(j+1)+' · '+p.t,s:''}})})});go(g)});
  if(kind==='g_rw')return loadData('wr').then(function(D){go([{h:'Recent Exam Writing',items:D.map(function(x){return {f:'rw:'+x.n,t:x.n+'. '+x.t,s:'rw:'+x.n}})}])});
  if(kind==='g_st')return Promise.all([loadData('s100'),loadData('b50'),loadData('ws')]).then(function(r){
   function tt(x,i){if(typeof x==='string'){var m=x.match(/\*\*([^*]+)\*\*/);return (i+1)+'. '+(m?m[1].replace(/^\d+\.\s*/,'').slice(0,70):'Lesson')}return (x.n?x.n+'. ':'')+(x.t||'Lesson '+(i+1))}
@@ -182,7 +183,7 @@ function cKeys(cb,note,groups,withRest){
    else if(m==='fall')all.forEach(function(x){put(po,x.f,false)});
    else if(m==='hall')all.forEach(function(x){put(hid,x.f,true)});
    else if(m==='sall')all.forEach(function(x){put(hid,x.f,false)});
-   else if(m==='rest'){var n=Math.max(0,parseInt(($('#nfree',cb)||{}).value,10)||0);nfree=n;all.forEach(function(x,i){put(po,x.f,i>=n)})}
+   else if(m==='rest'){var n=Math.max(0,parseInt(($('#nfree',cb)||{}).value,10)||0);nfree=n;var mg=groups.filter(function(g){return g.main})[0],L=mg?mg.items:all;L.forEach(function(x,i){put(po,x.f,i>=n)})}
    persist();draw();H.toast('হয়ে গেছে')}});
  }
  draw()}

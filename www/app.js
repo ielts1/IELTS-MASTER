@@ -53,10 +53,10 @@ function glock(k){return !!(window.IMGate&&IMGate.locked(k))}
 function lockUI(){function pm(e,k,on,off){if(e)e.textContent=glock(k)?'🔒 PRIME':off}
  var pb=$('#s-practice .mod .mr:nth-child(4) .pst');if(pb){pb.textContent=glock('f:speaking')?'🔒 PRIME':'Start';pb.classList.toggle('pmb',glock('f:speaking'))}
  var lb=$('#s-learn .lhero button');if(lb){lb.textContent=glock('f:learnspeaking')?'🔒 PRIME':'Get started';lb.classList.toggle('pmb',glock('f:learnspeaking'))}
- var M={'Paraphrasing':'f:para','Sentence Structures':'f:struct'};$$('#s-learn .lcard').forEach(function(c){var k=M[c.dataset.n];if(!k)return;var b=$('.lbd b',c),m=$('.pm',c);if(glock(k)&&!m){var e=document.createElement('em');e.className='pm';e.textContent='🔒 PRIME';b.appendChild(e)}if(!glock(k)&&m)m.remove()});
+ var M={'Paraphrasing':'f:para','Sentence Structures':'f:struct','Writing Idea Generation':'f:idea'};$$('#s-learn .lcard').forEach(function(c){var k=M[c.dataset.n];if(!k)return;var b=$('.lbd b',c),m=$('.pm',c);if(glock(k)&&!m){var e=document.createElement('em');e.className='pm';e.textContent='🔒 PRIME';b.appendChild(e)}if(!glock(k)&&m)m.remove()});
  pm($('#hxrc em'),'f:recent','›');pm($('#rcb em'),'f:recent','›')}
 function hideFeats(){lockUI();var T=[['#hxrc','f:recent'],['#rcb','f:recent'],['#s-practice .mod .mr:nth-child(4)','f:speaking']];T.forEach(function(x){var e=$(x[0]);if(e)e.style.display=ghide(x[1])?'none':''});
- var M={'Paraphrasing':'f:para','Sentence Structures':'f:struct'};$$('#s-learn .lcard').forEach(function(c){var k=M[c.dataset.n];if(k)c.style.display=ghide(k)?'none':''});
+ var M={'Paraphrasing':'f:para','Sentence Structures':'f:struct','Writing Idea Generation':'f:idea'};$$('#s-learn .lcard').forEach(function(c){var k=M[c.dataset.n];if(k)c.style.display=ghide(k)?'none':''});
  var lh=$('#s-learn .lhero');if(lh)lh.style.display=ghide('f:learnspeaking')?'none':'';
  var Q={'Structures':'f:struct','Paraphrasing':'f:para'};$$('#s-home .hxt').forEach(function(c){var k=Q[(c.textContent||'').trim().replace(/^\S+\s*/,'')]||Q[(c.textContent||'').trim()];if(k)c.style.display=ghide(k)?'none':''});
  $$('#s-home .rec>*').forEach(function(c){if(/Learn Speaking/.test(c.textContent))c.style.display=ghide('f:learnspeaking')?'none':''})}
@@ -355,13 +355,54 @@ function rSpeaking(){
 }
 
 /* ---------- Learn ---------- */
-var LEARN=[['Vocabulary Builder',function(){sub(rVocab,1)}],['Spelling Master',function(){sub(rSpelling,1)}],['Paraphrasing',function(){sub(function(){rLessons('para')},1)}],['Sentence Structures',function(){sub(rStructHome,1)}]];
+var LEARN=[['Vocabulary Builder',function(){sub(rVocab,1)}],['Spelling Master',function(){sub(rSpelling,1)}],['Paraphrasing',function(){sub(function(){rLessons('para')},1)}],['Sentence Structures',function(){sub(rStructHome,1)}],['Writing Idea Generation',function(){sub(rIG,1)}]];
 function rLearn(){
  var s=$('#s-learn');
- var C=[['Vocabulary Builder','📘','linear-gradient(135deg,#0F766E,#2DD4BF)','Words · pronunciation · meaning · examples'],['Spelling Master','🔠','linear-gradient(135deg,#B45309,#FBBF24)','1061 words · Learn & quiz'],['Paraphrasing','🔁','linear-gradient(135deg,#2563EB,#60A5FA)','62 lessons · Learn & practice'],['Sentence Structures','🧩','linear-gradient(135deg,#7C3AED,#A78BFA)','166 structures · Learn & practice'],['Grammar Academy','📐','linear-gradient(135deg,#475569,#94A3B8)','Step-by-step grammar'],['Idea Generation','💡','linear-gradient(135deg,#EA580C,#FDBA74)','Writing and Speaking ideas'],['Reading Skills','🔍','linear-gradient(135deg,#1D4ED8,#93C5FD)','Skimming, Scanning, T/F/NG'],['Listening Skills','🎧','linear-gradient(135deg,#0E7490,#67E8F9)','Map, MCQ, Note completion']];
+ var C=[['Vocabulary Builder','📘','linear-gradient(135deg,#0F766E,#2DD4BF)','Words · pronunciation · meaning · examples'],['Spelling Master','🔠','linear-gradient(135deg,#B45309,#FBBF24)','1061 words · Learn & quiz'],['Paraphrasing','🔁','linear-gradient(135deg,#2563EB,#60A5FA)','62 lessons · Learn & practice'],['Sentence Structures','🧩','linear-gradient(135deg,#7C3AED,#A78BFA)','166 structures · Learn & practice'],['Grammar Academy','📐','linear-gradient(135deg,#475569,#94A3B8)','Step-by-step grammar'],['Writing Idea Generation','💡','linear-gradient(135deg,#EA580C,#FDBA74)','8 lenses · idea bank · topic vocabulary'],['Reading Skills','🔍','linear-gradient(135deg,#1D4ED8,#93C5FD)','Skimming, Scanning, T/F/NG'],['Listening Skills','🎧','linear-gradient(135deg,#0E7490,#67E8F9)','Map, MCQ, Note completion']];
  var hero=$('.hero,.lhero',s);hero.className='lhero';hero.style.cssText='';hero.innerHTML='<em>🎤</em><b>Learn Speaking</b><span>Answer building, Part 1-3 preparation, learn pronunciation by listening.</span><button class="btn f" type="button">Get started</button>';hero.onclick=openHub;
  var g=$('.grid2,.lgrid',s);g.className='lgrid';g.innerHTML=C.map(function(c){return '<div class="lcard" data-n="'+c[0]+'"><div class="lim" style="background:'+c[2]+'"><em>'+c[1]+'</em></div><div class="lbd"><b>'+c[0]+'</b><span>'+c[3]+'</span></div></div>'}).join('');
  $$('.lcard',g).forEach(function(t){var f=LEARN.filter(function(l){return l[0]===t.dataset.n})[0];t.onclick=function(){f?f[1]():toast('Content for this section will be added')}});
+}
+
+
+/* ================= Writing Idea Generation ================= */
+(function(){if(document.getElementById('igcss'))return;var st=document.createElement('style');st.id='igcss';st.textContent='.igh{font-weight:800;font-size:15px;margin:14px 0 6px;color:var(--tx)}.igi{background:var(--pl);border-radius:12px;padding:10px 12px;margin:6px 0 6px 10px;font-size:14px;line-height:1.65;font-weight:600}.igp{font-size:14.5px;line-height:1.75;margin:6px 0}.igb{font-size:14.5px;line-height:1.7;margin:4px 0 4px 6px;padding-left:2px}.igq{background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14.5px;line-height:1.65}@media(prefers-color-scheme:dark){.igq{background:#3a2a1a}}';document.head.appendChild(st)})();
+function igSt(){return loadJS('ig').then(function(D){return (D&&D.stages)||D})}
+function igIx(S){var o=[];S.forEach(function(s,i){if(!ghide('ig:'+i))o.push(i)});return o}
+function rIG(){
+ if(gf('f:idea'))return;
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Writing Idea Generation','')+SKH+'</div>';wireBack(s);
+ igSt().then(function(S){var done=LS.get('done_ig',{}),ix=igIx(S),nd=Object.keys(done).length;
+  s.innerHTML='<div class="in">'+head('Writing Idea Generation',bn(ix.length)+' stages · '+bn(nd)+' parts done')+'<div class="cd mod">'+ix.map(function(i,j){var st=S[i],dn=st.p.filter(function(p,pi){return done[i+'_'+pi]}).length;return '<div class="mr" data-i="'+i+'"><div class="ic" style="background:var(--pl);color:var(--pr);font-weight:800;font-size:14px">'+bn(j+1)+'</div><div class="ct"><b>'+esc(st.t)+'</b><span>'+esc(st.d)+' · '+bn(st.p.length)+' parts'+(dn?' · '+bn(dn)+' done':'')+'</span></div><div class="sc"><span>'+(glock('ig:'+i)?'<em class="pm">🔒 PRIME</em>':'›')+'</span></div></div>'}).join('')+'</div></div>';
+  wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var i=+r.dataset.i;sub(function(){rIGStage(i)},1)}});
+ }).catch(function(e){toast(e.message)});
+}
+function rIGStage(i){
+ if(gl(['f:idea','ig:'+i]))return;
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Idea Generation','')+SKH+'</div>';wireBack(s);
+ igSt().then(function(S){var st=S[i],done=LS.get('done_ig',{});
+  s.innerHTML='<div class="in">'+head(esc(st.t),bn(st.p.length)+' parts')+'<div class="cd mod">'+st.p.map(function(p,j){if(ghide('ig:'+i+':'+j))return '';return '<div class="mr" data-j="'+j+'"><div class="ic" style="background:var(--pl);color:var(--pr);font-weight:800;font-size:14px">'+bn(j+1)+'</div><div class="ct"><b>Part '+bn(j+1)+'</b><span>'+esc(p.t)+'</span></div><div class="sc"><span>'+(glock('ig:'+i+':'+j)?'<em class="pm">🔒 PRIME</em>':done[i+'_'+j]?'✓':'›')+'</span></div></div>'}).join('')+'</div></div>';
+  wireBack(s);$$('.mr',s).forEach(function(r){r.onclick=function(){var j=+r.dataset.j;sub(function(){rIGPart(i,j)},1)}});
+ }).catch(function(e){toast(e.message)});
+}
+function igHTML(B){return B.map(function(b){var k=b[0],l=b[1],t=esc(b[2]);
+ if(k==='b'&&l===0)return '<div class="igh">'+t+'</div>';
+ if(k==='b')return '<div class="igi">'+t.replace(/^([^:→]{2,60}?)(\s*[:→])/,'<span style="color:var(--pr)">$1</span>$2')+'</div>';
+ if(/^•/.test(b[2]))return '<div class="igb">'+t+'</div>';
+ if(/^(Example|Weak Approach|Better Approach|Remember|Source reference|Question type|Topic)\b/.test(b[2]))return '<div class="igq">'+t+'</div>';
+ return '<div class="igp">'+t+'</div>'}).join('')}
+function rIGPart(i,j){
+ if(gl(['f:idea','ig:'+i,'ig:'+i+':'+j]))return;
+ var s=$('#s-sub');
+ igSt().then(function(S){var st=S[i],p=st.p[j],done=LS.get('done_ig',{}),key=i+'_'+j;
+  var pv=j>0?[i,j-1]:null,nx=j<st.p.length-1?[i,j+1]:null;
+  s.innerHTML='<div class="in">'+head(esc(p.t),esc(st.t)+' · '+bn(j+1)+'/'+bn(st.p.length))+'<div class="cd">'+igHTML(p.b)+'</div>'+
+  '<div style="display:flex;gap:10px"><button class="btn o" id="pv" type="button"'+(pv?'':' disabled')+'>‹ Prev</button><button class="btn" id="dn" type="button" style="flex:1">'+(done[key]?'✓ Done':'Mark as done')+'</button><button class="btn o" id="nx" type="button"'+(nx?'':' disabled')+'>Next ›</button></div></div>';
+  wireBack(s);
+  $('#dn',s).onclick=function(){done[key]=!done[key];if(!done[key])delete done[key];LS.set('done_ig',done);this.textContent=done[key]?'✓ Done':'Mark as done'};
+  $('#pv',s).onclick=function(){show('sub',false,function(){rIGPart(pv[0],pv[1])},1)};
+  $('#nx',s).onclick=function(){show('sub',false,function(){rIGPart(nx[0],nx[1])},1)};
+ }).catch(function(e){toast(e.message)});
 }
 
 /* lessons: para / s100 / b50 / ws */

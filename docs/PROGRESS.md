@@ -115,3 +115,8 @@ G. "Recent Exam Writing" (~100 questions from user's Google Drive PDF "Writing P
 - app.js: `need()/feat()/gl()/gf()` guards. Guests can browse lists but tests, writing editors, lessons, speaking, vocab, spelling, learn-speaking ask to sign in (show() auto-goes back when a leaf is blocked).
 - Gate keys in config hidden/primeOnly: `f:recent f:para f:speaking f:learnspeaking f:struct f:spelling`, `para:<idx>`, `rw:<n>`, `wt:<name>` (+ existing reading file names). Vocabulary is never gated. "Idea Generate" does not exist in the app.
 - admin.js: Content tabs ⚙️ Features / Paraphrasing / Recent Writing / Writing টেস্ট with per-item লুকান + Prime, bulk buttons and "first N free, rest Prime".
+
+## I. Writing Idea Generation (done)
+- Source: IDEA_GENERATION_2.pdf → `tools/ig_extract.py` (pdfplumber, Bijoy→Unicode) → `tools/build_ig.py` → `www/data/ig.js` (`D_ig.stages[].p[].b` blocks `[kind,lvl,text]`).
+- 39 stages (Art of IG, 8 Lenses, Question Analysis, Cambridge Idea Bank 1–4, Body Paragraphs, Mistakes, Workshop, Day 1–29 topics), 194 parts.
+- App: Learn → "Writing Idea Generation" card → `rIG/rIGStage/rIGPart`. Keys: `f:idea`, `ig:<stage>`, `ig:<stage>:<part>`. Admin → Content → "Idea Generation" tab (per stage/part Prime/Hide, "first N stages free").

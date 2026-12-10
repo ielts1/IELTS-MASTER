@@ -103,9 +103,12 @@ var TIPS=['Read the question first, then scan the passage for keywords - do not 
 function homeExtra(s,tg,o){
  var a=$('#hxa'),b=$('#hxb'),m=$('.mock',s);
  if(!a){a=document.createElement('div');a.id='hxa';m.after(a);b=document.createElement('div');b.id='hxb';$('.in',s).appendChild(b)}
+ if(!$('#hxrc',a)){}
  var Q=[['Structures','🧩','var(--lb)',function(){sub(rStructHome,1)}],['Spelling','✏️','var(--wb)',function(){sub(rSpelling,1)}],['Paraphrasing','🔁','var(--rb)',function(){sub(function(){rLessons('para')},1)}],['Writing','📝','var(--sb)',function(){goMod('Writing')}]];
  a.innerHTML='<div class="sec">Quick Practice</div><div class="hxq">'+Q.map(function(q,i){return '<button type="button" class="hxt" data-i="'+i+'"><i style="background:'+q[2]+'">'+q[1]+'</i><b>'+q[0]+'</b></button>'}).join('')+'</div>';
  $$('.hxt',a).forEach(function(x){x.onclick=Q[x.dataset.i][3]});
+ a.innerHTML+='<div class="hxrcard" id="hxrc"><i>📝</i><div><b>Recent Exam Writing</b><span>100 real exam questions · model answers · vocabulary</span></div><em>›</em></div>';
+ $$('.hxt',a).forEach(function(x){x.onclick=Q[x.dataset.i][3]});$('#hxrc',a).onclick=function(){sub(rRecentList,2)};
  var st=LS.get('study',{}),days=[],i,tot=0;for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),v=Math.round(st[k]||0);tot+=v;days.push([d.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,2),v,i===0])}
  var mx=Math.max.apply(0,days.map(function(x){return x[1]}).concat([30])),H=hist(),cnt=H.length,dl=o&&tg>o?(tg-o).toFixed(1):0;
  var tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
@@ -214,8 +217,8 @@ function rWritingHome(){
   var cats=['All'].concat(wmode==='1'?T1:wmode==='2'?T2:T1.concat(T2));if(cats.indexOf(wcat)<0)wcat='All';
   var L=M.filter(function(m){if(wmode==='1'&&!m.a||wmode==='2'&&!m.b)return false;if(wcat==='All')return true;return wmode==='1'?m.a.ty===wcat:wmode==='2'?m.b.ty===wcat:((m.a&&m.a.ty===wcat)||(m.b&&m.b.ty===wcat))});
   function band(m){var r=H.filter(function(h){return h.band&&(h.wid==='1_'+m.i1||h.wid==='2_'+m.i2)}).map(function(h){return h.band});return r.length?Math.max.apply(0,r):0}
-  s.innerHTML='<div class="in">'+head('Writing',bn(L.length)+' tests')+'<div class="chips wseg">'+[['both','Task 1 + Task 2'],['1','Task 1'],['2','Task 2']].map(function(c){return '<div class="chip'+(wmode===c[0]?' on':'')+'" data-m="'+c[0]+'">'+c[1]+'</div>'}).join('')+'</div><div class="chips wcat">'+cats.map(function(c){return '<div class="chip'+(c===wcat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div><div class="wgrid">'+L.map(function(m){var bd=band(m),nm=m.n.replace('Cambridge ','Cam ').replace(' Test ',' · Test ');var tg=(wmode!=='2'&&m.a?'T1 '+m.a.ty:'')+(wmode==='both'?' · ':'')+(wmode!=='1'&&m.b?'T2 '+m.b.ty:'');return '<div class="wcd" data-n="'+esc(m.n)+'"><i>✍️</i><div><b>'+esc(nm)+'</b><span>'+esc(tg)+'</span></div>'+(bd?'<em>'+bd.toFixed(1)+'</em>':'')+'</div>'}).join('')+'</div></div>';
-  wireBack(s);
+  s.innerHTML='<div class="in">'+head('Writing',bn(L.length)+' tests')+'<div class="rcb" id="rcb"><i>📝</i><div><b>Recent Exam Writing</b><span>100 real exam questions with model answers and vocabulary</span></div><em>›</em></div><div class="chips wseg">'+[['both','Task 1 + Task 2'],['1','Task 1'],['2','Task 2']].map(function(c){return '<div class="chip'+(wmode===c[0]?' on':'')+'" data-m="'+c[0]+'">'+c[1]+'</div>'}).join('')+'</div><div class="chips wcat">'+cats.map(function(c){return '<div class="chip'+(c===wcat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div><div class="wgrid">'+L.map(function(m){var bd=band(m),nm=m.n.replace('Cambridge ','Cam ').replace(' Test ',' · Test ');var tg=(wmode!=='2'&&m.a?'T1 '+m.a.ty:'')+(wmode==='both'?' · ':'')+(wmode!=='1'&&m.b?'T2 '+m.b.ty:'');return '<div class="wcd" data-n="'+esc(m.n)+'"><i>✍️</i><div><b>'+esc(nm)+'</b><span>'+esc(tg)+'</span></div>'+(bd?'<em>'+bd.toFixed(1)+'</em>':'')+'</div>'}).join('')+'</div></div>';
+  wireBack(s);$('#rcb',s).onclick=function(){sub(rRecentList,2)};
   $$('.wseg .chip',s).forEach(function(c){c.onclick=function(){wmode=c.dataset.m;wcat='All';rWritingHome()}});
   $$('.wcat .chip',s).forEach(function(c){c.onclick=function(){wcat=c.dataset.c;rWritingHome()}});
   $$('.wcd',s).forEach(function(c){c.onclick=function(){var n=c.dataset.n;sub(function(){rWritingEdit(n,wmode)},2)}});
@@ -254,6 +257,49 @@ function rWritingEdit(name,mode,act){
   paint(act);
   $$('.wtabs span',s).forEach(function(sp){sp.onclick=function(){act=sp.dataset.k;$$('.wtabs span',s).forEach(function(z){z.classList.toggle('on',z===sp)});paint(act)}});
  }).catch(function(e){toast(e.message)});
+}
+var rcat='All';
+function rcType(q){q=q.toLowerCase();if(/both views|discuss both/.test(q))return 'Discuss both views';if(/advantages|benefits|drawbacks|disadvantages/.test(q))return 'Advantages / Disadvantages';if(/problem|solution|causes|solve/.test(q))return 'Problem / Solution';if(/agree|extent/.test(q))return 'Agree / Disagree';if(/positive or negative|positive development|negative development/.test(q))return 'Positive / Negative';return 'Two-part / Other'}
+function rRecentList(){
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Recent Exam Writing','')+SKH+'</div>';wireBack(s);
+ loadJS('wr').then(function(D){
+  var H=hist().filter(function(h){return h.mod==='Writing'&&/^R_/.test(h.wid||'')});
+  var types=['All'];D.forEach(function(x){var ty=rcType(x.q);if(types.indexOf(ty)<0)types.push(ty)});if(types.indexOf(rcat)<0)rcat='All';
+  var L=D.filter(function(x){return rcat==='All'||rcType(x.q)===rcat});
+  s.innerHTML='<div class="in">'+head('Recent Exam Writing',bn(L.length)+' real exam questions')+'<div class="chips wcat">'+types.map(function(c){return '<div class="chip'+(c===rcat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div><div class="wgrid rgrid">'+L.map(function(x){var b=H.filter(function(h){return h.wid==='R_'+x.n&&h.band}).map(function(h){return h.band});var bd=b.length?Math.max.apply(0,b):0;return '<div class="wcd" data-n="'+x.n+'"><i>'+x.n+'</i><div><b>'+esc(x.t)+'</b><span>'+esc(rcType(x.q))+'</span></div>'+(bd?'<em>'+bd.toFixed(1)+'</em>':'')+'</div>'}).join('')+'</div></div>';
+  wireBack(s);
+  $$('.wcat .chip',s).forEach(function(c){c.onclick=function(){rcat=c.dataset.c;rRecentList()}});
+  $$('.wcd',s).forEach(function(c){c.onclick=function(){var n=+c.dataset.n;sub(function(){rRecentEdit(n)},2)}});
+ }).catch(function(e){toast(e.message)});
+}
+function rRecentEdit(n){
+ var s=$('#s-sub');s.innerHTML='<div class="in">'+head('Recent Exam Writing','')+SKH+'</div>';wireBack(s);
+ loadJS('wr').then(function(D){
+  var e=D.filter(function(z){return z.n===n})[0];if(!e)return toast('Not found');
+  var k='2',x={n:e.n,ti:e.t,q:e.q,ty:rcType(e.q)},min=250,dk='wd_R_'+n,mins=40,sec=mins*60,run=false;clearInterval(wtimer);
+  s.innerHTML='<div class="in wr"><div class="wtop"><button class="ib" data-back type="button" aria-label="Back" style="width:38px;height:38px">'+BACKSVG+'</button><div class="wtn"><b>'+n+'. '+esc(e.t)+'</b><small>Task 2 · Recent exam</small></div><button class="btn o" id="wtm" type="button">⏱ '+mins+':00</button></div><div class="wsplit"><div class="cd sel wq"><div class="note" style="font-size:14.5px;color:var(--tx);line-height:1.6">'+esc(e.q)+'</div></div><div class="wed"><textarea class="ed" id="wt" placeholder="Write here…">'+esc(LS.get(dk,''))+'</textarea><div class="note wwc">Words: <b id="wc">0</b> / '+min+'+</div><button class="btn f" id="wgo" type="button">Get AI feedback</button><div id="wfb"></div><button class="btn o" id="wma" type="button" style="width:100%">Show Model Answer</button><div id="wmb" style="display:none"></div><div class="note">AI estimate, not an official IELTS score.</div></div></div></div>';
+  wireBack(s);
+  var tb=$('#wtm',s),tx=$('#wt',s),go=$('#wgo',s);
+  var wc=function(){var c=(tx.value.trim().match(/\S+/g)||[]).length;$('#wc',s).textContent=c;LS.set(dk,tx.value)};
+  function start(){if(run)return;run=true;tb.classList.add('on');wtimer=setInterval(function(){sec--;if(!$('#wtm')){clearInterval(wtimer);return}tb.textContent='⏱ '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2);if(sec<=60)tb.classList.add('red');if(sec<=0){clearInterval(wtimer);toast('Time is up! Submitting…');submit(true)}},1000)}
+  tb.onclick=start;tx.oninput=function(){wc();start()};wc();
+  function submit(auto){
+   var b=go,t=tx;if((tx.value.match(/\S+/g)||[]).length<30){if(!auto)toast('Write at least 30 words first');return}
+   if(b.disabled)return;b.disabled=true;b.textContent='Analysing…';
+   var crit1=k==='1'?'Task Achievement':'Task Response';
+   (x.img?imgData(x.img):Promise.resolve(null)).then(function(img){
+    return gem('You are a strict IELTS Writing Task '+k+' examiner. Question: "'+x.q+'"'+(img?' (the chart/diagram image is attached)':'')+'. Candidate answer:\n"""\n'+t.value+'\n"""\nReturn ONLY JSON: {"overall":number,"criteria":[{"name":"'+crit1+'","band":number,"note":"..."},{"name":"Coherence & Cohesion","band":number,"note":"..."},{"name":"Lexical Resource","band":number,"note":"..."},{"name":"Grammatical Range & Accuracy","band":number,"note":"..."}],"mistakes":[{"type":"Grammar|Spelling|Vocabulary|Punctuation|Cohesion","wrong":"exact words copied from the candidate answer","correct":"the corrected words","why":"one short Bengali sentence explaining the error"}],"strengths":["short Bengali point"],"weaknesses":["short Bengali point"],"model_answer":"a complete Band 8 model answer in English for this same question (about '+(k==='1'?'170':'270')+' words)"}. List the 6 to 12 most important mistakes (all spelling errors first), each "wrong" text must be copied exactly from the candidate answer. Notes and why: 1-2 short sentences in simple Bengali with English terms kept. Bands in 0.5 steps.',img)}).then(function(r){
+    var j=jparse(r);addHist({mod:'Writing',title:'Writing Task '+k+' · '+x.ti,sub:'Writing Task '+k,band:j.overall,wid:'R_'+x.n,q:x.q,essay:t.value,fb:j,ts:Date.now()});
+    $('#wfb',s).innerHTML=fbHTML(j,t.value);toast('Feedback saved to My Results');
+   }).catch(function(e){toast(e.message)}).then(function(){b.disabled=false;b.textContent='Get AI feedback'});
+  }
+  go.onclick=function(){submit(false)};
+  $('#wma',s).onclick=function(){
+   var box=$('#wmb',s);if(box.style.display==='none'){
+    box.innerHTML='<div class="sec" style="margin-top:12px">Model Answer</div><div class="cd sel" style="font-size:14.5px;line-height:1.8">'+e.p.map(function(p){return '<p style="margin:0 0 12px">'+esc(p)+'</p>'}).join('')+'</div><div class="sec" style="margin-top:14px">Vocabulary ('+e.k.length+')</div><div class="cd sel">'+e.k.map(function(v){return '<div style="padding:7px 0;border-bottom:1px solid #EEF2F7;font-size:14px"><b>'+esc(v[0])+'</b> <span style="opacity:.5">—</span> '+esc(v[1])+(v[2]?'<div class="note" style="font-size:12px">'+esc(v[2])+'</div>':'')+'</div>'}).join('')+'</div>';
+    box.style.display='';this.textContent='Hide Model Answer'}else{box.style.display='none';this.textContent='Show Model Answer'}
+  };
+ }).catch(function(er){toast(er.message)});
 }
 function fbHTML(j,essay){
  var TC={Grammar:'#DC2626',Spelling:'#EA580C',Vocabulary:'#7C3AED',Punctuation:'#0891B2',Cohesion:'#2563EB'};
@@ -446,7 +492,7 @@ function rHistory(){
  $$('[data-r]',box).forEach(function(b){b.onclick=function(){var id=b.dataset.r;sub(function(){rDetail(id)},4)}});
  $$('[data-t]',box).forEach(function(b){b.onclick=function(){var h=all.filter(function(x){return x.id===b.dataset.t})[0];if(!h)return;
   if(h.mod==='Reading'&&h.file)openTest(h.file,h.title);
-  else if(h.mod==='Writing'&&h.wid){var p=h.wid.split('_');loadJS(p[0]==='1'?'w1':'w2').then(function(D){var nm=D[+p[1]]&&D[+p[1]].n;if(nm)sub(function(){rWritingEdit(nm,p[0])},2)})}
+  else if(h.mod==='Writing'&&h.wid){var p=h.wid.split('_');if(p[0]==='R'){sub(function(){rRecentEdit(+p[1])},2);return}loadJS(p[0]==='1'?'w1':'w2').then(function(D){var nm=D[+p[1]]&&D[+p[1]].n;if(nm)sub(function(){rWritingEdit(nm,p[0])},2)})}
   else if(h.mod==='Speaking')show('practice');else show('learn')}});
 }
 function rDetail(id,rec,adm){

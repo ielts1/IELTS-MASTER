@@ -108,4 +108,4 @@ E. Check Cloudflare Worker backup AI deployed (user did)  [ ]
 ## New request (2026-12-10 03:14)
 F. Writing page: chart name removed, word count under textbox, thin line between chart and box [x done]
 G. "Recent Exam Writing" (~100 questions from user's Google Drive PDF "Writing PDF" folder; each: question, paragraphs, vocabulary): new option inside Writing + Home card "Recent Exam Writing" linking to list; each opens like Cambridge writing (question on top, textbox, submit AI feedback) + "Show Model Answer" button showing all model paragraphs first then all vocabulary. BLOCKED: Drive not reachable from this session; need the PDF attached in chat.  [ ]
-- G in progress: PDF converted (tools/bijoy.py SutonnyMJ->Unicode, tools/build_wr.py) -> www/data/wr.js (100 essays: n,t,q,p[],k[[en,bn,def?]]). TODO app: rRecentList/rRecentEdit in app.js, Writing home entry, Home card, history reopen (wid 'R_n'), Show Model Answer.
+- G in progress: PDF converted (tools/bijoy.py SutonnyMJ->Unicode, tools/build_wr.py) -> www/data/wr.js (100 essays: n,t,q,p[],k[[en,bn,def?]]). DONE: Recent Exam Writing (list, editor, model answer+vocab, Home card, history reopen).

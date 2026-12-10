@@ -131,6 +131,9 @@ nav::before{content:"IELTS Master";position:absolute;left:22px;top:26px;font-siz
 .wr .wq,.wr .wq *,.wr textarea{-webkit-user-select:text!important;user-select:text!important}
 .wr ::selection,.cd.sel ::selection,textarea::selection{background:#93C5FD;color:#0F172A}
 @media(min-width:900px){.wsplit{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.wr .wq{position:sticky;top:60px}.wr .wq img{max-height:70vh}.wr textarea.ed{min-height:60vh}.wgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+.rcb,.hxrcard{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#B45309,#F59E0B);color:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;margin-bottom:10px}
+.rcb i,.hxrcard i{font-style:normal;font-size:26px}.rcb div,.hxrcard div{flex:1;min-width:0}.rcb b,.hxrcard b{display:block;font-size:15px}.rcb span,.hxrcard span{font-size:12px;opacity:.95;color:#fff}.rcb em,.hxrcard em{font-style:normal;font-size:22px}
+.rgrid .wcd i{font-size:15px;font-weight:800;color:#fff}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}

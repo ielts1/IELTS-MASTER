@@ -130,3 +130,4 @@ G. "Recent Exam Writing" (~100 questions from user's Google Drive PDF "Writing P
 - One attempt: Firestore `users/{uid}/mocklock/{n}` (rules added; MUST re-publish firestore.rules). Admin → Content → Mock Tests: Prime/Hide per mock, unlock by user email, EmailJS keys.
 - TODO: certificate photo design from owner; Listening 2–10; audio upload by owner to www/audio.
 - Mock listening template rule: audio controls hidden, autoplay, pause blocked (applies to all test-NN.html).
+- Mock purchase: per-mock paid/free + price (config mockPaid, mockPrice), purchase via payments{kind:'mock',mockN}, admin approve writes users/{uid}/mockbuy/{n} (rules added: republish firestore.rules). Prime does NOT unlock mocks. Default: mock 1 free, 2-10 paid ৳200.

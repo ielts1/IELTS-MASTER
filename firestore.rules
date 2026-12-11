@@ -34,6 +34,12 @@ service cloud.firestore {
         allow read: if viewer();
         allow update, delete: if mainAdmin();
       }
+      // Purchased mock tests (written by admin when a payment is approved)
+      match /mockbuy/{m} {
+        allow read: if signed() && request.auth.uid == uid;
+        allow read: if viewer();
+        allow write: if mainAdmin();
+      }
       match /inbox/{m} {
         allow read: if signed() && request.auth.uid == uid;
         allow update: if signed() && request.auth.uid == uid

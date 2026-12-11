@@ -165,12 +165,28 @@ function cGate(cb,kind){
   go([['s100','Sentence Structures (100)'],['b50','Band 7–9 Formulas'],['ws','Writing Structures']].map(function(g,j){return {h:g[1],items:r[j].map(function(x,i){return {f:g[0]+':'+i,t:tt(x,i),s:g[0]+':'+i}})}}))});
  Promise.all([loadData('w1'),loadData('w2')]).then(function(r){var seen={},L=[];r[0].concat(r[1]).forEach(function(x){var n=x.n;if(n&&!seen[n]){seen[n]=1;L.push({f:'wt:'+n,t:n,s:'Writing'})}});go([{h:'Writing টেস্ট',items:L}])})}
 
+
+function mockRows(c){
+ var C=window.IMCfg||{};
+ var paid=C.mockPaid||[2,3,4,5,6,7,8,9,10],price=Object.assign({},C.mockPrice||{}),hid=(C.hidden||[]).slice();
+ function draw(){
+  c.innerHTML='<div class="cd">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){var pd=paid.indexOf(n)>=0,hd=hid.indexOf('mock:'+n)>=0;
+   return '<div class="adrow" style="gap:8px;flex-wrap:wrap"><div class="nm" style="min-width:90px"><b>Mock Test '+(n<10?'0':'')+n+'</b></div><button type="button" class="adbtn '+(pd?'r':'p')+'" data-pd="'+n+'" style="padding:7px 10px">'+(pd?'💰 পেইড':'✅ ফ্রি')+'</button>'+(pd?'<input class="ki" data-pr="'+n+'" type="number" min="0" style="width:90px" value="'+(price[n]!=null?price[n]:200)+'"><span class="adn" style="margin:0">৳</span>':'')+'<button type="button" class="adbtn '+(hd?'g':'p')+'" data-hd="'+n+'" style="padding:7px 10px">'+(hd?'🙈 লুকানো':'👁 দেখা যাচ্ছে')+'</button></div>'}).join('')+
+   '</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="adbtn p" id="mfa">সব ফ্রি</button><button type="button" class="adbtn r" id="mpa">সব পেইড (১ম ফ্রি)</button><button type="button" class="adbtn p" id="msh">সব দেখান</button><button type="button" class="adbtn g" id="mhd">সব লুকান</button></div><button type="button" class="adbtn p" id="mvs" style="width:100%">সেভ করুন</button>';
+  $$('[data-pd]',c).forEach(function(b){b.onclick=function(){var n=+b.dataset.pd,i=paid.indexOf(n);if(i>=0)paid.splice(i,1);else paid.push(n);draw()}});
+  $$('[data-hd]',c).forEach(function(b){b.onclick=function(){var k='mock:'+b.dataset.hd,i=hid.indexOf(k);if(i>=0)hid.splice(i,1);else hid.push(k);draw()}});
+  $$('[data-pr]',c).forEach(function(b){b.oninput=function(){price[+b.dataset.pr]=Math.max(0,+b.value||0)}});
+  $('#mfa',c).onclick=function(){paid=[];draw()};$('#mpa',c).onclick=function(){paid=[2,3,4,5,6,7,8,9,10];draw()};
+  $('#msh',c).onclick=function(){hid=hid.filter(function(k){return k.indexOf('mock:')!==0});draw()};
+  $('#mhd',c).onclick=function(){hid=hid.filter(function(k){return k.indexOf('mock:')!==0}).concat([1,2,3,4,5,6,7,8,9,10].map(function(n){return 'mock:'+n}));draw()};
+  $('#mvs',c).onclick=function(){if(!guard())return;saveCfg({mockPaid:paid,mockPrice:price,hidden:hid},'সেভ হয়েছে');log('mock pricing')}}
+ draw()}
 function mockAdmin(cb){
  var E=(window.IMCfg||{}).emailjs||{};
- cb.innerHTML='<div class="adn" style="margin:0 2px 8px">প্রতিটা মক টেস্ট আলাদাভাবে ফ্রি / Prime / লুকানো করুন। ব্যবহারকারী একটা মক টেস্ট একবারই দিতে পারে — আবার দিতে দিতে নিচের “আনলক” ব্যবহার করুন।</div><div id="mkg"></div>'+
+ cb.innerHTML='<div class="adn" style="margin:0 2px 8px">প্রতিটা মক টেস্ট আলাদাভাবে ফ্রি বা পেইড (দাম নিজে ঠিক করুন) বা লুকানো করুন। পেইড মক Prime দিয়ে খোলে না — আলাদা কিনতে হয়। কেউ কিনলে “Prime” ট্যাবের পেমেন্ট তালিকায় অনুরোধ আসবে, অনুমোদন দিলেই সেই মক আনলক। একবার দিলে মক লক হয়, আবার দিতে নিচের “আনলক” ব্যবহার করুন।</div><div id="mkg"></div>'+
  '<div class="adh">🔓 মক টেস্ট আনলক (ইউজার অনুযায়ী)</div><div class="cd"><input class="ki" id="mue" placeholder="ইউজারের ইমেইল"><button type="button" class="adbtn p" id="mus" style="margin-top:8px;width:100%">খুঁজুন</button><div id="mur" style="margin-top:10px"></div></div>'+
  '<div class="adh">📧 রেজাল্ট ইমেইল (EmailJS — ফ্রি)</div><div class="cd" style="display:flex;flex-direction:column;gap:8px"><div class="adn" style="margin:0">emailjs.com এ ফ্রি অ্যাকাউন্ট খুলে Gmail সার্ভিস যোগ করুন, একটা টেমপ্লেট বানান (docs/EMAIL_SETUP-bn.md দেখুন), তারপর নিচের ৩টা ঘর পূরণ করুন। এগুলো পাবলিক কী — গোপন নয়।</div><input class="ki" id="ej1" placeholder="Public Key" value="'+esc(E.pub||'')+'"><input class="ki" id="ej2" placeholder="Service ID" value="'+esc(E.service||'')+'"><input class="ki" id="ej3" placeholder="Template ID" value="'+esc(E.template||'')+'"><button type="button" class="adbtn p" id="ejs">সেভ করুন</button></div>';
- cKeys($('#mkg',cb),'',[{h:'মক টেস্ট',main:1,items:[1,2,3,4,5,6,7,8,9,10].map(function(n){return {f:'mock:'+n,t:'Mock Test '+(n<10?'0':'')+n,s:''}})}],true);
+ mockRows($('#mkg',cb));
  $('#ejs',cb).onclick=function(){if(!guard())return;saveCfg({emailjs:{pub:$('#ej1',cb).value.trim(),service:$('#ej2',cb).value.trim(),template:$('#ej3',cb).value.trim()}},'সেভ হয়েছে')};
  $('#mus',cb).onclick=function(){var em=$('#mue',cb).value.trim().toLowerCase(),box=$('#mur',cb);if(!em)return;box.textContent='খুঁজছি…';
   db.collection('users').where('email','==',em).get().then(function(q){if(q.empty){box.textContent='এই ইমেইলে কোনো ইউজার নেই';return}
@@ -303,7 +319,9 @@ function rPrime(b){
  $('#pvs',b).onclick=function(){if(!guard())return;saveCfg({primeDays:Math.max(1,+$('#pd1',b).value||30),pay:{bkash:$('#pb1',b).value.trim(),nagad:$('#pn1',b).value.trim(),price:$('#pp1',b).value.trim(),note:$('#pi1',b).value.trim()}},'সেভ হয়েছে');log('pay info')};
  db.collection('payments').get().then(function(q){var Y=q.docs.map(function(d){var x=d.data();x.id=d.id;return x}).sort(function(a,c){return (a.status==='pending'?0:1)-(c.status==='pending'?0:1)||(c.ts||0)-(a.ts||0)});
   $('#pl',b).innerHTML='<div class="cd">'+(Y.length?Y.map(function(y,i){return '<div class="adrow" style="align-items:flex-start"><div class="nm" style="white-space:normal"><b style="white-space:normal">'+esc(y.name||y.email)+' — '+esc(y.method)+(y.status==='pending'?'<span class="adbg r">অপেক্ষায়</span>':y.status==='approved'?'<span class="adbg k">অনুমোদিত</span>':'<span class="adbg g">বাতিল</span>')+'</b><span style="white-space:normal">TrxID: '+esc(y.trx)+' · '+esc(y.amount||'')+'</span><span>'+H.fdate(y.ts)+' · '+esc(y.email)+'</span></div>'+(y.status==='pending'?'<div style="display:flex;flex-direction:column;gap:6px"><button class="adbtn p" data-ap="'+i+'" style="padding:7px 10px">✔ অনুমোদন</button><button class="adbtn r" data-rj="'+i+'" style="padding:7px 10px">✖ বাতিল</button></div>':'')+'</div>'}).join(''):'<div class="adn">কোনো অনুরোধ নেই</div>')+'</div>';
-  $$('#pl [data-ap]',b).forEach(function(bt){bt.onclick=function(){if(!guard())return;var y=Y[+bt.dataset.ap],days=CFG.primeDays||30,u=U.filter(function(x){return x.uid===y.uid})[0]||{};var base=isPrime(u)?u.prime.until:Date.now();db.collection('users').doc(y.uid).set({prime:{until:base+days*DAY,by:'payment'}},{merge:true}).then(function(){return db.collection('payments').doc(y.id).set({status:'approved',ats:Date.now()},{merge:true})}).then(function(){log('approve payment '+y.email);D.users=null;H.toast('Prime চালু হয়েছে');render()})}});
+  $$('#pl [data-ap]',b).forEach(function(bt){bt.onclick=function(){if(!guard())return;var y=Y[+bt.dataset.ap],days=CFG.primeDays||30,u=U.filter(function(x){return x.uid===y.uid})[0]||{};
+   if(y.kind==='mock'&&y.mockN){db.collection('users').doc(y.uid).collection('mockbuy').doc(String(y.mockN)).set({n:y.mockN,ts:Date.now(),trx:y.trx||''}).then(function(){return db.collection('payments').doc(y.id).set({status:'approved',ats:Date.now()},{merge:true})}).then(function(){log('approve mock payment '+y.email+' #'+y.mockN);H.toast('Mock Test '+y.mockN+' আনলক হয়েছে');rPrime(b)}).catch(function(e){H.toast(e.message)});return}
+   var base=isPrime(u)?u.prime.until:Date.now();db.collection('users').doc(y.uid).set({prime:{until:base+days*DAY,by:'payment'}},{merge:true}).then(function(){return db.collection('payments').doc(y.id).set({status:'approved',ats:Date.now()},{merge:true})}).then(function(){log('approve payment '+y.email);D.users=null;H.toast('Prime চালু হয়েছে');render()})}});
   $$('#pl [data-rj]',b).forEach(function(bt){bt.onclick=function(){if(!guard())return;var y=Y[+bt.dataset.rj];db.collection('payments').doc(y.id).set({status:'rejected',ats:Date.now()},{merge:true}).then(function(){log('reject payment '+y.email);rPrime(b)})}})
  }).catch(function(e){$('#pl',b).innerHTML='<div class="cd note">লোড হয়নি: '+esc((e&&e.code)||e)+'</div>'})}
 

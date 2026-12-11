@@ -63,6 +63,10 @@ function takeLock(n,name){
  if(!d||!u)return Promise.resolve();
  return d.collection('users').doc(u).collection('mocklock').doc(String(n)).set({n:n,ts:Date.now(),name:name||''}).catch(function(){})}
 
+/* ---------- purchases ---------- */
+function isPaid(n){var C=window.IMCfg||{};var p=C.mockPaid||[2,3,4,5,6,7,8,9,10];return p.indexOf(n)>=0}
+function mprice(n){var C=window.IMCfg||{},p=C.mockPrice||{};return p[n]!=null?p[n]:200}
+M.buys=function(){var d=db(),u=uid();if(!d||!u)return Promise.resolve({});return d.collection('users').doc(u).collection('mockbuy').get().then(function(q){var o={};q.docs.forEach(function(x){o[x.id]=true});return o}).catch(function(){return {}})};
 /* ---------- list screen ---------- */
 function pendKey(){return 'im_mock_pend_'+uid()}
 function getPend(){try{return JSON.parse(localStorage.getItem(pendKey())||'null')}catch(e){return null}}
@@ -70,13 +74,13 @@ function setPend(o){try{if(o)localStorage.setItem(pendKey(),JSON.stringify(o));e
 M.list=function(s){
  var H=A.hist().filter(function(h){return h.mod==='Mock'});
  var pend=getPend();
- M.locks().then(function(locks){
+ Promise.all([M.locks(),M.buys()]).then(function(r){var locks=r[0],buys=r[1];
   var cards=window.MOCKS.filter(function(m){return !A.ghide('mock:'+m.n)}).map(function(m){
-   var done=H.filter(function(h){return h.mockN===m.n})[0],used=locks[m.n],lk=A.glock('mock:'+m.n),ready=!!m.lis,isP=pend&&pend.n===m.n;
+   var done=H.filter(function(h){return h.mockN===m.n})[0],used=locks[m.n],lk=isPaid(m.n)&&!buys[m.n],ready=!!m.lis,isP=pend&&pend.n===m.n;
    var st=done?'✅ Completed · Band '+bandTxt(done.band):isP?'⏳ Result is being prepared':used?'🔒 Already used (one attempt)':!ready?'🎧 Listening coming soon':'One attempt only';
-   var btn=isP?'Get my result':done?'View Report':used?'Locked':!ready?'Coming soon':lk?'🔒 PRIME':'Start';
+   var btn=isP?'Get my result':done?'View Report':used?'Locked':!ready?'Coming soon':lk?'Buy · ৳'+mprice(m.n):'Start';
    var col=['#2563EB','#0F766E','#B45309','#BE185D','#7C3AED','#0891B2','#DC2626','#4F46E5','#15803D','#C2410C'][m.n-1];
-   return '<div class="rcard" data-n="'+m.n+'" style="cursor:pointer"><div class="rimg" style="background:linear-gradient(135deg,'+col+',#0F172A);display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:34px;font-weight:900;letter-spacing:1px">MOCK '+('0'+m.n).slice(-2)+'</span><span class="rbd">'+(A.glock&&window.IMGate&&IMGate.isPrimeOnly('mock:'+m.n)?(lk?'🔒 PRIME':'⭐ PRIME · Unlocked'):'FREE')+'</span></div><div class="rbody"><h3>Full Mock Test '+('0'+m.n).slice(-2)+'</h3><div class="rtm">🎧 Listening · 📖 Reading · ✍️ Writing · 🎤 Speaking<br>⏱ about 3 hours · '+esc(st)+'</div><button class="btn f'+((lk&&!done&&!used)?' pmb':'')+'" type="button"'+((!done&&!isP&&(used||!ready))?' disabled':'')+'>'+btn+'</button></div></div>'}).join('');
+   return '<div class="rcard" data-n="'+m.n+'" style="cursor:pointer"><div class="rimg" style="background:linear-gradient(135deg,'+col+',#0F172A);display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:34px;font-weight:900;letter-spacing:1px">MOCK '+('0'+m.n).slice(-2)+'</span><span class="rbd">'+(isPaid(m.n)?(buys[m.n]?'✓ PURCHASED':'৳'+mprice(m.n)):'FREE')+'</span></div><div class="rbody"><h3>Full Mock Test '+('0'+m.n).slice(-2)+'</h3><div class="rtm">🎧 Listening · 📖 Reading · ✍️ Writing · 🎤 Speaking<br>⏱ about 3 hours · '+esc(st)+'</div><button class="btn f'+((lk&&!done&&!used&&ready)?' pmb':'')+'" type="button"'+((!done&&!isP&&(used||!ready))?' disabled':'')+'>'+btn+'</button></div></div>'}).join('');
   s.innerHTML='<div class="in wide">'+A.head('Full Mock Tests','10 tests · exam conditions · AI result certificate')+'<div class="cd" style="font-size:13.5px;line-height:1.6">Each mock test has <b>Listening 32 min → Reading 60 min → Writing 60 min → 15 min break → Speaking</b>. Results appear only at the end, as a certificate. <b>Every mock test can be taken only once.</b></div><div class="rgrid">'+cards+'</div></div>';
   A.wireBack(s);
   A.$$('.rcard',s).forEach(function(c){c.onclick=function(){
@@ -85,7 +89,7 @@ M.list=function(s){
    if(done){M.report(done);return}
    if(locks[n]){A.toast('This mock test is already used. Ask the admin to unlock it.');return}
    if(!m.lis){A.toast('Listening for this mock test will be added soon');return}
-   if(A.glock('mock:'+n)){A.toast('This mock test is for Prime users');window.IMExtras&&IMExtras.prime();return}
+   if(isPaid(n)&&!buys[n]){window.IMExtras&&IMExtras.buyMock(n,mprice(n));return}
    M.start(n)}})
  })};
 

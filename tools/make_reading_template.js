@@ -20,8 +20,8 @@ function g(start,end,qt,instr,extra){G.push(Object.assign({start,end,title:start
 function q(number,text,type,answer,evidence,options,extra){Q.push(Object.assign({number,text,options:options||[],type,answer,ngNote:answer==='NOT GIVEN',evidence:answer==='NOT GIVEN'?null:evidence},extra||{}))}
 // 1-3 TFNG
 g(1,3,'true_false_not_given','Do the following statements agree with the information given in Reading Passage 1?\nIn boxes 1–3 on your answer sheet, write\nTRUE if the statement agrees with the information\nFALSE if the statement contradicts the information\nNOT GIVEN if there is no information on this');
-q(1,'A colony may contain tens of thousands of bees.','tfng','TRUE','Each colony has a single queen, a few hundred male drones and a large workforce of sterile females.',TF,{explanation:'The passage says a colony may contain "as many as fifty thousand individuals". Fifty thousand is tens of thousands, so the statement agrees with the text: TRUE.'});
-q(2,'Worker bees begin foraging as soon as they emerge as adults.','tfng','FALSE','Only after this period do they begin to forage for nectar and pollen',TF,{explanation:'Workers first spend about three weeks inside the hive. Foraging starts only AFTER that, so the statement contradicts the text: FALSE.'});
+q(1,'A colony may contain tens of thousands of bees.','tfng','TRUE','Each colony has a single queen, a few hundred male drones and a large workforce of sterile females.',TF);
+q(2,'Worker bees begin foraging as soon as they emerge as adults.','tfng','FALSE','Only after this period do they begin to forage for nectar and pollen',TF);
 q(3,'Drones are able to produce their own honey.','tfng','NOT GIVEN',null,TF);
 // 4-6 YNNG
 g(4,6,'yes_no_not_given','Do the following statements agree with the views of the writer in Reading Passage 1?\nIn boxes 4–6 on your answer sheet, write\nYES if the statement agrees with the views of the writer\nNO if the statement contradicts the views of the writer\nNOT GIVEN if it is impossible to say what the writer thinks about this');
@@ -96,10 +96,18 @@ let out=src;
 const i=out.indexOf('const TESTS'),j=out.indexOf('let current',i);
 const banner=`/* ======================= IELTS MASTER READING TEMPLATE =======================
  Only THIS block (const TESTS = [...]) changes between tests. Everything else in the file is the engine and MUST NOT be edited.
- See READING_MESSAGE.txt for the full rules. Every question may also have: "explanation": "..." (shows a 💡 button next to the evidence badge).
+ See READING_MESSAGE.txt for the full rules. The separate block window.EXPLAIN_DATA (just before the theme script) holds the optional 💡 explanations.
  ============================================================================= */\n`;
 out=out.slice(0,i)+banner+'const TESTS = '+JSON.stringify(T,null,1).replace(/\n\s+/g,' ').replace(/\{ "id"/,'{\n "id"')+';\n'+out.slice(j);
 out=out.replace(/chooseTestTime\("[^"]*"\);/,'chooseTestTime("template-sample");');
 out=out.replace('theme.js?v=14','theme.js?v=15').replace(/<title>[^<]*<\/title>/,'<title>IELTS REP Test XX: TITLE HERE</title>');
+const EX={
+ "1":{ans:"TRUE",question:"একটি কলোনিতে কি হাজার হাজার মৌমাছি থাকতে পারে?",explanation:"প্যাসেজের প্রথম অনুচ্ছেদে বলা হয়েছে a colony may contain as many as fifty thousand individuals — অর্থাৎ পঞ্চাশ হাজার পর্যন্ত। তাই বক্তব্যটি টেক্সটের সাথে মেলে।",tip:"tens of thousands = fifty thousand-এর paraphrase।"},
+ "2":{ans:"FALSE",question:"শ্রমিক মৌমাছি কি প্রাপ্তবয়স্ক হওয়ামাত্র খাবার সংগ্রহ শুরু করে?",explanation:"প্রথম তিন সপ্তাহ তারা হাইভের ভেতরে কাজ করে। Only after this period বলে বোঝানো হয়েছে খাবার সংগ্রহ শুরু হয় তার পরে। তাই বক্তব্যটি ভুল।",tip:"as soon as / only after — সময়ের শব্দ দেখলে সাবধান।"},
+ "3":{ans:"NOT GIVEN",question:"ড্রোন কি নিজে মধু তৈরি করতে পারে?",explanation:"প্যাসেজে ড্রোনের সংখ্যা বলা হয়েছে, কিন্তু তারা মধু বানাতে পারে কি না তা কোথাও বলা নেই। তাই NOT GIVEN।",tip:"তথ্য না থাকলে নিজের জ্ঞান দিয়ে উত্তর দিও না।"}
+};
+const exScript='<script>\n/* Optional 💡 explanations: key = question number. Fields: ans, question, explanation (Bengali), tip. Delete this whole block if there are none. */\nwindow.EXPLAIN_DATA='+JSON.stringify(EX,null,1)+';\n</script>\n';
+const theme=fs.readFileSync(path.join(root,'www/reading/theme.js'),'utf8').replace(/<\/script>/g,'<\\/script>');
+out=out.replace('<script src="theme.js?v=15"></script>',()=>exScript+'<script>/* shared reading UI (start screen, bulbs). Do not edit. */\n'+theme+'\n</script>');
 fs.writeFileSync(path.join(root,'templates/reading/READING_TEMPLATE.html'),out);
 console.log('ok',out.length,Q.length);

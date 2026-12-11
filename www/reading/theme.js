@@ -142,21 +142,35 @@ if(rv){new MutationObserver(function(){if(!rv.classList.contains('hidden'))setTi
 build();
 })();
 
-/* ---------- 💡 explanation bulb (shows only when a question has an "explanation" in TESTS data) ---------- */
+/* ---------- 💡 explanation bulbs: reads window.EXPLAIN_DATA = {"<q>":{ans,question,explanation,tip}} (optional; no data = no bulbs) ---------- */
 (function(){
 'use strict';
 var P=document.getElementById('passage');if(!P)return;
-function expl(n){try{var t=(0,eval)('current');var q=t.questions.filter(function(x){return x.number===+n})[0];return q&&q.explanation?String(q.explanation):''}catch(e){return ''}}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-var st=document.createElement('style');st.textContent='.im-bulb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin:0 3px 0 0;padding:0;border:0;border-radius:50%;background:#fef3c7;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.2)}.im-xp{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}.im-xp>div{background:#fff;color:#111827;width:100%;max-width:560px;max-height:75vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 20px 28px;box-shadow:0 -10px 40px rgba(0,0,0,.25);font-size:15px;line-height:1.65}.im-xp b{display:block;font-size:16px;margin-bottom:8px}.im-xp button{margin-top:14px;padding:10px 20px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:700}';document.head.appendChild(st);
+function D(n){var d=(window.EXPLAIN_DATA||{})[String(n)];return d&&(d.explanation||d.tip)?d:null}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}).replace(/\n/g,'<br>')}
+var st=document.createElement('style');st.textContent='.explain-bulb{display:inline-flex!important;align-items:center;justify-content:center;width:16px;height:16px;margin-left:2px;padding:0;border:none;border-radius:50%;background:#fef3c7;color:#b45309;font-size:10px;line-height:1;cursor:pointer;vertical-align:middle;box-shadow:0 1px 2px rgba(0,0,0,.12)}.explain-bulb:active{transform:scale(.92)}.ex-pop{position:fixed;z-index:9999;width:min(88vw,300px);background:#fff;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05);overflow:hidden;font-family:system-ui,-apple-system,sans-serif}.ex-pop-head{display:flex;align-items:center;justify-content:space-between;padding:3px 8px;background:#0d3552;color:#fff}.ex-pop-head h3{margin:0;font-size:10px;font-weight:700}.ex-pop-x{background:transparent;border:none;color:#fff;font-size:14px;cursor:pointer;line-height:1;padding:0 2px}.ex-pop-body{padding:4px 6px 5px;overflow:visible}.ex-row{border-radius:4px;padding:2px 6px;margin-bottom:2px}.ex-row.ans{background:#ecfdf5;border:1px solid #a7f3d0}.ex-row.q{background:#eff6ff;border:1px solid #bfdbfe}.ex-row.exp{background:#f5f3ff;border:1px solid #ddd6fe}.ex-row.tip{background:#fffbeb;border:1px solid #fde68a}.ex-row .lab{font-size:9px;font-weight:800;margin-bottom:0;display:inline;margin-right:4px}.ex-row.ans .lab{color:#047857}.ex-row.q .lab{color:#1d4ed8}.ex-row.exp .lab{color:#6d28d9}.ex-row.tip .lab{color:#b45309}.ex-row .txt{font-size:10px;line-height:1.3;color:#1e293b;display:inline}';document.head.appendChild(st);
+function bulb(n){return '<button type="button" class="explain-bulb" data-q="'+n+'" title="ব্যাখ্যা">💡</button>'}
 var busy=false;
-function addBulbs(){if(busy)return;busy=true;try{
+function add(){if(busy)return;busy=true;try{
  Array.prototype.forEach.call(P.querySelectorAll('.ans-hl-badge'),function(b){
-  if(b.dataset.bulb)return;b.dataset.bulb='1';var n=(b.textContent||'').trim();if(!expl(n))return;
-  var x=document.createElement('button');x.type='button';x.className='im-bulb';x.textContent='💡';x.setAttribute('aria-label','Explanation for question '+n);x.dataset.q=n;b.after(x)})
+  var n=(b.textContent||'').trim(),nx=b.nextElementSibling;
+  if(nx&&nx.classList.contains('explain-bulb'))return;if(!D(n))return;b.insertAdjacentHTML('afterend',bulb(n))});
+ Array.prototype.forEach.call(P.querySelectorAll('.ng-notes'),function(el){
+  if(el.querySelector('.explain-bulb'))return;
+  el.innerHTML=el.innerHTML.replace(/Question (\d+): NOT GIVEN/g,function(m,n){return D(n)?m+' '+bulb(n):m})});
 }finally{busy=false}}
-new MutationObserver(function(){addBulbs()}).observe(P,{childList:true,subtree:true});
-P.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.im-bulb');if(!b)return;e.preventDefault();e.stopPropagation();
- var o=document.createElement('div');o.className='im-xp';o.innerHTML='<div><b>💡 Question '+esc(b.dataset.q)+' — Explanation</b>'+esc(expl(b.dataset.q)).replace(/\n/g,'<br>')+'<br><button type="button">Close</button></div>';
- o.onclick=function(ev){if(ev.target===o||ev.target.tagName==='BUTTON')o.remove()};document.body.appendChild(o)},true);
+new MutationObserver(add).observe(P,{childList:true,subtree:true});
+var pop=null,anchor=null;
+function close(){if(pop){pop.remove();pop=null;anchor=null}}
+function place(){if(!pop||!anchor)return;var r=anchor.getBoundingClientRect(),pw=pop.offsetWidth||300,ph=pop.offsetHeight||120,l=r.left,t=r.bottom+4;
+ if(t+ph>innerHeight-8&&r.top>ph+8)t=r.top-ph-4;if(l+pw>innerWidth-8)l=innerWidth-pw-8;if(l<8)l=8;if(r.bottom<0)t=8;if(r.top>innerHeight)t=innerHeight-ph-8;pop.style.left=l+'px';pop.style.top=t+'px'}
+function open(btn){close();var d=D(btn.getAttribute('data-q'))||{};pop=document.createElement('div');pop.className='ex-pop';
+ pop.innerHTML='<div class="ex-pop-head"><h3>💡 Question Explanation</h3><button type="button" class="ex-pop-x">×</button></div><div class="ex-pop-body">'+
+ '<div class="ex-row ans"><div class="lab">✓ Ans:</div><div class="txt">'+esc(d.ans||'—')+'</div></div>'+
+ '<div class="ex-row q"><div class="lab">❓ প্রশ্ন:</div><div class="txt">'+esc(d.question)+'</div></div>'+
+ '<div class="ex-row exp"><div class="lab">📘 ব্যাখ্যা:</div><div class="txt">'+esc(d.explanation)+'</div></div>'+
+ '<div class="ex-row tip"><div class="lab">💡 Tip:</div><div class="txt">'+esc(d.tip)+'</div></div></div>';
+ document.body.appendChild(pop);anchor=btn;pop.querySelector('.ex-pop-x').onclick=function(e){e.stopPropagation();close()};pop.addEventListener('click',function(e){e.stopPropagation()});place()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.explain-bulb');if(b){e.preventDefault();e.stopPropagation();if(pop&&anchor===b){close();return}open(b)}},true);
+document.addEventListener('scroll',place,true);addEventListener('resize',place);
 })();

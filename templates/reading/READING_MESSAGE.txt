@@ -6,18 +6,18 @@ I am attaching: (1) READING_TEMPLATE.html — a complete, working IELTS Reading 
 
 YOUR JOB: produce ONE new HTML file for the PDF's test, by copying READING_TEMPLATE.html EXACTLY and changing ONLY the data block described below. Do not redesign anything. The page must look and behave exactly like the template (start screen with name + Exam/Practice mode, highlighting, answering, submit, result, Detailed Report with evidence highlights + number badges).
 
-WHAT YOU MAY CHANGE (only these 4 places):
+WHAT YOU MAY CHANGE (only these 5 places; the template is one self-contained file, keep it that way):
 1. <title>…</title> → "IELTS REP Test NN: <Passage Title>"  (NN = the test number I give you).
 2. The block starting at `const TESTS = [` … ending at `];` (just before `let current`). Replace the whole sample content with the real test. Keep the "/* … */" banner above it.
 3. The line near the end: chooseTestTime("template-sample"); → chooseTestTime("<your test id>");  The id must be IDENTICAL to "id" inside TESTS.
-4. Nothing else. Never touch CSS, other JS, or the <script src="theme.js?v=15"> line.
+4. The block `window.EXPLAIN_DATA = {...}` (see 💡 rules below).
+5. Nothing else. Never touch CSS, other JS, or the big shared <script> that follows EXPLAIN_DATA.
 
 DATA RULES (inside TESTS[0]):
 - "id": lowercase-kebab-case, unique, e.g. "pdf-the-honey-bee". "source":"Recent Exam Test". "title": passage title exactly as in the PDF. "durationMinutes":60.
 - "passage": array of strings, ONE string per paragraph, in PDF order, keeping the paragraph letter at the start ("A Honey bees …") if the PDF has letters. Copy the text word-for-word. Do not shorten, fix or paraphrase. Keep curly quotes/dashes as in the PDF. No HTML.
 - "questions": ALL questions, numbers contiguous (e.g. 1–13 or 14–26, same numbers as the PDF). Every question needs: number, text (never empty), options ([] if none), type, answer, ngNote (true only for NOT GIVEN), evidence (string or null).
 - "evidence": ONE exact sentence/phrase copied CHARACTER-FOR-CHARACTER from the passage that proves the answer (the app searches the passage for this text to highlight it, so a wrong character = no highlight). null only for NOT GIVEN. Never put two sentences from different paragraphs.
-- "explanation" (OPTIONAL per question): plain-text explanation of why the answer is right. If present, a 💡 button appears beside the evidence number in the Detailed Report. Write explanations ONLY if the PDF contains them (copy them); otherwise leave the field out. Do not invent explanations.
 - "groups": one entry per block of questions in the PDF: start, end, title ("Questions 1–5"), questionType, instructionSource:"source-pdf" (always), instruction (the PDF's instruction text, line breaks as \n, word-for-word), plus extra fields per type below. Group ranges must exactly cover the questions, no gaps.
 - Answers: text answers lower/upper case as in PDF; if the PDF lists alternatives add "acceptedAnswers":["a","b"] to that question.
 
@@ -39,12 +39,19 @@ QUESTION TYPES — use exactly the shapes in the template (see the sample questi
 15. Flow-chart Completion → "flow_chart_completion" + group "summaryText" (title line, then numbered steps with {{NN}}); question type "completion".
 Mixed types in one test are normal (e.g. 1–5 TFNG, 6–9 matching, 10–13 summary). Use the type that matches each PDF block.
 
+💡 EXPLANATIONS (window.EXPLAIN_DATA):
+- After the test is submitted, the Detailed Report shows a 💡 button beside each evidence number in the passage; tapping it opens a small popup with 4 rows: ✓ Ans, ❓ প্রশ্ন, 📘 ব্যাখ্যা, 💡 Tip.
+- EXPLAIN_DATA is an object keyed by question number (as a string): {"1":{"ans":"TRUE","question":"<the question in Bengali>","explanation":"<why the answer is right, in simple Bengali, quoting the key English phrase from the passage>","tip":"<a short paraphrase / exam tip in Bengali>"}, "2":{…}, …}.
+- For NOT GIVEN questions the same entry is used (a 💡 appears in the "Not Given" note under the passage).
+- Use the explanations written in the PDF (translate/format into these 4 fields). If the PDF has NO explanations, do NOT invent them: delete the whole EXPLAIN_DATA <script> block (the test works fine without it) and tell me.
+- Keep each text short (1–3 sentences), plain text, no HTML, escape " as \".
+
 SELF-CHECK BEFORE ANSWERING (do all, silently fix problems):
  a. Every "evidence" string appears verbatim in "passage" (search it).
  b. Question numbers contiguous, no duplicates; every group range matches its questions; counts equal the PDF.
  c. Every answer equals the PDF's answer key.
  d. The JS is valid (balanced brackets/quotes; escape " inside strings as \" ; use \n for line breaks).
  e. id in TESTS == id in chooseTestTime("…").
- f. Only the 3 allowed places differ from the template.
+ f. Only the allowed places differ from the template.
 
 OUTPUT: the complete HTML file (all of it, not a diff), as a downloadable file named test-NN.html. If the PDF has something the template cannot represent (e.g. a diagram/map label question, or an unclear answer), STOP and tell me exactly what is missing instead of guessing.

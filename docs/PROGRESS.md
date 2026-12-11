@@ -129,3 +129,4 @@ G. "Recent Exam Writing" (~100 questions from user's Google Drive PDF "Writing P
 - Result: AI marks W1/W2/Speaking (retry, saved in LS `im_mock_pend_<uid>` so "Get my result" can resume), certificate card, hist entry mod 'Mock' (synced → admin sees), email via EmailJS (config `IMCfg.emailjs`).
 - One attempt: Firestore `users/{uid}/mocklock/{n}` (rules added; MUST re-publish firestore.rules). Admin → Content → Mock Tests: Prime/Hide per mock, unlock by user email, EmailJS keys.
 - TODO: certificate photo design from owner; Listening 2–10; audio upload by owner to www/audio.
+- Mock listening template rule: audio controls hidden, autoplay, pause blocked (applies to all test-NN.html).

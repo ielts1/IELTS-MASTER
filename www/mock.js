@@ -129,11 +129,17 @@ function phLis(){modOff='lis';frame(S.cfg.lis+'?a='+encodeURIComponent(S.cfg.aud
 /* Reading */
 function phRd(){modOff='rd';
  var f=frame('reading/'+S.cfg.read+'?mock=1','autoplay');
- f.onload=function(){try{
-  var w=f.contentWindow,d=f.contentDocument;
-  var st=d.createElement('style');st.textContent='#backBtn,#topHome,#navHome,#resultLibrary,.dash-sidebar,#timeModal{display:none!important}';d.head.appendChild(st);
-  w.eval("try{localStorage.removeItem('ielts_answers_'+TESTS[0].id);localStorage.removeItem('ielts_marks_'+TESTS[0].id)}catch(e){};startTest(TESTS[0].id,60);");
- }catch(e){A.toast('Reading could not start: '+e.message)}}}
+ f.onload=function(){
+  var tries=0,started=false;
+  var iv=setInterval(function(){tries++;
+   try{var w=f.contentWindow,d=f.contentDocument;
+    if(!started&&w.startTest&&w.eval('typeof TESTS!=="undefined"&&TESTS.length>0')){
+     var st=d.createElement('style');st.textContent='#backBtn,#topHome,#navHome,#resultLibrary,.dash-sidebar,#timeModal{display:none!important}';d.head.appendChild(st);
+     w.eval("try{localStorage.removeItem('ielts_answers_'+TESTS[0].id);localStorage.removeItem('ielts_marks_'+TESTS[0].id)}catch(e){};startTest(TESTS[0].id,60);");started=true}
+    if(started){d.body.classList.add('im-started');var o=d.getElementById('imStart');if(o)o.remove();if(tries>6)clearInterval(iv)}
+   }catch(e){}
+   if(tries>40){clearInterval(iv);if(!started)A.toast('Reading could not start. Please reload the app.')}
+  },250)}}
 
 /* Writing */
 function phWr(){modOff='wr';

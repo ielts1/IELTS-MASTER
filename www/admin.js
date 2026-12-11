@@ -238,7 +238,7 @@ function rContent(b){
   $('#cadd',cb).onclick=function(){if(!guard())return;H.dlg('<b>নতুন '+c[1]+'</b>'+c[2].map(function(f,i){return (f==='q'||f==='e'||f==='m')?'<textarea class="adta" data-f="'+f+'" placeholder="'+c[3][i]+'"></textarea>':'<input class="ki" data-f="'+f+'" placeholder="'+c[3][i]+'">'}).join(''),function(o){var x={};$$('[data-f]',o).forEach(function(e){x[e.dataset.f]=e.value.trim()});if(!x[c[2][0]]||!(x[c[2][3]]||x[c[2][2]])){H.toast('সব ঘর পূরণ করুন');return false}add.unshift(x);save()},'যোগ করুন')}
  }).catch(function(e){cb.innerHTML='<div class="cd note">লোড হয়নি: '+esc((e&&e.code)||e)+'</div>'})}
 function cTests(cb){
- var F=(window.FULL_TESTS||[]).map(function(t){return {f:'full-test-'+('0'+t.n).slice(-2)+'.html',t:'Full Test '+t.n}}),Sg=(window.SINGLE_TESTS||[]).map(function(t){return {f:'test-'+('0'+t.n).slice(-2)+'.html',t:'Single Test '+t.n+' — '+(t.t||'')}});
+ var F=(window.FULL_TESTS||[]).map(function(t){return {f:'full-test-'+String(t.n).padStart(2,'0')+'.html',t:'Full Test '+t.n}}),Sg=(window.SINGLE_TESTS||[]).map(function(t){return {f:'test-'+String(t.n).padStart(2,'0')+'.html',t:'Single Test '+t.n+' — '+(t.t||'')}});
  var hid=(CFG.hidden||[]).slice(),po=(CFG.primeOnly||[]).slice(),all=F.concat(Sg),timer=null;
  function has(a,k){return a.indexOf(k)>=0}
  function put(a,k,on){var i=a.indexOf(k);if(on&&i<0)a.push(k);if(!on&&i>=0)a.splice(i,1)}

@@ -1,0 +1,50 @@
+=== HOW TO USE (for the human) ===
+Attach 3 things in a NEW chat: (1) this message, (2) READING_TEMPLATE.html, (3) the PDF of the reading test. Then send. The AI must return ONE finished test file.
+
+=== MESSAGE FOR THE AI (copy from here) ===
+I am attaching: (1) READING_TEMPLATE.html — a complete, working IELTS Reading test page, (2) a PDF of one IELTS Reading passage with its questions (and answers), and this message.
+
+YOUR JOB: produce ONE new HTML file for the PDF's test, by copying READING_TEMPLATE.html EXACTLY and changing ONLY the data block described below. Do not redesign anything. The page must look and behave exactly like the template (start screen with name + Exam/Practice mode, highlighting, answering, submit, result, Detailed Report with evidence highlights + number badges).
+
+WHAT YOU MAY CHANGE (only these 4 places):
+1. <title>…</title> → "IELTS REP Test NN: <Passage Title>"  (NN = the test number I give you).
+2. The block starting at `const TESTS = [` … ending at `];` (just before `let current`). Replace the whole sample content with the real test. Keep the "/* … */" banner above it.
+3. The line near the end: chooseTestTime("template-sample"); → chooseTestTime("<your test id>");  The id must be IDENTICAL to "id" inside TESTS.
+4. Nothing else. Never touch CSS, other JS, or the <script src="theme.js?v=15"> line.
+
+DATA RULES (inside TESTS[0]):
+- "id": lowercase-kebab-case, unique, e.g. "pdf-the-honey-bee". "source":"Recent Exam Test". "title": passage title exactly as in the PDF. "durationMinutes":60.
+- "passage": array of strings, ONE string per paragraph, in PDF order, keeping the paragraph letter at the start ("A Honey bees …") if the PDF has letters. Copy the text word-for-word. Do not shorten, fix or paraphrase. Keep curly quotes/dashes as in the PDF. No HTML.
+- "questions": ALL questions, numbers contiguous (e.g. 1–13 or 14–26, same numbers as the PDF). Every question needs: number, text (never empty), options ([] if none), type, answer, ngNote (true only for NOT GIVEN), evidence (string or null).
+- "evidence": ONE exact sentence/phrase copied CHARACTER-FOR-CHARACTER from the passage that proves the answer (the app searches the passage for this text to highlight it, so a wrong character = no highlight). null only for NOT GIVEN. Never put two sentences from different paragraphs.
+- "explanation" (OPTIONAL per question): plain-text explanation of why the answer is right. If present, a 💡 button appears beside the evidence number in the Detailed Report. Write explanations ONLY if the PDF contains them (copy them); otherwise leave the field out. Do not invent explanations.
+- "groups": one entry per block of questions in the PDF: start, end, title ("Questions 1–5"), questionType, instructionSource:"source-pdf" (always), instruction (the PDF's instruction text, line breaks as \n, word-for-word), plus extra fields per type below. Group ranges must exactly cover the questions, no gaps.
+- Answers: text answers lower/upper case as in PDF; if the PDF lists alternatives add "acceptedAnswers":["a","b"] to that question.
+
+QUESTION TYPES — use exactly the shapes in the template (see the sample question of each type):
+ 1. True/False/Not Given → group questionType "true_false_not_given"; question type "tfng"; options [{letter:"TRUE",text:"TRUE"},{letter:"FALSE",text:"FALSE"},{letter:"NOT GIVEN",text:"NOT GIVEN"}]; answer is "TRUE"/"FALSE"/"NOT GIVEN".
+ 2. Yes/No/Not Given → "yes_no_not_given"; question type "yesno"; options YES/NO/NOT GIVEN same style.
+ 3. Matching Information (which paragraph) → "matching_information"; type "matching_paragraphs"; options = paragraph letters [{letter:"A",text:"A"},…]; answer "C".
+ 4. Matching Headings → "matching_headings"; type "matching_headings"; options = [["i","heading"],["ii","heading"],…] (SAME list in every question of the group); text e.g. "Paragraph B →"; answer "iii".
+ 5. Matching Features (people/places/theories) → "matching_features"; type "matching_features"; group "options":[{letter,text}…] AND the same options in each question; answer is the letter.
+ 6. Matching Sentence Endings → "matching_sentence_endings"; type "matching_sentence_endings"; options = endings [{letter,text}…] same in each question; text is the sentence beginning.
+ 7. Multiple Choice (one answer) → "multiple_choice"; type "mcq"; options [{letter,text}…]; answer the letter.
+ 8. Multiple Choice choose TWO → group "multiple_choice" with "correctAnswers":["B","C"]; TWO questions (consecutive numbers), type "mcq", SAME options and SAME text; answer of the first = first letter, second = second letter (alphabetical).
+ 9. Sentence Completion → "sentence_completion"; type "completion"; text contains the gap as ".................." ; answer = the word(s).
+10. Short Answer → "short_answer"; type "completion"; text is the question ending with "NN. ____________".
+11. Summary Completion (write words from passage) → "summary_completion" + group "summaryText" with {{NN}} gaps and "renderMode":"numbered_tokens"; question type "completion".
+12. Summary Completion with a word bank (choose letters) → "summary_completion" WITHOUT summaryText; each question: type "matching_options", text = the sentence with "NN. __________", options = the word bank [{letter,text}…] (same list in each question); answer = letter.
+13. Note Completion → "note_completion" + group "summaryTitle","summaryTitleStyle":"center-bold","summaryText" (use \n for lines, "• " bullets, {{NN}} for gaps),"summaryBoldPhrases":[headings to bold]; question type "completion".
+14. Table Completion → "table_completion" + group "tableData":{headers:[…],rows:[[cell,cell…]…]}; a gap cell is {q:NN,prefix:"text before ",suffix:" text after"}; plain cells are strings; question type "table_completion".
+15. Flow-chart Completion → "flow_chart_completion" + group "summaryText" (title line, then numbered steps with {{NN}}); question type "completion".
+Mixed types in one test are normal (e.g. 1–5 TFNG, 6–9 matching, 10–13 summary). Use the type that matches each PDF block.
+
+SELF-CHECK BEFORE ANSWERING (do all, silently fix problems):
+ a. Every "evidence" string appears verbatim in "passage" (search it).
+ b. Question numbers contiguous, no duplicates; every group range matches its questions; counts equal the PDF.
+ c. Every answer equals the PDF's answer key.
+ d. The JS is valid (balanced brackets/quotes; escape " inside strings as \" ; use \n for line breaks).
+ e. id in TESTS == id in chooseTestTime("…").
+ f. Only the 3 allowed places differ from the template.
+
+OUTPUT: the complete HTML file (all of it, not a diff), as a downloadable file named test-NN.html. If the PDF has something the template cannot represent (e.g. a diagram/map label question, or an unclear answer), STOP and tell me exactly what is missing instead of guessing.

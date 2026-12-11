@@ -141,3 +141,22 @@ if(rv){new MutationObserver(function(){if(!rv.classList.contains('hidden'))setTi
  new MutationObserver(function(){if(!rv.classList.contains('hidden')&&!building)setTimeout(buildResult,60)}).observe($('#review')||rv,{childList:true})}
 build();
 })();
+
+/* ---------- 💡 explanation bulb (shows only when a question has an "explanation" in TESTS data) ---------- */
+(function(){
+'use strict';
+var P=document.getElementById('passage');if(!P)return;
+function expl(n){try{var t=(0,eval)('current');var q=t.questions.filter(function(x){return x.number===+n})[0];return q&&q.explanation?String(q.explanation):''}catch(e){return ''}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var st=document.createElement('style');st.textContent='.im-bulb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin:0 3px 0 0;padding:0;border:0;border-radius:50%;background:#fef3c7;font-size:13px;line-height:1;vertical-align:middle;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.2)}.im-xp{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}.im-xp>div{background:#fff;color:#111827;width:100%;max-width:560px;max-height:75vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 20px 28px;box-shadow:0 -10px 40px rgba(0,0,0,.25);font-size:15px;line-height:1.65}.im-xp b{display:block;font-size:16px;margin-bottom:8px}.im-xp button{margin-top:14px;padding:10px 20px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:700}';document.head.appendChild(st);
+var busy=false;
+function addBulbs(){if(busy)return;busy=true;try{
+ Array.prototype.forEach.call(P.querySelectorAll('.ans-hl-badge'),function(b){
+  if(b.dataset.bulb)return;b.dataset.bulb='1';var n=(b.textContent||'').trim();if(!expl(n))return;
+  var x=document.createElement('button');x.type='button';x.className='im-bulb';x.textContent='💡';x.setAttribute('aria-label','Explanation for question '+n);x.dataset.q=n;b.after(x)})
+}finally{busy=false}}
+new MutationObserver(function(){addBulbs()}).observe(P,{childList:true,subtree:true});
+P.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.im-bulb');if(!b)return;e.preventDefault();e.stopPropagation();
+ var o=document.createElement('div');o.className='im-xp';o.innerHTML='<div><b>💡 Question '+esc(b.dataset.q)+' — Explanation</b>'+esc(expl(b.dataset.q)).replace(/\n/g,'<br>')+'<br><button type="button">Close</button></div>';
+ o.onclick=function(ev){if(ev.target===o||ev.target.tagName==='BUTTON')o.remove()};document.body.appendChild(o)},true);
+})();

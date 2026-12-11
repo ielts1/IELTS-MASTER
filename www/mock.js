@@ -76,17 +76,17 @@ M.list=function(s){
  var pend=getPend();
  Promise.all([M.locks(),M.buys()]).then(function(r){var locks=r[0],buys=r[1];
   var cards=window.MOCKS.filter(function(m){return !A.ghide('mock:'+m.n)}).map(function(m){
-   var done=H.filter(function(h){return h.mockN===m.n})[0],used=locks[m.n],lk=isPaid(m.n)&&!buys[m.n],ready=!!m.lis,isP=pend&&pend.n===m.n;
-   var st=done?'✅ Completed · Band '+bandTxt(done.band):isP?'⏳ Result is being prepared':used?'🔒 Already used (one attempt)':!ready?'🎧 Listening coming soon':'One attempt only';
-   var btn=isP?'Get my result':done?'View Report':used?'Locked':!ready?'Coming soon':lk?'Buy · ৳'+mprice(m.n):'Start';
+   var dn=H.filter(function(h){return h.mockN===m.n}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}),done=dn[0],used=locks[m.n],lk=isPaid(m.n)&&!buys[m.n],ready=!!m.lis,isP=pend&&pend.n===m.n&&!(done&&done.ts>=pend.ts);
+   var st=isP?'⏳ Result is being prepared':used?(done?'✅ Completed · Band '+bandTxt(done.band)+' · 🔒 locked':'🔒 Already used (one attempt)'):!ready?'🎧 Listening coming soon':(done?'Last result: Band '+bandTxt(done.band)+' · new attempt allowed':'One attempt only');
+   var btn=isP?'Get my result':used?(done?'View Report':'Locked'):!ready?'Coming soon':lk?'Buy · ৳'+mprice(m.n):(done?'Start new attempt':'Start');
    var col=['#2563EB','#0F766E','#B45309','#BE185D','#7C3AED','#0891B2','#DC2626','#4F46E5','#15803D','#C2410C'][m.n-1];
-   return '<div class="rcard" data-n="'+m.n+'" style="cursor:pointer"><div class="rimg" style="background:linear-gradient(135deg,'+col+',#0F172A);display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:34px;font-weight:900;letter-spacing:1px">MOCK '+('0'+m.n).slice(-2)+'</span><span class="rbd">'+(isPaid(m.n)?(buys[m.n]?'✓ PURCHASED':'৳'+mprice(m.n)):'FREE')+'</span></div><div class="rbody"><h3>Full Mock Test '+('0'+m.n).slice(-2)+'</h3><div class="rtm">🎧 Listening · 📖 Reading · ✍️ Writing · 🎤 Speaking<br>⏱ about 3 hours · '+esc(st)+'</div><button class="btn f'+((lk&&!done&&!used&&ready)?' pmb':'')+'" type="button"'+((!done&&!isP&&(used||!ready))?' disabled':'')+'>'+btn+'</button></div></div>'}).join('');
+   return '<div class="rcard" data-n="'+m.n+'" style="cursor:pointer"><div class="rimg" style="background:linear-gradient(135deg,'+col+',#0F172A);display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:34px;font-weight:900;letter-spacing:1px">MOCK '+('0'+m.n).slice(-2)+'</span><span class="rbd">'+(isPaid(m.n)?(buys[m.n]?'✓ PURCHASED':'৳'+mprice(m.n)):'FREE')+'</span></div><div class="rbody"><h3>Full Mock Test '+('0'+m.n).slice(-2)+'</h3><div class="rtm">🎧 Listening · 📖 Reading · ✍️ Writing · 🎤 Speaking<br>⏱ about 3 hours · '+esc(st)+'</div><button class="btn f'+((lk&&!used&&ready)?' pmb':'')+'" type="button"'+((!isP&&!done&&used||!isP&&!ready)?' disabled':'')+'>'+btn+'</button></div></div>'}).join('');
   s.innerHTML='<div class="in wide">'+A.head('Full Mock Tests','10 tests · exam conditions · AI result certificate')+'<div class="cd" style="font-size:13.5px;line-height:1.6">Each mock test has <b>Listening 32 min → Reading 60 min → Writing 60 min → 15 min break → Speaking</b>. Results appear only at the end, as a certificate. <b>Every mock test can be taken only once.</b></div><div class="rgrid">'+cards+'</div></div>';
   A.wireBack(s);
   A.$$('.rcard',s).forEach(function(c){c.onclick=function(){
-   var n=+c.dataset.n,m=window.MOCKS[n-1],done=H.filter(function(h){return h.mockN===n})[0];
-   if(pend&&pend.n===n){M.resume();return}
-   if(done){M.report(done);return}
+   var n=+c.dataset.n,m=window.MOCKS[n-1],done=H.filter(function(h){return h.mockN===n}).sort(function(a,b){return (b.ts||0)-(a.ts||0)})[0];
+   if(pend&&pend.n===n&&!(done&&done.ts>=pend.ts)){M.resume();return}
+   if(done&&locks[n]){M.report(done);return}
    if(locks[n]){A.toast('This mock test is already used. Ask the admin to unlock it.');return}
    if(!m.lis){A.toast('Listening for this mock test will be added soon');return}
    if(isPaid(n)&&!buys[n]){window.IMExtras&&IMExtras.buyMock(n,mprice(n));return}

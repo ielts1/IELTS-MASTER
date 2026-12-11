@@ -100,7 +100,7 @@ const banner=`/* ======================= IELTS MASTER READING TEMPLATE =========
  ============================================================================= */\n`;
 out=out.slice(0,i)+banner+'const TESTS = '+JSON.stringify(T,null,1).replace(/\n\s+/g,' ').replace(/\{ "id"/,'{\n "id"')+';\n'+out.slice(j);
 out=out.replace(/chooseTestTime\("[^"]*"\);/,'chooseTestTime("template-sample");');
-out=out.replace('theme.js?v=14','theme.js?v=15').replace(/<title>[^<]*<\/title>/,'<title>IELTS REP Test XX: TITLE HERE</title>');
+out=out.replace('theme.js?v=14','theme.js?v=16').replace(/<title>[^<]*<\/title>/,'<title>IELTS REP Test XX: TITLE HERE</title>');
 const EX={
  "1":{ans:"TRUE",question:"একটি কলোনিতে কি হাজার হাজার মৌমাছি থাকতে পারে?",explanation:"প্যাসেজের প্রথম অনুচ্ছেদে বলা হয়েছে a colony may contain as many as fifty thousand individuals — অর্থাৎ পঞ্চাশ হাজার পর্যন্ত। তাই বক্তব্যটি টেক্সটের সাথে মেলে।",tip:"tens of thousands = fifty thousand-এর paraphrase।"},
  "2":{ans:"FALSE",question:"শ্রমিক মৌমাছি কি প্রাপ্তবয়স্ক হওয়ামাত্র খাবার সংগ্রহ শুরু করে?",explanation:"প্রথম তিন সপ্তাহ তারা হাইভের ভেতরে কাজ করে। Only after this period বলে বোঝানো হয়েছে খাবার সংগ্রহ শুরু হয় তার পরে। তাই বক্তব্যটি ভুল।",tip:"as soon as / only after — সময়ের শব্দ দেখলে সাবধান।"},
@@ -108,6 +108,6 @@ const EX={
 };
 const exScript='<script>\n/* Optional 💡 explanations: key = question number. Fields: ans, question, explanation (Bengali), tip. Delete this whole block if there are none. */\nwindow.EXPLAIN_DATA='+JSON.stringify(EX,null,1)+';\n</script>\n';
 const theme=fs.readFileSync(path.join(root,'www/reading/theme.js'),'utf8').replace(/<\/script>/g,'<\\/script>');
-out=out.replace('<script src="theme.js?v=15"></script>',()=>exScript+'<script>/* shared reading UI (start screen, bulbs). Do not edit. */\n'+theme+'\n</script>');
+out=out.replace('<script src="theme.js?v=16"></script>',()=>exScript+'<script>/* shared reading UI (start screen, bulbs). Do not edit. */\n'+theme+'\n</script>');
 fs.writeFileSync(path.join(root,'templates/reading/READING_TEMPLATE.html'),out);
 console.log('ok',out.length,Q.length);

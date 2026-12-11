@@ -174,3 +174,29 @@ function open(btn){close();var d=D(btn.getAttribute('data-q'))||{};pop=document.
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.explain-bulb');if(b){e.preventDefault();e.stopPropagation();if(pop&&anchor===b){close();return}open(b)}},true);
 document.addEventListener('scroll',place,true);addEventListener('resize',place);
 })();
+
+/* ---------- review: question palette turns green (correct) / red (wrong) + new explanation popup look ---------- */
+(function(){
+'use strict';
+var st=document.createElement('style');st.textContent=
+'.im-pal-in button.rv-ok{background:#16a34a!important;border-color:#15803d!important;color:#fff!important}'+
+'.im-pal-in button.rv-bad{background:#dc2626!important;border-color:#b91c1c!important;color:#fff!important}'+
+/* popup redesign (same size & content) */
+'.ex-pop{border-radius:14px!important;box-shadow:0 10px 30px rgba(30,27,75,.28),0 0 0 1px rgba(99,102,241,.18)!important;background:#fff!important}'+
+'.ex-pop-head{background:linear-gradient(135deg,#4f46e5,#7c3aed)!important;padding:5px 10px!important}'+
+'.ex-pop-head h3{letter-spacing:.2px}'+
+'.ex-pop-x{background:rgba(255,255,255,.22)!important;border-radius:50%!important;width:16px;height:16px;display:inline-flex!important;align-items:center;justify-content:center;font-size:12px!important}'+
+'.ex-pop-body{background:#faf9ff;padding:6px 8px 7px!important}'+
+'.ex-row{background:#fff!important;border:none!important;border-left:3px solid #c7d2fe!important;border-radius:3px 8px 8px 3px!important;padding:3px 7px!important;margin-bottom:4px!important;box-shadow:0 1px 2px rgba(15,23,42,.06)}'+
+'.ex-row.ans{border-left-color:#10b981!important}.ex-row.q{border-left-color:#3b82f6!important}.ex-row.exp{border-left-color:#8b5cf6!important}.ex-row.tip{border-left-color:#f59e0b!important}'+
+'.ex-row .lab{display:inline-block!important;padding:0 5px;border-radius:8px;margin-right:5px!important;font-size:9px}'+
+'.ex-row.ans .lab{background:#d1fae5}.ex-row.q .lab{background:#dbeafe}.ex-row.exp .lab{background:#ede9fe}.ex-row.tip .lab{background:#fef3c7}';
+document.head.appendChild(st);
+function paint(){
+ var pal=document.getElementById('imPal');if(!pal)return;
+ var rv=document.body.classList.contains('reviewing')&&window.reviewData&&window.reviewData.items;
+ Array.prototype.forEach.call(pal.querySelectorAll('.im-pal-in button'),function(b){
+  var it=rv?window.reviewData.items[b.getAttribute('data-n')]:null;
+  b.classList.toggle('rv-ok',!!(it&&it.ok));b.classList.toggle('rv-bad',!!(it&&!it.ok))})}
+setInterval(paint,400);
+})();

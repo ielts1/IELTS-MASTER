@@ -60,8 +60,9 @@ window.addEventListener('imauth',function(){
   ready=true;pushHist();window.dispatchEvent(new Event('imsynced'));loadCfg()
  }).catch(function(e){console.log('SYNCERR',e&&e.code||e)})
 });
+try{window.IMCfg=Object.assign(JSON.parse(localStorage.getItem('im_cfg_cache')||'{}'),window.IMCfg||{})}catch(e){}
 function loadCfg(){
- db.collection('config').doc('app').get().then(function(d){window.IMCfg=Object.assign(window.IMCfg||{},d.exists?d.data():{});return db.collection('config').doc('admins').get()}).then(function(d){window.IMCfg=window.IMCfg||{};window.IMCfg.admins=((d.exists&&d.data().list)||[]).map(function(x){return String(x).toLowerCase()});window.dispatchEvent(new Event('imcfg'))}).catch(function(){window.dispatchEvent(new Event('imcfg'))});
+ db.collection('config').doc('app').get().then(function(d){window.IMCfg=Object.assign(window.IMCfg||{},d.exists?d.data():{});return db.collection('config').doc('admins').get()}).then(function(d){window.IMCfg=window.IMCfg||{};window.IMCfg.admins=((d.exists&&d.data().list)||[]).map(function(x){return String(x).toLowerCase()});try{localStorage.setItem('im_cfg_cache',JSON.stringify(window.IMCfg))}catch(e){}window.dispatchEvent(new Event('imcfg'))}).catch(function(){window.dispatchEvent(new Event('imcfg'))});
  ud_inbox();['w1','w2','vocab'].forEach(function(k){db.collection('content').doc(k).get().then(function(d){window.IMContent=window.IMContent||{};if(d.exists)window.IMContent[k]=d.data()}).catch(function(){})})}
 function ud_inbox(){db.collection('users').doc(uid).collection('inbox').get().then(function(q){var m=q.docs.map(function(d){var x=d.data();x.id=d.id;return x}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});window.IMInbox=m;window.dispatchEvent(new Event('iminbox'))}).catch(function(){})}
 window.IMSync.inbox=ud_inbox;

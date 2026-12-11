@@ -95,7 +95,7 @@ const T=[{id:'template-sample',source:'TEMPLATE',title:'Sample: The Honey Bee (a
 let out=src;
 const i=out.indexOf('const TESTS'),j=out.indexOf('let current',i);
 const banner=`/* ======================= IELTS MASTER READING TEMPLATE =======================
- Only THIS block (const TESTS = [...]) changes between tests. Everything else in the file is the engine and MUST NOT be edited.
+ Only THIS block (the TESTS data) changes between tests. Everything else in the file is the engine and MUST NOT be edited.
  See READING_MESSAGE.txt for the full rules. The separate block window.EXPLAIN_DATA (just before the theme script) holds the optional 💡 explanations.
  ============================================================================= */\n`;
 out=out.slice(0,i)+banner+'const TESTS = '+JSON.stringify(T,null,1).replace(/\n\s+/g,' ').replace(/\{ "id"/,'{\n "id"')+';\n'+out.slice(j);

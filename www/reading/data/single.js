@@ -91,4 +91,5 @@ window.SINGLE_TESTS = [
   { n: 89, t: "The Whale Goes to Court", d: "27 Aug 2026", free: true },
   { n: 90, t: "Violins and Very Cold Weather", d: "29 Aug 2026", free: true },
   { n: 91, t: "What Lucy Taught Us", d: "3 Sep 2026", free: true },
+  { n: 92, t: "The Impact of the Potato", d: "8 Sep 2026", free: true },
 ];

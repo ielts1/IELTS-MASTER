@@ -321,7 +321,7 @@ button, input { font-family: inherit; }
 .markable{user-select:text;-webkit-user-select:text}
 
 @media(max-width:520px){.results-page{padding:18px 12px 32px}.report-summary{grid-template-columns:118px 1fr;gap:12px}.band-circle{width:112px;height:112px;border-width:7px;font-size:29px}.results-title{font-size:21px}.results-sub{font-size:13px}.stat-card{padding:13px 10px}.stat-card .val{font-size:21px}.stat-card .lbl{font-size:12px}.review-tab{padding:11px 10px;font-size:12px}}
-.audio-load-row label{display:none!important}.audio-load-row{justify-content:center}
+.audio-load-row label{display:none!important}.audio-row{display:none!important}#audioStatus{font-weight:700}#mkStartAudio{display:none;margin:6px auto;background:#2563EB;color:#fff;border:0;border-radius:12px;padding:10px 20px;font-size:15px;font-weight:700}.audio-load-row{justify-content:center}
 </style>
 </head>
 <body>
@@ -351,7 +351,7 @@ button, input { font-family: inherit; }
     </label>
     <span class="audio-status" id="audioStatus">Loading audio…</span>
   </div>
-  <audio id="audio" preload="metadata"></audio>
+  <button id="mkStartAudio" type="button">▶ Start audio</button><audio id="audio" preload="metadata"></audio>
 </div>
 
 <!-- TEST AREA -->
@@ -1020,9 +1020,15 @@ function onAudioReady() {
   const a = document.getElementById('audio');
   if (a.duration && !isNaN(a.duration)) {
     audioReady = true;
-    document.getElementById('audioStatus').textContent = 'Audio ready ✓';
-    document.getElementById('audioLoadRow').style.opacity = '0.6';
-    if(!window.__autoPlayed){window.__autoPlayed=1;try{a.play().then(()=>{document.getElementById('playBtn').textContent='⏸'}).catch(()=>{})}catch(e){}}
+    const st = document.getElementById('audioStatus');
+    st.textContent = '🔊 Audio is playing';
+    document.getElementById('audioLoadRow').style.opacity = '1';
+    if(!window.__autoPlayed){window.__autoPlayed=1;
+      // audio cannot be paused or rewound in the mock test
+      a.addEventListener('pause',()=>{ if(!a.ended && !window.__subm){ a.play().catch(()=>{}); } });
+      a.addEventListener('ended',()=>{ st.textContent='Audio finished'; });
+      a.play().catch(()=>{ st.textContent='Tap to start the audio'; const b=document.getElementById('mkStartAudio'); b.style.display='block'; b.onclick=()=>{ a.play().then(()=>{b.style.display='none'; st.textContent='🔊 Audio is playing';}).catch(()=>{}); }; });
+    }
     document.getElementById('timeDisplay').textContent = `0:00 / ${fmt(a.duration)}`;
   }
 }
@@ -1266,6 +1272,7 @@ function submitTest() {
 
   results = { total, wrong, skip, byPart, detail };
   if (MOCK) {
+    window.__subm = true;
     try { document.getElementById('audio').pause(); } catch(e) {}
     document.body.innerHTML = '<div style="padding:40px 20px;text-align:center;font-family:system-ui;color:#334155">Saving your answers…</div>';
     try { parent.postMessage({ imaster:'mockmod', mod:'listening', total, wrong, skip, byPart, band:getBand(total), detail, elapsed:Math.floor((Date.now()-startTime)/1000) }, '*'); } catch(e) {}

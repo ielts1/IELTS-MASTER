@@ -167,8 +167,8 @@ em.pm{font-style:normal;background:#FEF3C7;color:#92400E;font-size:10.5px;font-w
 #gtop .gl img{width:40px;height:40px;border-radius:0;background:transparent;object-fit:contain}
 #gtop .gr{display:flex;align-items:center;gap:8px;margin-right:0}#gtop .ib{background:transparent!important;border:0!important;box-shadow:none!important;width:42px;height:42px;color:var(--tx,#0F172A)}#gtop .ib svg{width:26px;height:26px}
 #s-home .top .ib{display:none!important}
-.scr>.in{padding-top:84px!important}.wtop{top:72px!important}#s-speaking{padding-top:72px}
-@media(min-width:900px){#gtop .gl{display:none}#gtop{left:auto;right:26px;width:auto;padding:4px 8px;border-radius:16px}.scr>.in{padding-top:84px!important}}
+#s-home>.in,#s-learn>.in,#s-practice>.in,#s-progress>.in,#s-history>.in,#s-settings>.in{padding-top:84px!important}
+@media(min-width:900px){#gtop .gl{display:none}#gtop{left:auto;right:26px;width:auto;padding:4px 8px;border-radius:16px}}
 html.guest #gtop .gr{display:none}
 button,.chip,.cd,.mr,.opt,.tile{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}

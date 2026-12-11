@@ -34,7 +34,7 @@ function show(id,push,fn,tab,keep){
  cur={id:id,fn:fn||null,tab:ti};
  $$('.scr').forEach(function(s){s.hidden=s.id!=='s-'+id});
  $$('nav .tab').forEach(function(t,k){t.classList.toggle('on',k===ti)});
- $('nav').style.display=NOTAB.indexOf(id)>=0?'none':'';var gt=$('#gtop');if(gt)gt.style.display=NOTAB.indexOf(id)>=0?'none':'';
+ $('nav').style.display=NOTAB.indexOf(id)>=0?'none':'';var gt=$('#gtop');if(gt)gt.style.display=(NOTAB.indexOf(id)>=0||ORDER.indexOf(id)<0)?'none':'';
  var y=keep?window.scrollY:0;
  if(!keep)window.scrollTo(0,0);
  window.__blk=0;if(fn)fn();else render(id);

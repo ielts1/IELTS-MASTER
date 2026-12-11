@@ -102,6 +102,7 @@ function aiWizard(done){
 function rHome(){
  var s0=$('#s-home'),in0=$('.in',s0);var ob=$('.brand',s0);if(ob)ob.remove();
  var gb=$('#gbn',s0);if(window.IMGuest){if(!gb){gb=document.createElement('div');gb.id='gbn';gb.innerHTML='<b>Sign in first to use IELTS Master</b><span>You can look around everything. To take tests, practise Writing &amp; Speaking and save your results, please sign in or create a free account.</span><button class="btn" type="button">Sign in / Sign up</button>';in0.insertBefore(gb,in0.firstChild);$('button',gb).onclick=function(){IMAuth.login()}}}else if(gb)gb.remove();
+ var pb=$('#pfbn',s0);if(!window.IMGuest&&!(LS.get('profile',{})||{}).ts){if(!pb){pb=document.createElement('div');pb.id='pfbn';pb.className='cd';pb.style.cssText='cursor:pointer;border:1.5px solid #2563EB;background:linear-gradient(135deg,#EEF4FF,#fff)';pb.innerHTML='<div class="cont"><div class="ct"><b>👤 Complete your profile</b><span>Add your name, photo and details — tap here</span></div></div>';pb.onclick=function(){sub(editProfile,3)};in0.insertBefore(pb,in0.firstChild)}}else if(pb)pb.remove();
  var s=$('#s-home'),b=$$('.band .bx b',s),tg=LS.get('target',7);b[0].textContent=tg.toFixed(1);var o=avg();b[1].textContent=o?o.toFixed(1):'—';
  var h=$('.hint',s);if(h)h.style.display='none';
  var g=LS.get('goal',90),sm=$$('.two .sm',s),st=studyToday();$('b',sm[0]).textContent=hm(st)+' / '+hm(g);$('.pb i',sm[0]).style.width=Math.min(100,st/g*100)+'%';
@@ -725,7 +726,7 @@ function editProfile(){
  function f(id,lab,val,type,ph){return '<label class="pfl">'+lab+'<input class="ki" id="pf_'+id+'" type="'+(type||'text')+'" value="'+esc(val||'')+'" placeholder="'+(ph||'')+'"></label>'}
  function sel(id,lab,val,opts){return '<label class="pfl">'+lab+'<select class="ki" id="pf_'+id+'"><option value="">Select</option>'+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+o+'</option>'}).join('')+'</select></label>'}
  s.innerHTML='<div class="in">'+head('Edit Profile','')+
- '<div class="pfa"><div class="av" id="pfav" style="width:96px;height:96px;font-size:36px"></div><div class="pfb"><button type="button" class="btn" id="pfch">Change photo</button><button type="button" class="btn o" id="pfrm">Remove</button></div></div>'+
+ '<div class="pfa"><div style="position:relative;width:96px;height:96px"><div class="av" id="pfav" style="width:96px;height:96px;font-size:36px"></div><button type="button" id="pfcam" aria-label="Choose photo" style="position:absolute;right:-4px;bottom:-4px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#2563EB;color:#fff;font-size:16px;line-height:1;cursor:pointer;padding:0">📷</button></div><div class="pfb"><button type="button" class="btn" id="pfch">Change photo</button><button type="button" class="btn o" id="pfrm">Remove</button></div></div>'+
  '<div class="cd pfc">'+f('first','First name',fn,'text','First name')+f('last','Last name',ln,'text','Last name')+
  '<label class="pfl">Email<input class="ki" value="'+esc(em)+'" disabled></label>'+
  f('phone','Phone number',P.phone,'tel','+880 1XXXXXXXXX')+f('dob','Date of birth',P.dob,'date')+
@@ -740,6 +741,7 @@ function editProfile(){
  function av(){paintAv($('#pfav',s),(fn||LS.get('name','')||'S'))}av();
  window.__afterAv=function(){window.__afterAv=null;av()};
  $('#pfch',s).onclick=function(){window.__afterAv=function(){window.__afterAv=null;av()};pickAvatar()};
+ $('#pfcam',s).onclick=function(){$('#pfch',s).onclick()};
  $('#pfrm',s).onclick=function(){LS.set('avatar_ts',Date.now());LS.set('avatar','');if(window.IMSync&&IMSync.flush)IMSync.flush();av();toast('Photo removed')};
  $('#pfsave',s).onclick=function(){
   function v(i){return $('#pf_'+i,s).value.trim()}
@@ -747,7 +749,7 @@ function editProfile(){
   if(!o.first){toast('Please enter your first name');return}
   o.name=(o.first+' '+o.last).trim();
   LS.set('profile',o);LS.set('name',o.name);if(window.IMSync&&IMSync.flush)IMSync.flush();
-  toast('Profile saved');back();
+  toast('Profile saved');var pb=$('#pfbn');if(pb)pb.remove();back();
  };
 }
 function theme(){var t=LS.get('theme','auto'),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);$('#app').classList.toggle('dk',d);document.body.classList.toggle('dk',d);var m=$('meta[name=theme-color]');if(m)m.content=d?'#0B1220':'#2563EB'}

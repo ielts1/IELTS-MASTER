@@ -209,10 +209,19 @@ VER=str(int(time.time()))
 html=f'''<!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2563EB"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>IELTS Master</title>
+<title>IELTS Master – Free IELTS Practice, Mock Tests &amp; AI Feedback</title>
+<meta name="description" content="IELTS Master: free IELTS Reading, Listening, Writing and Speaking practice with full mock tests, band score estimates and AI feedback. Made for Bangladeshi IELTS learners.">
+<link rel="canonical" href="https://ieltsmaster.github.io/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:site_name" content="IELTS Master"><meta property="og:url" content="https://ieltsmaster.github.io/">
+<meta property="og:title" content="IELTS Master – Free IELTS Practice, Mock Tests &amp; AI Feedback">
+<meta property="og:description" content="Practice all four IELTS modules, take full mock tests and get AI feedback on your Writing and Speaking.">
+<meta property="og:image" content="https://ieltsmaster.github.io/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebApplication","name":"IELTS Master","url":"https://ieltsmaster.github.io/","applicationCategory":"EducationalApplication","operatingSystem":"Web, Android","description":"Free IELTS Reading, Listening, Writing and Speaking practice, full mock tests and AI feedback.","offers":{{"@type":"Offer","price":"0","priceCurrency":"BDT"}},"inLanguage":["en","bn"]}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>{css}{dark}{extra}</style></head>
-<body><div class="app" id="app">{secs}{nav}</div>
+<body><noscript><h1>IELTS Master</h1><p>Free IELTS practice for Reading, Listening, Writing and Speaking. Take full IELTS mock tests, check your band score and get AI feedback on your Writing and Speaking. Please enable JavaScript to use the app.</p></noscript><div class="app" id="app">{secs}{nav}</div>
 <div id="viewer" hidden><div class="vb"><button id="vback" type="button">‹ ফিরে যান</button><span id="vtitle"></span></div><iframe id="vf" title="test"></iframe></div>
 <script src="tts-bridge.js?v={VER}" onerror="this.remove()"></script><script src="reading/data/single.js?v={VER}"></script><script src="reading/data/full.js?v={VER}"></script><script src="listening/tests.js"></script><script src="auth.js?v={VER}"></script><script src="sync.js?v={VER}"></script><script src="app.js?v={VER}"></script><script src="admin.js?v={VER}"></script><script src="extras.js?v={VER}"></script></body></html>'''
 import sys;sys.path.insert(0,'tools');from tr_ui import translate

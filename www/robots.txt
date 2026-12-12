@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /reading/
+Disallow: /mock/
+Disallow: /data/
+Disallow: /audio/
+Disallow: /listening/
+Sitemap: https://ieltsmaster.github.io/sitemap.xml

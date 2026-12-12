@@ -54,16 +54,21 @@ window.IMNotice={show:showNotice,types:NT};
 
 /* ---- referral: invite friends, earn coins, buy mock tests ---- */
 var RPT=10,MCOIN=100;function syncCoin(){var C=window.IMCfg||{};RPT=+C.refReward>0?+C.refReward:10;MCOIN=+C.mockCoins>0?+C.mockCoins:100}
-try{var q=new URLSearchParams(location.search).get('ref');if(q&&/^[A-Za-z0-9]{10,40}$/.test(q)&&!g('im_ref_done')){s('im_ref_pending',q)}}catch(e){}
+try{var q=new URLSearchParams(location.search).get('ref');if(q&&/^[A-Za-z0-9]{10,40}$/.test(q)&&!g('im_ref_done')&&!g('im_ref_pending')){s('im_ref_pending',q)}}catch(e){}
 function myUid(){return window.IMSync&&IMSync.uid&&IMSync.uid()}
 function profDone(){try{var p=JSON.parse(g('im_profile')||'null');return !!(p&&(p.name||p.ts))}catch(e){return false}}
+var claiming=false;
+function isNewAcct(u){try{var t=Date.parse(u&&u.metadata&&u.metadata.creationTime);return !t||Date.now()-t<3*864e5}catch(e){return true}}
 function claimRef(code,manual){var me=myUid();if(!me||!code)return Promise.resolve('no');
  if(code===me){s('im_ref_pending','');return Promise.resolve('self')}
- var u=IMAuth.user();var nm='';try{nm=JSON.parse(g('im_name')||'""')}catch(e){}
+ var u=IMAuth.user();if(!isNewAcct(u)){s('im_ref_pending','');return Promise.resolve('old')}
+ var nm='';try{nm=JSON.parse(g('im_name')||'""')}catch(e){}
+ if(claiming)return Promise.resolve('busy');claiming=true;
  return db().collection('referrals').doc(me).get().then(function(d){if(d.exists){s('im_ref_done','1');s('im_ref_pending','');return 'already'}
-  return db().collection('referrals').doc(me).set({newUid:me,referrerUid:code,newName:nm||(u&&u.displayName)||'',newEmail:(u&&u.email)||'',coins:(syncCoin(),RPT),ts:Date.now()}).then(function(){s('im_ref_done','1');s('im_ref_pending','');return 'ok'})}).catch(function(e){if(!manual&&e&&e.code==='permission-denied'){s('im_ref_pending','')}return 'err'})}
-function tryClaim(){var c=g('im_ref_pending');if(c&&myUid()&&profDone()&&window.IMAuth&&IMAuth.user&&IMAuth.user())claimRef(c)}
-window.addEventListener('imsynced',function(){setTimeout(tryClaim,2500)});setInterval(tryClaim,60000);
+  return db().collection('referrals').doc(me).set({newUid:me,referrerUid:code,newName:nm||(u&&u.displayName)||'',newEmail:(u&&u.email)||'',coins:(syncCoin(),RPT),ts:Date.now()}).then(function(){s('im_ref_done','1');s('im_ref_pending','');return 'ok'})}).catch(function(){return 'err'}).then(function(r){claiming=false;return r})}
+/* automatic: as soon as the new account exists, credit the referrer (no code / Apply / Claim needed). Retries until done. */
+function tryClaim(){var c=g('im_ref_pending');if(c&&!g('im_ref_done')&&myUid()&&window.IMAuth&&IMAuth.user&&IMAuth.user())claimRef(c)}
+window.addEventListener('imsynced',function(){setTimeout(tryClaim,800)});setInterval(tryClaim,15000);setTimeout(tryClaim,3000);
 var rcss=document.createElement('style');rcss.textContent='#imx .rz{background:linear-gradient(135deg,#7C3AED,#2563EB 60%,#06B6D4);color:#fff;border-radius:22px;padding:20px 18px;margin-bottom:14px;box-shadow:0 10px 26px rgba(79,70,229,.35)}#imx .rz h2{margin:0 0 4px;font-size:22px}#imx .rz p{margin:0 0 12px;font-size:14px;opacity:.95}#imx .rz .rc{font-size:40px;font-weight:900;line-height:1}#imx .rz .rc small{font-size:15px;font-weight:700;opacity:.9}'+
 '#imx .rg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}#imx .rg div{background:#fff;border:1px solid #E2E8F2;border-radius:16px;padding:12px 6px;text-align:center}#imx .rg b{display:block;font-size:22px}#imx .rg span{font-size:11.5px;opacity:.7}'+
 '#imx .rl{display:flex;align-items:center;gap:8px;background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:14px;padding:10px 12px;margin:8px 0}#imx .rl span{flex:1;font-size:12.5px;word-break:break-all;color:#334155}#imx .rl button,#imx .rb{border:0;background:#2563EB;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700}#imx .rb.g{background:#16A34A}#imx .rb:disabled{opacity:.45}'+

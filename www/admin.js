@@ -288,10 +288,42 @@ function compose(preset){
 
 /* ================= inbox ================= */
 function sw(id,t,sub,on){return '<div class="adsw"><div><b>'+t+'</b><small>'+sub+'</small></div><button type="button" id="'+id+'" class="'+(on?'on':'')+'"></button></div>'}
+
+var NTY={offer:'🎁 অফার',mock:'🎓 নতুন মক টেস্ট',exam:'📝 নতুন রিসেন্ট এক্সাম',update:'🚀 আপডেট',general:'📣 সাধারণ নোটিশ'};
+var NAC={none:'কিছু না (শুধু বন্ধ হবে)',prime:'Premium পেজ খুলবে',mocks:'Full Mock Test লিস্ট খুলবে',recent:'Recent Exam Writing খুলবে',link:'লিঙ্ক খুলবে'};
+function ntList(b){
+ var L=(CFG.notices||[]).slice();var box=$('#ntl',b);if(!box)return;
+ box.innerHTML=(L.length?L.map(function(n,i){return '<div class="adrow" style="align-items:center"><div class="nm" style="white-space:normal"><b style="white-space:normal">'+esc(n.title||'(শিরোনাম নেই)')+(n.on?'<span class="adbg k">চালু</span>':'<span class="adbg r">বন্ধ</span>')+'</b><span>'+(NTY[n.type]||'')+' · '+esc(NAC[n.action||'none'])+'</span></div><button class="adbtn" data-e="'+i+'" style="padding:8px 10px">এডিট</button></div>'}).join(''):'<div class="adn">কোনো নোটিশ নেই</div>')+'<button class="adbtn p" id="ntn" type="button" style="width:100%;margin-top:10px">➕ নতুন নোটিশ</button>';
+ function inp(id,v){return '<input class="adta" id="'+id+'" style="height:44px" value="'+esc(v||'')+'">'}
+ function sel(id,M,cur){return '<select class="adta" id="'+id+'" style="height:44px">'+Object.keys(M).map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+M[k]+'</option>'}).join('')+'</select>'}
+ function edit(i){var n=i>=0?Object.assign({},L[i]):{id:'n'+Date.now(),type:'offer',on:true,action:'prime',later:'Later',btn:'Claim Offer'};
+  var o=H.dlg('<div style="max-height:68vh;overflow:auto;display:flex;flex-direction:column;gap:8px"><b>'+(i>=0?'নোটিশ এডিট':'নতুন নোটিশ')+'</b>'+
+  '<div class="adn">ধরন</div>'+sel('nty',NTY,n.type)+
+  '<div class="adn">ছোট লাইন (ঐচ্ছিক) — যেমন: আজকের জন্য বিশেষ নোটিশ!</div>'+inp('nsb',n.sub)+
+  '<div class="adn">বড় শিরোনাম</div>'+inp('nti',n.title)+
+  '<div class="adn">বিস্তারিত লেখা</div><textarea class="adta" id="nbd">'+esc(n.body||'')+'</textarea>'+
+  '<div class="adn">হলুদ ব্যাজ (ঐচ্ছিক) — যেমন: Limited Time Only</div>'+inp('nbg',n.badge)+
+  '<div class="adn">ফিতার লেখা (ঐচ্ছিক, ছবির নিচের ফিতা)</div>'+inp('nrb',n.ribbon)+
+  '<div class="adn">বাটন চাপলে কী হবে</div>'+sel('nac',NAC,n.action||'none')+
+  '<div class="adn">বাটনের লেখা</div>'+inp('nbt',n.btn)+
+  '<div class="adn">লিঙ্ক (শুধু "লিঙ্ক খুলবে" হলে)</div>'+inp('nur',n.url)+
+  '<div class="adn">"পরে দেখুন" বাটনের লেখা</div>'+inp('nlt',n.later||'Later')+
+  '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="non"'+(n.on?' checked':'')+'> চালু</label>'+
+  '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nrp"'+(n.repeat?' checked':'')+'> প্রতিবার অ্যাপ খুললে দেখাবে (না দিলে একবারই)</label>'+
+  '<div style="display:flex;gap:8px"><button class="adbtn" id="npv" type="button" style="flex:1">👁 প্রিভিউ</button>'+(i>=0?'<button class="adbtn" id="ndl" type="button" style="flex:1;color:#DC2626">🗑 মুছুন</button>':'')+'</div></div>',
+  function(o){
+   if(!guard())return false;var t=$('#nti',o).value.trim();if(!t){H.toast('শিরোনাম লিখুন');return false}
+   var x={id:n.id,type:$('#nty',o).value,sub:$('#nsb',o).value.trim(),title:t,body:$('#nbd',o).value.trim(),badge:$('#nbg',o).value.trim(),ribbon:$('#nrb',o).value.trim(),action:$('#nac',o).value,btn:$('#nbt',o).value.trim(),url:$('#nur',o).value.trim(),later:$('#nlt',o).value.trim()||'Later',on:$('#non',o).checked,repeat:$('#nrp',o).checked,ts:Date.now()};
+   var A=(CFG.notices||[]).slice();if(i>=0)A[i]=x;else A.unshift(x);
+   saveCfg({notices:A},'নোটিশ সেভ হয়েছে').then(function(){log('notice');ntList(b)})},'সেভ');
+  $('#npv',o).onclick=function(){var g=function(id){return $('#'+id,o).value};window.IMNotice&&IMNotice.show({id:'pv',type:g('nty'),sub:g('nsb'),title:g('nti')||'শিরোনাম',body:g('nbd'),badge:g('nbg'),ribbon:g('nrb'),action:g('nac'),btn:g('nbt'),later:g('nlt')},true)};
+  var dl=$('#ndl',o);if(dl)dl.onclick=function(){if(!guard())return;var A=(CFG.notices||[]).slice();A.splice(i,1);saveCfg({notices:A},'মোছা হয়েছে').then(function(){o.remove();ntList(b)})}}
+ $('#ntn',box).onclick=function(){edit(-1)};
+ $$('[data-e]',box).forEach(function(bt){bt.onclick=function(){edit(+bt.dataset.e)}})}
 function rInbox(b){
  var an=CFG.announcement||{};
- b.innerHTML='<button class="adbtn p" id="mail" type="button" style="width:100%;margin-bottom:6px">✉️ ইউজারদের ইমেইল পাঠান</button><div class="adh">📣 সবার জন্য ঘোষণা</div><div class="cd">'+sw('anon','ঘোষণা চালু','চালু থাকলে অ্যাপ খুললে সবার ওপরে দেখাবে',an.on)+'<textarea class="adta" id="ant" placeholder="যেমন: নতুন Full Test যোগ হয়েছে!">'+esc(an.text||'')+'</textarea><button class="adbtn p" id="ans" style="width:100%;margin-top:10px" type="button">ঘোষণা সেভ করুন</button></div><div class="adh">💬 ইউজারের প্রশ্ন / অভিযোগ</div><div id="tk">'+sk()+'</div>';
- $('#mail',b).onclick=function(){compose()};
+ b.innerHTML='<button class="adbtn p" id="mail" type="button" style="width:100%;margin-bottom:6px">✉️ ইউজারদের ইমেইল পাঠান</button><div class="adh">🔔 পপআপ নোটিশ (স্ক্রিনের মাঝখানে কার্ড)</div><div class="cd" id="ntl"></div><div class="adh">📣 সবার জন্য ঘোষণা</div><div class="cd">'+sw('anon','ঘোষণা চালু','চালু থাকলে অ্যাপ খুললে সবার ওপরে দেখাবে',an.on)+'<textarea class="adta" id="ant" placeholder="যেমন: নতুন Full Test যোগ হয়েছে!">'+esc(an.text||'')+'</textarea><button class="adbtn p" id="ans" style="width:100%;margin-top:10px" type="button">ঘোষণা সেভ করুন</button></div><div class="adh">💬 ইউজারের প্রশ্ন / অভিযোগ</div><div id="tk">'+sk()+'</div>';
+ $('#mail',b).onclick=function(){compose()};ntList(b);
  var on=!!an.on;$('#anon',b).onclick=function(){on=!on;this.classList.toggle('on',on)};
  $('#ans',b).onclick=function(){if(!guard())return;saveCfg({announcement:{on:on,text:$('#ant',b).value.trim(),ts:Date.now()}},'ঘোষণা সেভ হয়েছে');log('announcement')};
  db.collection('tickets').get().then(function(q){var T=q.docs.map(function(d){var x=d.data();x.id=d.id;return x}).sort(function(a,c){return (c.ts||0)-(a.ts||0)});

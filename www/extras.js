@@ -24,6 +24,34 @@ function ann(){var a=(window.IMCfg||{}).announcement,old=$('#imann');if(old)old.
  var o=document.createElement('div');o.id='imann';o.innerHTML='<span style="flex:1">📣 '+esc(a.text)+'</span><button type="button">✕</button>';document.body.appendChild(o);$('button',o).onclick=function(){s('im_annx',String(a.ts));o.remove()}}
 window.addEventListener('imcfg',function(){ann();gate()});
 
+/* ---- popup notices (centered card) ---- */
+var NT={offer:['🎁','SPECIAL OFFER','#7C3AED','#C026D3','#EDE9FE'],mock:['🎓','NEW MOCK TEST','#2563EB','#06B6D4','#BAE6FD'],exam:['📝','NEW RECENT EXAM','#059669','#10B981','#A7F3D0'],update:['🚀','NEW UPDATE','#EA580C','#F59E0B','#FED7AA'],general:['📣','NOTICE','#4F46E5','#7C3AED','#C7D2FE']};
+var ncss=document.createElement('style');ncss.textContent='#imnt{position:fixed;inset:0;z-index:8000;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Roboto,Arial,sans-serif;animation:ntf .2s}@keyframes ntf{from{opacity:0}}@keyframes ntp{from{transform:scale(.9) translateY(12px);opacity:0}}'+
+'#imnt .nc{position:relative;width:100%;max-width:380px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,var(--c3) 0%,#fff 38%);border-radius:26px;padding:26px 22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:ntp .28s;color:#0F172A}'+
+'#imnt .nx{position:absolute;right:14px;top:12px;border:0;background:none;font-size:24px;color:#64748B;width:36px;height:36px;line-height:1}'+
+'#imnt .nb{position:relative;width:104px;height:104px;margin:4px auto 20px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;font-size:50px;box-shadow:0 0 0 7px rgba(255,255,255,.65),0 10px 24px rgba(0,0,0,.22)}#imnt .nb:before,#imnt .nb:after{content:"✦";position:absolute;color:var(--c1);font-size:18px;top:-6px;right:-14px}#imnt .nb:after{font-size:12px;left:-12px;top:12px;right:auto}'+
+'#imnt .nr{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%) rotate(-3deg);background:linear-gradient(90deg,#F59E0B,#FBBF24);color:#fff;font-weight:900;font-size:10.5px;letter-spacing:.06em;padding:4px 12px;border-radius:6px;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.2)}'+
+'#imnt .ns{margin:16px 0 4px;font-size:15px;color:#475569}#imnt h2{margin:0 0 8px;font-size:24px;line-height:1.25;font-weight:900}#imnt .nd{font-size:14.5px;line-height:1.6;color:#475569;white-space:pre-wrap;margin-bottom:14px}'+
+'#imnt .ng{display:inline-block;background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;font-weight:700;font-size:13px;border-radius:999px;padding:7px 14px;margin-bottom:16px}'+
+'#imnt .ny{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(90deg,#2563EB,#7C3AED);box-shadow:0 8px 18px rgba(79,70,229,.35)}#imnt .nl{display:block;width:100%;border:0;background:none;padding:14px 0 2px;font-size:15px;font-weight:800;color:#1D4ED8}'+
+'@media(prefers-color-scheme:dark){#imnt .nc{background:linear-gradient(180deg,#2a2150 0%,#131C2E 40%);color:#E5E7EB}#imnt .ns,#imnt .nd{color:#CBD5E1}#imnt .nl{color:#93C5FD}}';document.head.appendChild(ncss);
+var nShown={};
+function nAct(n){var a=n.action||'none';
+ try{if(a==='prime'&&window.IMExtras)IMExtras.prime();else if(a==='mocks'&&window.IMApp)IMApp.openMocks();else if(a==='recent'&&window.IMApp)IMApp.openRecent();else if(a==='link'&&n.url)window.open(/^https?:/.test(n.url)?n.url:'https://'+n.url,'_blank')}catch(e){}}
+function showNotice(n,preview){var old=$('#imnt');if(old)old.remove();var t=NT[n.type]||NT.general;
+ var o=document.createElement('div');o.id='imnt';
+ o.innerHTML='<div class="nc" style="--c1:'+t[2]+';--c2:'+t[3]+';--c3:'+t[4]+'"><button class="nx" type="button" aria-label="Close">✕</button><div class="nb">'+t[0]+'<span class="nr">'+esc(n.ribbon||t[1])+'</span></div>'+(n.sub?'<div class="ns">'+esc(n.sub)+'</div>':'')+'<h2>'+esc(n.title||'')+'</h2>'+(n.body?'<div class="nd">'+esc(n.body)+'</div>':'')+(n.badge?'<div class="ng">⏱ '+esc(n.badge)+'</div>':'')+((n.action&&n.action!=='none')?'<button class="ny" type="button">'+esc(n.btn||'Open')+'</button>':'')+'<button class="nl" type="button">'+esc(n.later||'Later')+'</button></div>';
+ document.body.appendChild(o);
+ function close(){o.remove();if(!preview){nShown[n.id]=1;if(!n.repeat)s('im_ntx_'+n.id,String(n.ts||1));setTimeout(notices,300)}}
+ $('.nx',o).onclick=close;$('.nl',o).onclick=close;o.onclick=function(e){if(e.target===o)close()};
+ var y=$('.ny',o);if(y)y.onclick=function(){o.remove();if(!preview){nShown[n.id]=1;if(!n.repeat)s('im_ntx_'+n.id,String(n.ts||1))}nAct(n)}}
+function notices(){if($('#imnt')||$('#imban')||!window.IMAuth||!IMAuth.user||!IMAuth.user())return;
+ var L=(window.IMCfg||{}).notices;if(!Array.isArray(L))return;
+ for(var i=0;i<L.length;i++){var n=L[i];if(!n||!n.on||!n.title||nShown[n.id])continue;if(!n.repeat&&g('im_ntx_'+n.id)===String(n.ts||1))continue;
+  if(n.until&&Date.now()>n.until)continue;showNotice(n);return}}
+window.addEventListener('imcfg',function(){setTimeout(notices,1200)});window.addEventListener('imsynced',function(){setTimeout(notices,1500)});
+window.IMNotice={show:showNotice,types:NT};
+
 /* ---- help / complaints ---- */
 function help(){
  var o=panel('💬 Help','<div class="xc">Write your problem or question here. The admin will reply.<textarea id="xt" rows="4" placeholder="Write your message..."></textarea><button class="xb" id="xs" type="button">Send</button></div><div id="xl"></div>');

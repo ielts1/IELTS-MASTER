@@ -130,7 +130,7 @@ function saveRun(){if(!S||!S.n||S.step>=5)return;
 var runIv=null;
 function onLeave(){saveRun()}
 function onVis(){if(document.hidden)saveRun()}
-function onOff(){if(!S)return;saveRun();closeAll();A.toast('Internet connection lost. Your progress is saved — open this Mock Test again and press Continue.')}
+function onOff(){if(!S)return;saveRun();A.toast('No internet. Your mock test keeps running — answers are saved on your phone.')}
 function startRunWatch(){stopRunWatch();runIv=setInterval(saveRun,3000);window.addEventListener('pagehide',onLeave);document.addEventListener('visibilitychange',onVis);window.addEventListener('offline',onOff)}
 function stopRunWatch(){if(runIv){clearInterval(runIv);runIv=null}window.removeEventListener('pagehide',onLeave);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('offline',onOff)}
 M.hasRun=function(n){var r=getRun();return !!(r&&r.n===n&&r.ph&&r.ph!=='grade')};
@@ -238,7 +238,7 @@ function runGrade(){
    return job('w1',function(){return wc1<20?Promise.resolve(empty(0)):aiJSON(wrPrompt(1,S.q1,S.w1,!!img),img)})
    .then(function(){return job('w2',function(){return wc2<20?Promise.resolve(empty(0)):aiJSON(wrPrompt(2,S.q2,S.w2,false))})})
    .then(function(){return job('sp',function(){return !spOK?Promise.resolve(empty(0)):aiJSON(spPrompt(trans))})})})}
- sequence().then(function(){finishResult(res)}).catch(function(e){paint('The AI is busy right now ('+(e&&e.message||'error')+'). Your answers are saved. Press "Try again".')})}
+ sequence().then(function(){finishResult(res)}).catch(function(e){var again=function(){window.removeEventListener('online',again);if(modOff==='grade')runGrade()};window.addEventListener('online',again);paint('The AI is busy right now ('+(e&&e.message||'error')+'). Your answers are saved. It will retry automatically when the internet is back, or press "Try again".')})}
 
 function critAvg(j){var c=(j.criteria||[]).map(function(x){return Number(x.band)}).filter(function(x){return !isNaN(x)});return c.length?roundBand(c.reduce(function(a,b){return a+b},0)/c.length):Number(j.overall)||0}
 function finishResult(res){

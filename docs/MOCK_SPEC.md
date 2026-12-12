@@ -28,3 +28,8 @@ Before start: ask **Name + Passport number** (any text accepted). Notice: "This 
 
 ## Notes
 - Don't change existing site design. Listening HTML had highlight persistence feature (keep).
+
+## Continue Mock Test (resume)
+- Progress saved in LS `im_mock_run_<uid>` (every 3 s, on page hide, on `offline`, on close). Modules: Listening (answers + time + audio position), Reading (time; answers kept by engine), Writing (texts + time), Break (time), Speaking restarts.
+- Leaving the site or losing internet stops the mock. The mock card then shows "▶ Continue Mock Test" and resumes where it stopped. Cleared when grading starts.
+- Listening pages receive `mockrestore` message and post `mockprog` (source: `tools/mock_resume.js`, included by `tools/make_mock_listening.py`).

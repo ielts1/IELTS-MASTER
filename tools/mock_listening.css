@@ -1,0 +1,5 @@
+/* mock mode */
+.audio-load-row label{display:none!important}.audio-row{display:none!important}#audioStatus{font-weight:700}#mkStartAudio{display:none;margin:6px auto;background:#2563EB;color:#fff;border:0;border-radius:12px;padding:10px 20px;font-size:15px;font-weight:700}.audio-load-row{justify-content:center}
+/* computer screens: full width, bigger text */
+@media (min-width:900px){html{zoom:1.3}.topbar,.audio-bar{max-width:none}}
+@media (min-width:1500px){html{zoom:1.55}}

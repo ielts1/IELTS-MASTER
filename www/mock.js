@@ -41,9 +41,9 @@ function roundBand(x){return Math.round(x*2)/2}
 function bandTxt(b){return (b==null||isNaN(b))?'—':Number(b).toFixed(1)}
 function root(){var o=$('#mkx');if(!o){o=document.createElement('div');o.id='mkx';document.body.appendChild(o)}return o}
 function setView(barHTML,bodyHTML){var o=root();o.innerHTML=(barHTML?'<div class="mkbar">'+barHTML+'</div>':'')+'<div class="mkbd" id="mkbd">'+(bodyHTML||'')+'</div>';return o}
-function closeAll(){timers.forEach(clearInterval);timers=[];window.__mockRun=false;window.removeEventListener('message',onmsg);var o=$('#mkx');if(o)o.remove();modOff=null}
+function closeAll(){if(S&&S.n)try{saveRun()}catch(e){}stopRunWatch();timers.forEach(clearInterval);timers=[];window.__mockRun=false;window.removeEventListener('message',onmsg);var o=$('#mkx');if(o)o.remove();modOff=null}
 function fmt(sec){sec=Math.max(0,sec);return ('0'+Math.floor(sec/60)).slice(-2)+':'+('0'+sec%60).slice(-2)}
-function countdown(sec,onTick,onEnd){var left=sec,t=setInterval(function(){left--;onTick(left);if(left<=0){clearInterval(t);onEnd()}},1000);timers.push(t);onTick(left);return {stop:function(){clearInterval(t)},left:function(){return left}}}
+function countdown(sec,onTick,onEnd){var left=sec,t=setInterval(function(){left--;if(S)S.left=left;onTick(left);if(left<=0){clearInterval(t);onEnd()}},1000);timers.push(t);onTick(left);return {stop:function(){clearInterval(t)},left:function(){return left}}}
 function stopTimers(){timers.forEach(clearInterval);timers=[]}
 
 /* ---------- lock (one attempt) ---------- */
@@ -77,14 +77,15 @@ M.list=function(s){
  Promise.all([M.locks(),M.buys()]).then(function(r){var locks=r[0],buys=r[1];
   var cards=window.MOCKS.filter(function(m){return !A.ghide('mock:'+m.n)}).map(function(m){
    var dn=H.filter(function(h){return h.mockN===m.n}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}),done=dn[0],used=locks[m.n],lk=isPaid(m.n)&&!buys[m.n],ready=!!m.lis,isP=pend&&pend.n===m.n&&!(done&&done.ts>=pend.ts);
-   var st=isP?'⏳ Result is being prepared':used?(done?'✅ Completed · Band '+bandTxt(done.band)+' · 🔒 locked':'🔒 Already used (one attempt)'):!ready?'🎧 Listening coming soon':(done?'Last result: Band '+bandTxt(done.band)+' · new attempt allowed':'One attempt only');
-   var btn=isP?'Get my result':used?(done?'View Report':'Locked'):!ready?'Coming soon':lk?'Buy · ৳'+mprice(m.n):(done?'Start new attempt':'Start');
+   var st=isP?'⏳ Result is being prepared':(M.hasRun(m.n)?'⏸ In progress — you can continue':used?(done?'✅ Completed · Band '+bandTxt(done.band)+' · 🔒 locked':'🔒 Already used (one attempt)'):!ready?'🎧 Listening coming soon':(done?'Last result: Band '+bandTxt(done.band)+' · new attempt allowed':'One attempt only'));
+   var cont=M.hasRun(m.n)&&!isP;var btn=isP?'Get my result':cont?'▶ Continue Mock Test':used?(done?'View Report':'Locked'):!ready?'Coming soon':lk?'Buy · ৳'+mprice(m.n):(done?'Start new attempt':'Start');
    var col=['#2563EB','#0F766E','#B45309','#BE185D','#7C3AED','#0891B2','#DC2626','#4F46E5','#15803D','#C2410C'][m.n-1];
-   return '<div class="rcard" data-n="'+m.n+'" style="cursor:pointer"><div class="rimg" style="background:linear-gradient(135deg,'+col+',#0F172A);display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:34px;font-weight:900;letter-spacing:1px">MOCK '+('0'+m.n).slice(-2)+'</span><span class="rbd">'+(isPaid(m.n)?(buys[m.n]?'✓ PURCHASED':'৳'+mprice(m.n)):'FREE')+'</span></div><div class="rbody"><h3>Full Mock Test '+('0'+m.n).slice(-2)+'</h3><div class="rtm">🎧 Listening · 📖 Reading · ✍️ Writing · 🎤 Speaking<br>⏱ about 3 hours · '+esc(st)+'</div><button class="btn f'+((lk&&!used&&ready)?' pmb':'')+'" type="button"'+((!isP&&!done&&used||!isP&&!ready)?' disabled':'')+'>'+btn+'</button></div></div>'}).join('');
+   return '<div class="rcard" data-n="'+m.n+'" style="cursor:pointer"><div class="rimg" style="background:linear-gradient(135deg,'+col+',#0F172A);display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:34px;font-weight:900;letter-spacing:1px">MOCK '+('0'+m.n).slice(-2)+'</span><span class="rbd">'+(isPaid(m.n)?(buys[m.n]?'✓ PURCHASED':'৳'+mprice(m.n)):'FREE')+'</span></div><div class="rbody"><h3>Full Mock Test '+('0'+m.n).slice(-2)+'</h3><div class="rtm">🎧 Listening · 📖 Reading · ✍️ Writing · 🎤 Speaking<br>⏱ about 3 hours · '+esc(st)+'</div><button class="btn f'+((lk&&!used&&ready)?' pmb':'')+'" type="button"'+((!isP&&!cont&&(!done&&used||!ready))?' disabled':'')+'>'+btn+'</button></div></div>'}).join('');
   s.innerHTML='<div class="in wide">'+A.head('Full Mock Tests','10 tests · exam conditions · AI result certificate')+'<div class="cd" style="font-size:13.5px;line-height:1.6">Each mock test has <b>Listening 32 min → Reading 60 min → Writing 60 min → 15 min break → Speaking</b>. Results appear only at the end, as a certificate. <b>Every mock test can be taken only once.</b></div><div class="rgrid">'+cards+'</div></div>';
   A.wireBack(s);
   A.$$('.rcard',s).forEach(function(c){c.onclick=function(){
    var n=+c.dataset.n,m=window.MOCKS[n-1],done=H.filter(function(h){return h.mockN===n}).sort(function(a,b){return (b.ts||0)-(a.ts||0)})[0];
+   if(M.hasRun(n)&&!(pend&&pend.n===n)){M.continueRun();return}
    if(pend&&pend.n===n&&!(done&&done.ts>=pend.ts)){M.resume();return}
    if(done&&locks[n]){M.report(done);return}
    if(locks[n]){A.toast('This mock test is already used. Ask the admin to unlock it.');return}
@@ -115,31 +116,54 @@ M.start=function(n){
 
 /* ---------- run ---------- */
 var ORDER=['lis','rd','wr','brk','sp','grade'];
+/* ---------- run persistence (leave / offline -> continue later) ---------- */
+function runKey(){return 'im_mock_run_'+uid()}
+function getRun(){try{return JSON.parse(localStorage.getItem(runKey())||'null')}catch(e){return null}}
+function setRun(o){try{if(o)localStorage.setItem(runKey(),JSON.stringify(o));else localStorage.removeItem(runKey())}catch(e){}}
+function saveRun(){if(!S||!S.n||S.step>=5)return;
+ if(modOff==='rd'&&S.rdFrame){try{var sec=S.rdFrame.contentWindow.eval('typeof seconds!=="undefined"?seconds:null');if(sec!=null)S.rdleft=sec}catch(e){}}
+ var left=S.left;if(modOff==='lis'&&S.lisp)left=S.lisp.left;if(modOff==='rd'&&S.rdleft!=null)left=S.rdleft;
+ setRun({n:S.n,name:S.name,passport:S.passport,ph:ORDER[S.step],lis:S.lis,rd:S.rd,w1:S.w1,w2:S.w2,q1:S.q1,q2:S.q2,img1:S.img1,t2title:S.t2title,left:left,lisp:S.lisp||null,ts:Date.now()})}
+var runIv=null;
+function onLeave(){saveRun()}
+function onVis(){if(document.hidden)saveRun()}
+function onOff(){if(!S)return;saveRun();closeAll();A.toast('Internet connection lost. Your progress is saved — open this Mock Test again and press Continue.')}
+function startRunWatch(){stopRunWatch();runIv=setInterval(saveRun,3000);window.addEventListener('pagehide',onLeave);document.addEventListener('visibilitychange',onVis);window.addEventListener('offline',onOff)}
+function stopRunWatch(){if(runIv){clearInterval(runIv);runIv=null}window.removeEventListener('pagehide',onLeave);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('offline',onOff)}
+M.hasRun=function(n){var r=getRun();return !!(r&&r.n===n&&r.ph&&r.ph!=='grade')};
+M.continueRun=function(){var r=getRun();if(!r)return;
+ window.__mockRun=true;
+ S={n:r.n,cfg:window.MOCKS[r.n-1],name:r.name,passport:r.passport,start:r.ts,lis:r.lis,rd:r.rd,w1:r.w1||'',w2:r.w2||'',q1:r.q1,q2:r.q2,img1:r.img1,t2title:r.t2title,sp:null,step:ORDER.indexOf(r.ph),resume:{left:r.left,lisp:r.lisp}};
+ window.removeEventListener('message',onmsg);window.addEventListener('message',onmsg);startRunWatch();
+ go(r.ph)};
 function begin(n,name,pp){
  var cfg=window.MOCKS[n-1];
  S={n:n,cfg:cfg,name:name,passport:pp,start:Date.now(),lis:null,rd:null,w1:'',w2:'',sp:null,step:0};
- window.removeEventListener('message',onmsg);window.addEventListener('message',onmsg);
+ window.removeEventListener('message',onmsg);window.addEventListener('message',onmsg);startRunWatch();
  go('lis')}
-function go(ph){stopTimers();S.step=ORDER.indexOf(ph);({lis:phLis,rd:phRd,wr:phWr,brk:phBrk,sp:phSp,grade:phGrade})[ph]()}
+function go(ph){stopTimers();S.step=ORDER.indexOf(ph);if(!S.resume){S.left=null;S.lisp=null;S.rdleft=null;S.rdFrame=null}saveRun();({lis:phLis,rd:phRd,wr:phWr,brk:phBrk,sp:phSp,grade:phGrade})[ph]();S.resume=null}
 function onmsg(e){var d=e.data;if(!d||!d.imaster||!S)return;
+ if(d.imaster==='mockprog'&&modOff==='lis'){S.lisp={ans:d.ans,left:d.left,at:d.at};return}
  if(d.imaster==='mockmod'&&d.mod==='listening'&&modOff==='lis'){S.lis=d;go('rd')}
  else if(d.imaster==='result'&&modOff==='rd'){S.rd={band:Number(d.band)||0,correct:d.correct,total:d.total,items:d.items||{}};go('wr')}
  else if(d.imaster==='mockmod'&&d.mod==='speaking'&&modOff==='sp'){S.sp={transcript:d.transcript||[]};go('grade')}}
 function frame(src,allow){var o=setView('','');var f=document.createElement('iframe');f.className='mkf';f.allow=allow||'autoplay';f.src=src;$('#mkbd').appendChild(f);return f}
 
 /* Listening */
-function phLis(){modOff='lis';frame(S.cfg.lis+'?a='+encodeURIComponent(S.cfg.audio)+'&v=1','autoplay')}
+function phLis(){modOff='lis';var rs=S.resume&&S.resume.lisp;var f=frame(S.cfg.lis+'?a='+encodeURIComponent(S.cfg.audio)+'&v=1','autoplay');
+ if(rs){S.lisp=rs;f.onload=function(){var n=0,iv=setInterval(function(){n++;try{f.contentWindow.postMessage({imaster:'mockrestore',ans:rs.ans,left:rs.left,at:rs.at},'*')}catch(e){}if(n>=3)clearInterval(iv)},700)}}}
 
 /* Reading */
 function phRd(){modOff='rd';
- var f=frame('reading/'+S.cfg.read+'?mock=1','autoplay');
+ var rsLeft=S.resume&&S.resume.left;var isRes=rsLeft!=null;
+ var f=frame('reading/'+S.cfg.read+'?mock=1','autoplay');S.rdFrame=f;
  f.onload=function(){
   var tries=0,started=false;
   var iv=setInterval(function(){tries++;
    try{var w=f.contentWindow,d=f.contentDocument;
     if(!started&&w.startTest&&w.eval('typeof TESTS!=="undefined"&&TESTS.length>0')){
      var st=d.createElement('style');st.textContent='#backBtn,#topHome,#navHome,#resultLibrary,.dash-sidebar,#timeModal{display:none!important}';d.head.appendChild(st);
-     w.eval("try{localStorage.removeItem('ielts_answers_'+TESTS[0].id);localStorage.removeItem('ielts_marks_'+TESTS[0].id)}catch(e){};startTest(TESTS[0].id,60);");started=true}
+     w.eval((isRes?"":"try{localStorage.removeItem('ielts_answers_'+TESTS[0].id);localStorage.removeItem('ielts_marks_'+TESTS[0].id)}catch(e){};")+"startTest(TESTS[0].id,"+(isRes?Math.max(1,Math.round(rsLeft))/60:60)+");");started=true}
     if(started){d.body.classList.add('im-started');var o=d.getElementById('imStart');if(o)o.remove();if(tries>6)clearInterval(iv)}
    }catch(e){}
    if(tries>40){clearInterval(iv);if(!started)A.toast('Reading could not start. Please reload the app.')}
@@ -149,23 +173,25 @@ function phRd(){modOff='rd';
 function phWr(){modOff='wr';
  var t1=window.MOCK_W1[S.cfg.t1],t2=window.D_wr.filter(function(x){return x.n===S.cfg.t2})[0];
  S.q1=t1.q;S.img1=t1.img;S.q2=t2.q;S.t2title=t2.t;
- var tab=1,cd;
+ var tab=1,cd;var wInit=(S.resume&&S.resume.left!=null)?Math.max(1,S.resume.left):3600;
  setView('<b>Writing</b><div class="mktabs" style="flex:2"><button data-t="1" class="on" type="button">Task 1</button><button data-t="2" type="button">Task 2</button></div><span class="tm" id="mktm">60:00</span><button class="mkb" id="mksub" type="button" style="padding:7px 12px;font-size:13.5px">Submit</button>',
  '<div class="mkw" id="mkw1"><div class="mkcd"><b>WRITING TASK 1</b><p class="mkn" style="color:inherit;font-size:14.5px">You should spend about 20 minutes on this task.</p><p style="line-height:1.65;font-size:15px">'+esc(t1.q)+'</p><img id="mkim" src="'+esc(t1.img)+'" alt="Task 1 chart"><p class="mkn">Write at least <b>150 words</b>. (Tap the picture to enlarge)</p></div><div class="mkcd"><textarea class="mkt" id="mkt1" placeholder="Write your Task 1 answer here…"></textarea><div class="mkn">Words: <b id="mkc1">0</b></div></div></div>'+
  '<div class="mkw" id="mkw2" hidden><div class="mkcd"><b>WRITING TASK 2</b><p class="mkn" style="color:inherit;font-size:14.5px">You should spend about 40 minutes on this task.</p><p style="line-height:1.7;font-size:15.5px">'+esc(t2.q)+'</p><p class="mkn">Write at least <b>250 words</b>.</p></div><div class="mkcd"><textarea class="mkt" id="mkt2" placeholder="Write your Task 2 answer here…"></textarea><div class="mkn">Words: <b id="mkc2">0</b></div></div></div>');
- var a1=$('#mkt1'),a2=$('#mkt2');
+ var a1=$('#mkt1'),a2=$('#mkt2');a1.value=S.w1||'';a2.value=S.w2||'';
  function wc(t,c){var n=(t.value.trim().match(/\S+/g)||[]).length;$(c).textContent=n;S.w1=a1.value;S.w2=a2.value}
  a1.oninput=function(){wc(a1,'#mkc1')};a2.oninput=function(){wc(a2,'#mkc2')};
  document.querySelectorAll('#mkx .mktabs button').forEach(function(b){b.onclick=function(){tab=+b.dataset.t;document.querySelectorAll('#mkx .mktabs button').forEach(function(x){x.classList.toggle('on',x===b)});$('#mkw1').hidden=tab!==1;$('#mkw2').hidden=tab!==2;$('#mkbd').scrollTop=0}});
  $('#mkim').onclick=function(){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.92);overflow:auto;padding:10px';o.innerHTML='<img src="'+esc(t1.img)+'" style="width:200%;max-width:none;background:#fff">';o.onclick=function(){o.remove()};document.body.appendChild(o)};
  function finish(auto){cd&&cd.stop();S.w1=a1.value;S.w2=a2.value;if(auto)A.toast('Time is up! Writing submitted.');go('brk')}
- cd=countdown(3600,function(l){var e=$('#mktm');if(!e)return;e.textContent=fmt(l);e.classList.toggle('red',l<=300)},function(){finish(true)});
+ wc(a1,'#mkc1');wc(a2,'#mkc2');
+ cd=countdown(wInit,function(l){var e=$('#mktm');if(!e)return;e.textContent=fmt(l);e.classList.toggle('red',l<=300)},function(){finish(true)});
  $('#mksub').onclick=function(){if(confirm('Submit Writing Task 1 and Task 2 now? You cannot come back.'))finish(false)}}
 
 /* Break */
 function phBrk(){modOff='brk';
  setView('<b>Break</b>','<div class="mkc" style="text-align:center;padding-top:50px"><h2>15 minutes break</h2><p class="mkn">Take a short rest. The Speaking test will start after the break.</p><div class="mkbig" id="mkbt">15:00</div><button class="mkb" id="mkskip" type="button">Skip break · Start Speaking</button></div>');
- var cd=countdown(900,function(l){var e=$('#mkbt');if(e)e.textContent=fmt(l)},function(){go('sp')});
+ var bInit=(S.resume&&S.resume.left!=null)?Math.max(1,S.resume.left):900;
+ var cd=countdown(bInit,function(l){var e=$('#mkbt');if(e)e.textContent=fmt(l)},function(){go('sp')});
  $('#mkskip').onclick=function(){cd.stop();go('sp')}}
 
 /* Speaking */
@@ -186,7 +212,7 @@ function spPrompt(tr){
 function words(t){return (String(t||'').trim().match(/\S+/g)||[]).length}
 function empty(fbBand){return {overall:fbBand,criteria:[],mistakes:[],strengths:[],weaknesses:['Not enough text was written to be marked.']}}
 
-function phGrade(){modOff='grade';
+function phGrade(){modOff='grade';stopRunWatch();setRun(null);
  setPend({n:S.n,name:S.name,passport:S.passport,lis:S.lis,rd:S.rd,w1:S.w1,w2:S.w2,q1:S.q1,q2:S.q2,img1:S.img1,t2title:S.t2title,sp:S.sp,cue:S.cfg.cue,ts:Date.now()});
  runGrade()}
 M.resume=function(){var p=getPend();if(!p)return;window.__mockRun=true;S={n:p.n,cfg:window.MOCKS[p.n-1],name:p.name,passport:p.passport,lis:p.lis,rd:p.rd,w1:p.w1,w2:p.w2,q1:p.q1,q2:p.q2,img1:p.img1,t2title:p.t2title,sp:p.sp,start:p.ts};modOff='grade';runGrade()};

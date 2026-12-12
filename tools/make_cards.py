@@ -23,6 +23,8 @@ reg('book',[4,9,15,21,23,27,29,37,41,68,78,81,16,57,8,33])
 reg('food',[42,48,50,83])
 reg('factory',[20,32])
 reg('stage',[43])
+reg('sport',[94])
+reg('food',[98])
 def hsv(h,s,v):return tuple(int(c*255) for c in colorsys.hsv_to_rgb(h%1,s,v))
 def grad(top,bot):
     im=Image.new('RGB',(W,H));d=ImageDraw.Draw(im)
@@ -202,6 +204,21 @@ def stage(r):
     d.polygon([(540,450),(660,450),(760,480),(440,480)],fill=(255,190,210))
     return im
 SC['stage']=stage
+@sc
+def sport(r):
+    im=grad((120,200,250),(200,235,255));d=ImageDraw.Draw(im)
+    d.rectangle((0,470,W,H),fill=(40,150,70))
+    for i in range(0,W,150):d.rectangle((i,470,i+75,H),fill=(48,165,80))
+    d.line((0,560,W,560),fill=(255,255,255),width=6);circ(d,600,650,70,(255,255,255),)
+    d.rectangle((820,250,1120,480),outline=(255,255,255),width=10)
+    for x in range(840,1120,40):d.line((x,260,x,470),fill=(235,240,245),width=3)
+    for y in range(280,470,40):d.line((830,y,1110,y),fill=(235,240,245),width=3)
+    circ(d,420,520,70,(255,255,255));
+    for a in range(0,360,72):
+        x=420+36*math.cos(math.radians(a));y=520+36*math.sin(math.radians(a));circ(d,int(x),int(y),14,(30,30,40))
+    circ(d,420,520,16,(30,30,40))
+    circ(d,200,230,60,(255,235,150));circ(d,200,230,60,(255,235,150))
+    return im
 def title_wrap(d,txt,ft,mw):
     c='';L=[]
     for w in txt.split():

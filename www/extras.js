@@ -37,14 +37,14 @@ var ncss=document.createElement('style');ncss.textContent='#imnt{position:fixed;
 '@media(prefers-color-scheme:dark){#imnt .nc{background:linear-gradient(180deg,#2a2150 0%,#131C2E 40%);color:#E5E7EB}#imnt .ns,#imnt .nd{color:#CBD5E1}#imnt .nl{color:#93C5FD}}';document.head.appendChild(ncss);
 var nShown={};
 function nAct(n){var a=n.action||'none';
- try{if(a==='prime'&&window.IMExtras)IMExtras.prime();else if(a==='mocks'&&window.IMApp)IMApp.openMocks();else if(a==='recent'&&window.IMApp)IMApp.openRecent();else if(a==='link'&&n.url)window.open(/^https?:/.test(n.url)?n.url:'https://'+n.url,'_blank')}catch(e){}}
-function showNotice(n,preview){var old=$('#imnt');if(old)old.remove();var t=NT[n.type]||NT.general;
+ try{if(a==='prime'&&window.IMExtras)IMExtras.prime();else if(a==='mocks'&&window.IMApp)IMApp.openMocks();else if(a==='recent'&&window.IMApp)IMApp.openRecent();else if(a==='admin'&&window.IMApp&&IMApp.openAdmin)IMApp.openAdmin();else if(a==='link'&&n.url)window.open(/^https?:/.test(n.url)?n.url:'https://'+n.url,'_blank')}catch(e){}}
+function showNotice(n,preview,onclose){var old=$('#imnt');if(old)old.remove();var t=NT[n.type]||NT.general;
  var o=document.createElement('div');o.id='imnt';
  o.innerHTML='<div class="nc" style="--c1:'+t[2]+';--c2:'+t[3]+';--c3:'+t[4]+'"><button class="nx" type="button" aria-label="Close">✕</button><div class="nb">'+t[0]+'<span class="nr">'+esc(n.ribbon||t[1])+'</span></div>'+(n.sub?'<div class="ns">'+esc(n.sub)+'</div>':'')+'<h2>'+esc(n.title||'')+'</h2>'+(n.body?'<div class="nd">'+esc(n.body)+'</div>':'')+(n.badge?'<div class="ng">⏱ '+esc(n.badge)+'</div>':'')+((n.action&&n.action!=='none')?'<button class="ny" type="button">'+esc(n.btn||'Open')+'</button>':'')+'<button class="nl" type="button">'+esc(n.later||'Later')+'</button></div>';
  document.body.appendChild(o);
- function close(){o.remove();if(!preview){nShown[n.id]=1;if(!n.repeat)s('im_ntx_'+n.id,String(n.ts||1));setTimeout(notices,300)}}
+ function close(){o.remove();if(onclose)try{onclose()}catch(e){}if(!preview){nShown[n.id]=1;if(!n.repeat)s('im_ntx_'+n.id,String(n.ts||1));setTimeout(notices,300)}}
  $('.nx',o).onclick=close;$('.nl',o).onclick=close;o.onclick=function(e){if(e.target===o)close()};
- var y=$('.ny',o);if(y)y.onclick=function(){o.remove();if(!preview){nShown[n.id]=1;if(!n.repeat)s('im_ntx_'+n.id,String(n.ts||1))}nAct(n)}}
+ var y=$('.ny',o);if(y)y.onclick=function(){o.remove();if(onclose)try{onclose()}catch(e){}if(!preview){nShown[n.id]=1;if(!n.repeat)s('im_ntx_'+n.id,String(n.ts||1))}nAct(n)}}
 function notices(){if($('#imnt')||$('#imban')||!window.IMAuth||!IMAuth.user||!IMAuth.user())return;
  var L=(window.IMCfg||{}).notices;if(!Array.isArray(L))return;
  for(var i=0;i<L.length;i++){var n=L[i];if(!n||!n.on||!n.title||nShown[n.id])continue;if(!n.repeat&&g('im_ntx_'+n.id)===String(n.ts||1))continue;
@@ -94,6 +94,31 @@ function refPage(){
  $('#rcp',o).onclick=function(){var b=this;try{navigator.clipboard.writeText(link);b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy'},1500)}catch(e){prompt('Copy:',link)}};
  $('#rsh',o).onclick=function(){var t='Join me on IELTS Master – practice all 4 IELTS modules with AI feedback! '+link;if(navigator.share)navigator.share({title:'IELTS Master',text:t,url:link}).catch(function(){});else{try{navigator.clipboard.writeText(t);alert('Link copied! Send it to your friends.')}catch(e){prompt('Copy:',t)}}};
  load()}
+
+/* ---- phone notifications + live messages ---- */
+function sysNotify(title,body){try{var C=window.Capacitor,LN=C&&C.Plugins&&C.Plugins.LocalNotifications;
+ if(LN){LN.requestPermissions().then(function(r){if(r&&r.display==='denied')return;return LN.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title:title,body:body,smallIcon:'ic_stat_icon_config_sample',schedule:{at:new Date(Date.now()+400)}}]})}).catch(function(){})}
+ else if(window.Notification){var go=function(){try{new Notification(title,{body:body,icon:'icons/icon-192.png'})}catch(e){}};if(Notification.permission==='granted')go();else if(Notification.permission!=='denied')Notification.requestPermission().then(function(p){if(p==='granted')go()})}}catch(e){}}
+function askPerm(){try{var C=window.Capacitor,LN=C&&C.Plugins&&C.Plugins.LocalNotifications;if(LN)LN.requestPermissions().catch(function(){});else if(window.Notification&&Notification.permission==='default'&&!g('im_np_asked')){s('im_np_asked','1');Notification.requestPermission()}}catch(e){}}
+var liveOn=false;
+function startLive(){if(liveOn||!myUid()||!window.IMAuth||!IMAuth.user||!IMAuth.user())return;liveOn=true;askPerm();var t0=Date.now(),first=true;
+ /* user: new admin messages and replies */
+ db().collection('users').doc(myUid()).collection('inbox').onSnapshot(function(q){
+  var fresh=q.docChanges().filter(function(c){return c.type==='added'&&!(c.doc.data()||{}).read});
+  if(first){first=false;var un=q.docs.map(function(d){var x=d.data();x.id=d.id;return x}).filter(function(m){return !m.read}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+   if(un.length&&!$('#imnt'))showNotice({id:'inb'+un[0].id,type:'general',ribbon:'MESSAGE',title:'Message from Admin',body:un[0].text,later:'Close',action:'none',repeat:true},false,function(){un.forEach(function(m){db().collection('users').doc(myUid()).collection('inbox').doc(m.id).set({read:true},{merge:true}).catch(function(){})});try{if(window.IMSync&&IMSync.inbox)IMSync.inbox()}catch(e){}});return}
+  fresh.forEach(function(c){var m=c.doc.data();sysNotify('IELTS Master — Admin',String(m.text||'').slice(0,140));if(!$('#imnt'))showNotice({id:'inb'+c.doc.id,type:'general',ribbon:'MESSAGE',title:'Message from Admin',body:m.text,later:'Close',action:'none',repeat:true})});
+  try{if(window.IMSync&&IMSync.inbox)IMSync.inbox()}catch(e){}},function(){});
+ db().collection('tickets').where('uid','==',myUid()).onSnapshot(function(q){var seen=+g('im_rpl_seen')||0,mx=seen;
+  q.docs.forEach(function(d){var t=d.data();if(t.reply&&(t.replyTs||0)>seen){mx=Math.max(mx,t.replyTs||0);if(seen)sysNotify('Admin replied',String(t.reply).slice(0,140))}});if(mx>seen)s('im_rpl_seen',String(mx));try{loadReplies()}catch(e){}},function(){});
+ /* admin / helper: new user messages */
+ if(window.IMSync&&IMSync.viewer&&IMSync.viewer()){var f1=true;db().collection('tickets').onSnapshot(function(q){
+   var open=q.docs.map(function(d){var x=d.data();x.id=d.id;return x}).filter(function(t){return !t.reply}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+   if(f1){f1=false;var sn=+g('im_adm_seen')||0,nw=open.filter(function(t){return (t.ts||0)>sn});
+    if(nw.length&&!$('#imnt'))showNotice({id:'adm'+nw[0].id,type:'general',ribbon:'NEW MESSAGE',sub:nw.length+' new message'+(nw.length>1?'s':'')+' from users',title:(nw[0].name||nw[0].email||'User'),body:nw[0].text,later:'Cancel',btn:'Open Admin Inbox',action:'admin',repeat:true},false,function(){s('im_adm_seen',String(Date.now()))});return}
+   q.docChanges().forEach(function(c){if(c.type==='added'){var t=c.doc.data();if(t.ts>=t0&&t.uid!==myUid()){sysNotify('New message: '+(t.name||t.email||'User'),String(t.text||'').slice(0,140));if(!$('#imnt'))showNotice({id:'adm'+c.doc.id,type:'general',ribbon:'NEW MESSAGE',title:(t.name||t.email||'User'),body:t.text,later:'Cancel',btn:'Open Admin Inbox',action:'admin',repeat:true},false,function(){s('im_adm_seen',String(Date.now()))})}}})},function(){})}}
+window.addEventListener('imsynced',function(){setTimeout(startLive,2000)});
+window.IMNotify=sysNotify;
 
 /* ---- help / complaints ---- */
 function help(){

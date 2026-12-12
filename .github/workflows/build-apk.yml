@@ -54,8 +54,9 @@ jobs:
           import { SpeechRecognition } from '@capacitor-community/speech-recognition';
           import { App } from '@capacitor/app';
           import { Browser } from '@capacitor/browser';
+          import { LocalNotifications } from '@capacitor/local-notifications';
           App.addListener('backButton', () => { document.dispatchEvent(new Event('backbutton')); });
-          window.Capacitor && (window.Capacitor.Plugins = window.Capacitor.Plugins || {}, window.Capacitor.Plugins.App = App, window.Capacitor.Plugins.Browser = Browser);
+          window.Capacitor && (window.Capacitor.Plugins = window.Capacitor.Plugins || {}, window.Capacitor.Plugins.App = App, window.Capacitor.Plugins.Browser = Browser, window.Capacitor.Plugins.LocalNotifications = LocalNotifications);
           App.addListener('appUrlOpen', (e) => { window.dispatchEvent(new CustomEvent('imdeeplink', { detail: e.url })); });
 
           // ---- Native voice (Android Text-to-Speech) ----

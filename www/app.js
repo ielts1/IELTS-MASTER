@@ -179,7 +179,7 @@ window.addEventListener('message',function(e){var d=e.data;if(!d||!d.imaster)ret
 function withMock(cb){if(window.IMMock&&IMMock.ready)return cb();var sc=document.createElement('script');sc.src='mock.js?v=4';sc.onload=function(){IMMock.load().then(cb).catch(function(e){toast('Mock test failed to load: '+e.message)})};sc.onerror=function(){toast('Could not load Mock Tests. Check your internet.')};document.head.appendChild(sc)}
 function openMocks(){if(need())return;sub(function(){var s=$('#s-sub');s.innerHTML='<div class="in wide">'+head('Full Mock Tests','')+SKH+'</div>';wireBack(s);withMock(function(){IMMock.list(s)})},2)}
 setTimeout(function(){try{fetch('mock.js?v=4');fetch('mock/mocks.js?v=1')}catch(e){}},5000);
-window.IMApp={openMocks:openMocks,openRecent:function(){if(need())return;sub(rRecentList,2)},gem:gem,$:$,$$:$$,esc:esc,md:md,bn:bn,head:head,wireBack:wireBack,sub:sub,show:show,toast:toast,LS:LS,addHist:addHist,hist:hist,fbHTML:fbHTML,imgData:imgData,jparse:jparse,SKH:SKH,glock:glock,ghide:ghide,need:need,fdate:fdate,back:back};
+window.IMApp={openAdmin:function(){if(window.IMAdmin&&IMAdmin.goTab)IMAdmin.goTab('inbox');sub(rAdmin,5)},openMocks:openMocks,openRecent:function(){if(need())return;sub(rRecentList,2)},gem:gem,$:$,$$:$$,esc:esc,md:md,bn:bn,head:head,wireBack:wireBack,sub:sub,show:show,toast:toast,LS:LS,addHist:addHist,hist:hist,fbHTML:fbHTML,imgData:imgData,jparse:jparse,SKH:SKH,glock:glock,ghide:ghide,need:need,fdate:fdate,back:back};
 /* ---------- Reading ---------- */
 var rtab='full';
 function rReading(){

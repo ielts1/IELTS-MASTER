@@ -131,3 +131,7 @@ G. "Recent Exam Writing" (~100 questions from user's Google Drive PDF "Writing P
 - TODO: certificate photo design from owner; Listening 2–10; audio upload by owner to www/audio.
 - Mock listening template rule: audio controls hidden, autoplay, pause blocked (applies to all test-NN.html).
 - Mock purchase: per-mock paid/free + price (config mockPaid, mockPrice), purchase via payments{kind:'mock',mockN}, admin approve writes users/{uid}/mockbuy/{n} (rules added: republish firestore.rules). Prime does NOT unlock mocks. Default: mock 1 free, 2-10 paid ৳200.
+
+## Dec 12 2026 — notices, referral, notifications
+- Popup notices (`CFG.notices`, extras.js `IMNotice`, admin Inbox tab). Referral: `referrals/{newUid}`, coins = 10/referral, 100 coins = 1 mock (`users/{uid}/mockbuy` via:'coins'); admin tab 🎁. Republish `firestore.rules`.
+- Live messages: Firestore onSnapshot on inbox/tickets → in-app card + local/system notification (Capacitor LocalNotifications, bridged in build-apk.yml). Works while the app is open/recent; true background push needs FCM (+ google-services.json + sender) – not set up.

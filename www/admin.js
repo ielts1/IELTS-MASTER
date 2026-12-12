@@ -384,5 +384,5 @@ function rMore(b){
  $('#bk',b).onclick=function(){dl('ielts-master-backup-'+dkey(Date.now())+'.json',JSON.stringify({users:D.users,attempts:D.att.map(function(a){var x=Object.assign({},a);delete x.user;return x}),config:CFG}),'application/json')};
  $('#lg0',b).onclick=function(){$('#lg',b).innerHTML=sk();db.collection('adminlog').get().then(function(q){var L=q.docs.map(function(d){return d.data()}).sort(function(a,c){return c.ts-a.ts}).slice(0,100);$('#lg',b).innerHTML='<div class="adh">অ্যাডমিন লগ <small>শেষ ১০০</small></div><div class="cd">'+(L.length?L.map(function(l){return '<div class="adrow"><div class="nm"><b>'+esc(l.action)+'</b><span>'+esc(l.by)+' · '+H.fdate(l.ts)+' '+H.ftime(l.ts)+'</span></div></div>'}).join(''):'<div class="adn">কিছু নেই</div>')+'</div>'}).catch(function(e){$('#lg',b).innerHTML='<div class="cd note">'+esc((e&&e.code)||e)+'</div>'})}}
 
-window.IMAdmin={open:open};
+window.IMAdmin={open:open,goTab:function(t){tab=t}};
 })();

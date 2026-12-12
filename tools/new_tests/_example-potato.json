@@ -1,0 +1,219 @@
+{
+ "id": "pdf-the-impact-of-the-potato",
+ "title": "The Impact of the Potato",
+ "passage": [
+  "A The potato was first cultivated in South America between three and seven thousand years ago, though scientists believe they may have grown wild in the region as long as 13,000 years ago. The genetic patterns of potato distribution indicate that the potato probably originated in the mountainous west-central region of the continent.",
+  "B Early Spanish chroniclers who misused the Indian word batata (sweet potato) as the name for the potato noted the importance of the tuber to the Incan Empire. The Incas had learned to preserve the potato for storage by dehydrating and mashing potatoes into a substance called Chuchu that could be stored in a room for up to 10 years, providing excellent insurance against possible crop failures. As well as using the food as a staple crop, the Incas thought potatoes made childbirth easier and used it to treat injuries.",
+  "C The Spanish conquistadors first encountered the potato when they arrived in Peru in 1532 in search of gold, and noted Inca miners eating chuchu. At the time the Spaniards failed to realize that the potato represented a far more important treasure than either silver or gold, but they did gradually begin to use potatoes as basic rations aboard their ships. After the arrival of the potato in Spain in 1570, a few Spanish farmers began to cultivate them on a small scale, mostly as food for livestock.",
+  "D Throughout Europe, potatoes were regarded with suspicion, distaste and fear. Generally considered to be unfit for human consumption, they were used only as animal fodder and sustenance for the starving. In northern Europe, potatoes were primarily grown in botanical gardens as an exotic novelty. Even peasants refused to eat from a plant that produced ugly, misshapen tubers and that had come from a heathen civilization. Some felt that the potato plant’s resemblance to plants in the nightshade family hinted that it was the creation of witches or devils.",
+  "E In meat-loving England, farmers and urban workers regarded potatoes with extreme distaste. In 1662, the Royal Society recommended the cultivation of the tuber to the English government and the nation, but this recommendation had little impact. Potatoes did not become a staple until, during the food shortages associated with the Revolutionary Wars, the English government began to officially encourage potato cultivation. In 1795, the Board of Agriculture issued a pamphlet entitled “Hints Respecting the Culture and Use of Potatoes”; this was followed shortly by pro-potato editorials and potato recipes in The Times. Gradually, the lower classes began to follow the lead of the upper classes.",
+  "F A similar pattern emerged across the English Channel in the Netherlands, Belgium and France. While the potato slowly gained ground in eastern France (where it was often the only crop remaining after marauding soldiers plundered wheat fields and vineyards), it did not achieve widespread acceptance until the late 1700s. The peasants remained suspicious, in spite of a 1771 paper from the Faculty de Paris testifying that the potato was not harmful but beneficial. The people began to overcome their distaste when the plant received the royal seal of approval: Louis XVI began to sport a potato flower in his buttonhole, and Marie-Antoinette wore the purple potato blossom in her hair.",
+  "G Frederick the Great of Prussia saw the potato’s potential to help feed his nation and lower the price of bread, but faced the challenge of overcoming the people’s prejudice against the plant. When he issued a 1774 order for his subjects to grow potatoes as protection against famine, the town of Kolberg replied: “The things have neither smell nor taste, not even the dogs will eat them, so what use are they to us?” Trying a less direct approach to encourage his subjects to begin planting potatoes, Frederick used a bit of reverse psychology: he planted a royal field of potato plants and stationed a heavy guard to protect this field from thieves. Nearby peasants naturally assumed that anything worth guarding was worth stealing, and so snuck into the field and snatched the plants for their home gardens. Of course, this was entirely in line with Frederick’s wishes.",
+  "H Historians debate whether the potato was primarily a cause or an effect of the huge population boom in industrial-era England and Wales. Prior to 1800, the English diet had consisted primarily of meat, supplemented by bread, butter and cheese. Few vegetables were consumed, most vegetables being regarded as nutritionally worthless and potentially harmful. This view began to change gradually in the late 1700s. The Industrial Revolution was drawing an ever increasing percentage of the populace into crowded cities, where only the richest could afford homes with ovens or coal storage rooms, and people were working 12–16 hour days which left them with little time or energy to prepare food. High yielding, easily prepared potato crops were the obvious solution to England’s food problems.",
+  "I Whereas most of their neighbors regarded the potato with suspicion and had to be persuaded to use it by the upper classes, the Irish peasantry embraced the tuber more passionately than anyone since the Incas. The potato was well suited to the Irish soil and climate, and its high yield suited the most important concern of most Irish farmers: to feed their families.",
+  "J The most dramatic example of the potato’s potential to alter population patterns occurred in Ireland, where the potato had become a staple by 1800. The Irish population doubled to eight million between 1780 and 1841, this without any significant expansion of industry or reform of agricultural techniques beyond the widespread cultivation of the potato. Though Irish landholding practices were primitive in comparison with those of England, the potato’s high yields allowed even the poorest farmers to produce more healthy food than they needed with scarcely any investment or hard labor. Even children could easily plant, harvest and cook potatoes, which of course required no threshing, curing or grinding. The abundance provided by potatoes greatly decreased infant mortality and encouraged early marriage."
+ ],
+ "questions": [
+  {
+   "number": 1,
+   "text": "The early Spanish used the Incan name 'Chuchu' for the potato.",
+   "options": [
+    {
+     "letter": "TRUE",
+     "text": "TRUE"
+    },
+    {
+     "letter": "FALSE",
+     "text": "FALSE"
+    },
+    {
+     "letter": "NOT GIVEN",
+     "text": "NOT GIVEN"
+    }
+   ],
+   "type": "tfng",
+   "answer": "FALSE",
+   "ngNote": false,
+   "evidence": "Early Spanish chroniclers who misused the Indian word batata (sweet potato) as the name for the potato"
+  },
+  {
+   "number": 2,
+   "text": "The Spanish came to Peru in search of potatoes.",
+   "options": [
+    {
+     "letter": "TRUE",
+     "text": "TRUE"
+    },
+    {
+     "letter": "FALSE",
+     "text": "FALSE"
+    },
+    {
+     "letter": "NOT GIVEN",
+     "text": "NOT GIVEN"
+    }
+   ],
+   "type": "tfng",
+   "answer": "FALSE",
+   "ngNote": false,
+   "evidence": "The Spanish conquistadors first encountered the potato when they arrived in Peru in 1532 in search of gold"
+  },
+  {
+   "number": 3,
+   "text": "The Spanish believed that potatoes had the same nutritional value as other vegetables.",
+   "options": [
+    {
+     "letter": "TRUE",
+     "text": "TRUE"
+    },
+    {
+     "letter": "FALSE",
+     "text": "FALSE"
+    },
+    {
+     "letter": "NOT GIVEN",
+     "text": "NOT GIVEN"
+    }
+   ],
+   "type": "tfng",
+   "answer": "NOT GIVEN",
+   "ngNote": true,
+   "evidence": null
+  },
+  {
+   "number": 4,
+   "text": "Farmers at that time denied to eat potatoes because they produced ugly, misshapen tubers.",
+   "options": [
+    {
+     "letter": "TRUE",
+     "text": "TRUE"
+    },
+    {
+     "letter": "FALSE",
+     "text": "FALSE"
+    },
+    {
+     "letter": "NOT GIVEN",
+     "text": "NOT GIVEN"
+    }
+   ],
+   "type": "tfng",
+   "answer": "TRUE",
+   "ngNote": false,
+   "evidence": "Even peasants refused to eat from a plant that produced ugly, misshapen tubers and that had come from a heathen civilization."
+  },
+  {
+   "number": 5,
+   "text": "The popularity of potatoes in England increased because of food shortages associated with the Revolutionary Wars.",
+   "options": [
+    {
+     "letter": "TRUE",
+     "text": "TRUE"
+    },
+    {
+     "letter": "FALSE",
+     "text": "FALSE"
+    },
+    {
+     "letter": "NOT GIVEN",
+     "text": "NOT GIVEN"
+    }
+   ],
+   "type": "tfng",
+   "answer": "TRUE",
+   "ngNote": false,
+   "evidence": "Potatoes did not become a staple until, during the food shortages associated with the Revolutionary Wars, the English government began to officially encourage potato cultivation."
+  },
+  {
+   "number": 6,
+   "text": "In France, people began to overcome their dislike of potatoes after the King put a potato .................. in his buttonhole.",
+   "options": [],
+   "type": "completion",
+   "answer": "flower",
+   "ngNote": false,
+   "evidence": "Louis XVI began to sport a potato flower in his buttonhole"
+  },
+  {
+   "number": 7,
+   "text": "Frederick recognised the potential of potatoes, but he had to overcome ordinary people's .................. against the plant.",
+   "options": [],
+   "type": "completion",
+   "answer": "prejudice",
+   "ngNote": false,
+   "evidence": "faced the challenge of overcoming the people’s prejudice against the plant"
+  },
+  {
+   "number": 8,
+   "text": "The King of Prussia used a form of .................. psychology to encourage people to accept potatoes.",
+   "options": [],
+   "type": "completion",
+   "answer": "reverse",
+   "ngNote": false,
+   "evidence": "Frederick used a bit of reverse psychology"
+  },
+  {
+   "number": 9,
+   "text": "Before 1800, the English primarily ate .................., supplemented by bread, butter and cheese.",
+   "options": [],
+   "type": "completion",
+   "answer": "meat",
+   "ngNote": false,
+   "evidence": "Prior to 1800, the English diet had consisted primarily of meat, supplemented by bread, butter and cheese."
+  },
+  {
+   "number": 10,
+   "text": "High-yielding potato .................. were the obvious solution to England's food problems.",
+   "options": [],
+   "type": "completion",
+   "answer": "crops",
+   "ngNote": false,
+   "evidence": "High yielding, easily prepared potato crops were the obvious solution to England’s food problems."
+  },
+  {
+   "number": 11,
+   "text": "The Irish .................. and climate were well suited to growing potatoes.",
+   "options": [],
+   "type": "completion",
+   "answer": "soil",
+   "ngNote": false,
+   "evidence": "The potato was well suited to the Irish soil and climate"
+  },
+  {
+   "number": 12,
+   "text": "The widespread .................. of potatoes contributed to the doubling of the Irish population between 1780 and 1841.",
+   "options": [],
+   "type": "completion",
+   "answer": "cultivation",
+   "ngNote": false,
+   "evidence": "The Irish population doubled to eight million between 1780 and 1841, this without any significant expansion of industry or reform of agricultural techniques beyond the widespread cultivation of the potato."
+  },
+  {
+   "number": 13,
+   "text": "The potato's high yields enabled the poorest farmers to produce more healthy food with scarcely any .................. or hard labour.",
+   "options": [],
+   "type": "completion",
+   "answer": "investment",
+   "ngNote": false,
+   "evidence": "the potato’s high yields allowed even the poorest farmers to produce more healthy food than they needed with scarcely any investment or hard labor"
+  }
+ ],
+ "groups": [
+  {
+   "start": 1,
+   "end": 5,
+   "title": "Questions 1–5",
+   "questionType": "true_false_not_given",
+   "instructionSource": "source-pdf",
+   "instruction": "Do the following statements agree with the information given in Reading Passage 1?\nIn boxes 1–5 on your answer sheet, write\nTRUE if the statement agrees with the information\nFALSE if the statement contradicts the information\nNOT GIVEN if there is no information on this"
+  },
+  {
+   "start": 6,
+   "end": 13,
+   "title": "Questions 6–13",
+   "questionType": "sentence_completion",
+   "instructionSource": "source-pdf",
+   "instruction": "Complete the sentences below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 6–13 on your answer sheet."
+  }
+ ],
+ "explain": {}
+}

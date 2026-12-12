@@ -52,6 +52,49 @@ function notices(){if($('#imnt')||$('#imban')||!window.IMAuth||!IMAuth.user||!IM
 window.addEventListener('imcfg',function(){setTimeout(notices,1200)});window.addEventListener('imsynced',function(){setTimeout(notices,1500)});
 window.IMNotice={show:showNotice,types:NT};
 
+/* ---- referral: invite friends, earn coins, buy mock tests ---- */
+var RPT=10,MCOIN=100;
+try{var q=new URLSearchParams(location.search).get('ref');if(q&&/^[A-Za-z0-9]{10,40}$/.test(q)&&!g('im_ref_done')){s('im_ref_pending',q)}}catch(e){}
+function myUid(){return window.IMSync&&IMSync.uid&&IMSync.uid()}
+function profDone(){try{var p=JSON.parse(g('im_profile')||'null');return !!(p&&(p.name||p.ts))}catch(e){return false}}
+function claimRef(code,manual){var me=myUid();if(!me||!code)return Promise.resolve('no');
+ if(code===me){s('im_ref_pending','');return Promise.resolve('self')}
+ var u=IMAuth.user();var nm='';try{nm=JSON.parse(g('im_name')||'""')}catch(e){}
+ return db().collection('referrals').doc(me).get().then(function(d){if(d.exists){s('im_ref_done','1');s('im_ref_pending','');return 'already'}
+  return db().collection('referrals').doc(me).set({newUid:me,referrerUid:code,newName:nm||(u&&u.displayName)||'',newEmail:(u&&u.email)||'',ts:Date.now()}).then(function(){s('im_ref_done','1');s('im_ref_pending','');return 'ok'})}).catch(function(e){if(!manual&&e&&e.code==='permission-denied'){s('im_ref_pending','')}return 'err'})}
+function tryClaim(){var c=g('im_ref_pending');if(c&&myUid()&&profDone()&&window.IMAuth&&IMAuth.user&&IMAuth.user())claimRef(c)}
+window.addEventListener('imsynced',function(){setTimeout(tryClaim,2500)});setInterval(tryClaim,60000);
+var rcss=document.createElement('style');rcss.textContent='#imx .rz{background:linear-gradient(135deg,#7C3AED,#2563EB 60%,#06B6D4);color:#fff;border-radius:22px;padding:20px 18px;margin-bottom:14px;box-shadow:0 10px 26px rgba(79,70,229,.35)}#imx .rz h2{margin:0 0 4px;font-size:22px}#imx .rz p{margin:0 0 12px;font-size:14px;opacity:.95}#imx .rz .rc{font-size:40px;font-weight:900;line-height:1}#imx .rz .rc small{font-size:15px;font-weight:700;opacity:.9}'+
+'#imx .rg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}#imx .rg div{background:#fff;border:1px solid #E2E8F2;border-radius:16px;padding:12px 6px;text-align:center}#imx .rg b{display:block;font-size:22px}#imx .rg span{font-size:11.5px;opacity:.7}'+
+'#imx .rl{display:flex;align-items:center;gap:8px;background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:14px;padding:10px 12px;margin:8px 0}#imx .rl span{flex:1;font-size:12.5px;word-break:break-all;color:#334155}#imx .rl button,#imx .rb{border:0;background:#2563EB;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700}#imx .rb.g{background:#16A34A}#imx .rb:disabled{opacity:.45}'+
+'#imx .rm{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF2F7;font-size:14.5px}#imx .rm:last-child{border:0}#imx .rm div{flex:1}#imx .rm small{display:block;opacity:.65;font-size:12px}#imx .rh{font-weight:800;margin:14px 2px 8px;font-size:15.5px}'+
+'@media(prefers-color-scheme:dark){#imx .rg div{background:#131C2E;border-color:#25324A}#imx .rl{background:#0F1A2D;border-color:#334155}#imx .rl span{color:#CBD5E1}#imx .rm{border-color:#25324A}}';document.head.appendChild(rcss);
+function loadMocks(){return window.MOCKS?Promise.resolve():new Promise(function(res){var sc=document.createElement('script');sc.src='mock/mocks.js?v=1';sc.onload=res;sc.onerror=res;document.head.appendChild(sc)})}
+function refPage(){
+ var me=myUid();if(!me){alert('Please log in first');return}
+ var link='https://ieltsmaster.github.io/?ref='+me;
+ var o=panel('🎁 Refer & Earn','<div class="rz"><h2>Invite friends, get free mock tests</h2><p>You get <b>'+RPT+' coins</b> for every friend who joins with your link and completes their account. <b>'+MCOIN+' coins</b> = 1 Full Mock Test.</p><div class="rc"><span id="rcn">…</span> <small>coins</small></div></div>'+
+ '<div class="rg"><div><b id="rf">…</b><span>Friends joined</span></div><div><b id="re">…</b><span>Coins earned</span></div><div><b id="rs">…</b><span>Coins spent</span></div></div>'+
+ '<div class="xc"><b>Your invite link</b><div class="rl"><span>'+esc(link)+'</span><button type="button" id="rcp">Copy</button></div><button class="xb" id="rsh" type="button">📤 Share with friends</button></div>'+
+ '<div class="rh">🎓 Unlock a mock test with coins</div><div class="xc" id="rmk">Loading…</div>'+
+ '<div class="rh">👥 Friends you invited</div><div class="xc" id="rls">Loading…</div>'+
+ '<div id="rcd"></div>');
+ var st={refs:[],buys:{}};
+ function paint(){var earned=st.refs.length*RPT,spent=0,k;for(k in st.buys)if(st.buys[k].via==='coins')spent+=st.buys[k].coins||MCOIN;var bal=Math.max(0,earned-spent);
+  $('#rcn',o).textContent=bal;$('#rf',o).textContent=st.refs.length;$('#re',o).textContent=earned;$('#rs',o).textContent=spent;
+  $('#rls',o).innerHTML=st.refs.length?st.refs.map(function(r){return '<div class="rm"><div><b>'+esc(r.newName||'Friend')+'</b><small>Joined '+fd(r.ts)+'</small></div><span class="xg k">+'+RPT+' coins</span></div>'}).join(''):'<div style="opacity:.7">No friends yet. Share your link!</div>';
+  var M=window.MOCKS||[];$('#rmk',o).innerHTML=M.length?M.map(function(m){var has=!!st.buys[m.n],ready=!!m.lis;return '<div class="rm"><div><b>Mock Test '+('0'+m.n).slice(-2)+'</b><small>'+(has?'Unlocked ✓':ready?MCOIN+' coins':'Coming soon')+'</small></div>'+(has?'<span class="xg k">Unlocked</span>':'<button class="rb g" data-n="'+m.n+'" type="button"'+((!ready||bal<MCOIN)?' disabled':'')+'>Unlock · '+MCOIN+' 🪙</button>')+'</div>'}).join(''):'<div style="opacity:.7">Mock tests will appear here.</div>';
+  Array.prototype.forEach.call(o.querySelectorAll('[data-n]'),function(b){b.onclick=function(){var n=+b.dataset.n;if(bal<MCOIN)return;if(!confirm('Use '+MCOIN+' coins to unlock Mock Test '+n+'?'))return;b.disabled=true;
+   db().collection('users').doc(me).collection('mockbuy').doc(String(n)).set({n:n,ts:Date.now(),via:'coins',coins:MCOIN}).then(function(){st.buys[n]={via:'coins',coins:MCOIN};try{var c=JSON.parse(g('im_mock_buys_'+me)||'{}');c[n]=true;s('im_mock_buys_'+me,JSON.stringify(c))}catch(e){}paint()}).catch(function(){b.disabled=false;alert('Could not unlock. Check your internet.')})}});
+  var cd=$('#rcd',o);if(!st.mine&&!g('im_ref_done'))cd.innerHTML='<div class="rh">Have a friend\'s invite code?</div><div class="xc"><input id="rcc" placeholder="Paste invite code or link"><button class="xb" id="rcg" type="button">Apply</button></div>';else cd.innerHTML='';
+  var gb=$('#rcg',o);if(gb)gb.onclick=function(){var v=($('#rcc',o).value||'').trim();var m=v.match(/ref=([A-Za-z0-9]+)/);if(m)v=m[1];if(!/^[A-Za-z0-9]{10,40}$/.test(v)){alert('Invalid code');return}if(!profDone()){alert('Please complete your profile first (Home → Complete your profile).');return}
+   gb.disabled=true;claimRef(v,true).then(function(r){alert(r==='ok'?'Done! Your friend got their coins.':r==='self'?'You cannot use your own code.':r==='already'?'You already used an invite code.':'Could not apply this code.');load()})}}
+ function load(){Promise.all([loadMocks(),db().collection('referrals').where('referrerUid','==',me).get(),db().collection('users').doc(me).collection('mockbuy').get(),db().collection('referrals').doc(me).get()]).then(function(r){
+   st.refs=r[1].docs.map(function(d){return d.data()}).sort(function(a,b){return b.ts-a.ts});st.buys={};r[2].docs.forEach(function(d){st.buys[d.id]=d.data()});st.mine=r[3].exists;if(st.mine)s('im_ref_done','1');paint()}).catch(function(){$('#rls',o).innerHTML='<div style="opacity:.7">Could not load. Check your internet.</div>';$('#rmk',o).innerHTML=''})}
+ $('#rcp',o).onclick=function(){var b=this;try{navigator.clipboard.writeText(link);b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy'},1500)}catch(e){prompt('Copy:',link)}};
+ $('#rsh',o).onclick=function(){var t='Join me on IELTS Master – practice all 4 IELTS modules with AI feedback! '+link;if(navigator.share)navigator.share({title:'IELTS Master',text:t,url:link}).catch(function(){});else{try{navigator.clipboard.writeText(t);alert('Link copied! Send it to your friends.')}catch(e){prompt('Copy:',t)}}};
+ load()}
+
 /* ---- help / complaints ---- */
 function help(){
  var o=panel('💬 Help','<div class="xc">Write your problem or question here. The admin will reply.<textarea id="xt" rows="4" placeholder="Write your message..."></textarea><button class="xb" id="xs" type="button">Send</button></div><div id="xl"></div>');
@@ -76,6 +119,7 @@ function primePage(opt){
  '<div class="pbn"><div><i>✓</i>All Prime Reading, Writing &amp; Recent Exam tests</div><div><i>✓</i>Prime Paraphrasing &amp; Structure lessons</div><div><i>✓</i>Speaking practice &amp; Learn Speaking (if Prime)</div><div><i>✓</i>No daily limit on AI feedback</div></div>')+
  '<div class="ps"><h4><em>1</em>Send money</h4><div class="pt"><button type="button" data-m="bKash"'+(meth==='bKash'?' class="on"':'')+'>bKash</button><button type="button" data-m="Nagad"'+(meth==='Nagad'?' class="on"':'')+'>Nagad</button></div><div class="pn"><b id="xn"></b><button type="button" id="xcp">Copy</button></div><div class="pa">Use <b>Send Money</b> and send <b>'+esc(price)+'</b> to this number.'+(p.note?'<br>'+esc(p.note):'')+'</div></div>'+
  '<div class="ps"><h4><em>2</em>Enter your TrxID</h4><input id="xr" placeholder="TrxID (e.g. 8N7A6D5EX3)" autocapitalize="characters"><input id="xa" placeholder="Amount you sent (৳)" inputmode="numeric"><button class="xb" id="xs" type="button">Submit payment</button><div class="pa" style="margin-top:8px">3. We check it and unlock '+(MK?'this mock test':'Prime')+' for you — usually within a few hours.</div></div><div id="xl"></div>');
+ if(MK){var cb=document.createElement('div');cb.className='xc';cb.innerHTML='<b>🪙 Have coins?</b> Unlock this mock with '+MCOIN+' coins — earn coins by inviting friends.<button class="xb" id="xcoin" type="button">🎁 Open Refer &amp; Earn</button>';var z=o.querySelector('.pz');if(z)z.after(cb);$('#xcoin',o).onclick=function(){o.remove();refPage()}}
  function paint(){$$m(o);var n=meth==='bKash'?p.bkash:p.nagad;$('#xn',o).textContent=n||'Number not set yet';$$a('[data-m]',o).forEach(function(b){b.classList.toggle('on',b.dataset.m===meth)})}
  function $$m(){}function $$a(q,r){return Array.prototype.slice.call((r||document).querySelectorAll(q))}
  $$a('[data-m]',o).forEach(function(b){b.onclick=function(){meth=b.dataset.m;paint()}});paint();
@@ -83,7 +127,7 @@ function primePage(opt){
  function list(){db().collection('payments').where('uid','==',IMSync.uid()).get().then(function(q){var Y=q.docs.map(function(d){return d.data()}).filter(function(y){return MK?y.mockN===MK:!y.mockN}).sort(function(a,b){return b.ts-a.ts});$('#xl',o).innerHTML=Y.length?'<div class="ps"><h4>Your payments</h4>'+Y.map(function(y){return '<div style="padding:8px 0;border-top:1px solid #EEF2F7;font-size:14px">'+esc(y.method)+' · '+esc(y.trx)+' <span class="pst2 '+(y.status==='approved'?'k':y.status==='rejected'?'x':'r')+'">'+(y.status==='approved'?'Approved ✓':y.status==='rejected'?'Rejected':'Checking…')+'</span><div style="opacity:.6;font-size:12px;margin-top:2px">'+fd(y.ts)+(y.amount?' · ৳'+esc(y.amount):'')+'</div></div>'}).join('')+'</div>':''}).catch(function(){})}
  list();
  $('#xs',o).onclick=function(){var t=$('#xr',o).value.trim().toUpperCase();if(t.length<6){alert('Enter the TrxID from your payment message');return}var u=IMAuth.user();this.disabled=true;var bt=this;db().collection('payments').add({uid:IMSync.uid(),email:IMAuth.email(),name:(u&&u.displayName)||'',method:meth,trx:t,amount:$('#xa',o).value.trim(),ts:Date.now(),status:'pending',kind:MK?'mock':'prime',mockN:MK||0}).then(function(){$('#xr',o).value='';bt.disabled=false;list();alert('Payment submitted. We will check and unlock it soon.')}).catch(function(){bt.disabled=false;alert('Could not send. Check your internet.')})}}
-window.IMExtras={help:help,prime:function(){primePage()},buyMock:function(n,price){primePage({mock:n,price:price})},isPrime:prime};
+window.IMExtras={refer:refPage,help:help,prime:function(){primePage()},buyMock:function(n,price){primePage({mock:n,price:price})},isPrime:prime};
 
 /* ---- gating helper for tests ---- */
 window.IMGate={isPrimeOnly:function(f){return ((window.IMCfg||{}).primeOnly||[]).indexOf(f)>=0},hidden:function(f){return ((window.IMCfg||{}).hidden||[]).indexOf(f)>=0},locked:function(f){return ((window.IMCfg||{}).primeOnly||[]).indexOf(f)>=0&&!prime()}};

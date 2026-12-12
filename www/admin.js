@@ -43,7 +43,7 @@ function load(force){
  })}
 
 /* ================= shell ================= */
-var TABS=[['dash','📊 ড্যাশবোর্ড'],['users','👥 ইউজার'],['content','📚 কনটেন্ট'],['inbox','📣 ইনবক্স'],['ai','🤖 AI'],['prime','⭐ Prime'],['more','⚙️ আরও']];
+var TABS=[['dash','📊 ড্যাশবোর্ড'],['users','👥 ইউজার'],['content','📚 কনটেন্ট'],['inbox','📣 ইনবক্স'],['ai','🤖 AI'],['prime','⭐ Prime'],['refer','🎁 রেফারেল'],['more','⚙️ আরও']];
 function open(h){
  H=h;S=h.s;db=IMSync.db();CFG=window.IMCfg||{};css();
  S.innerHTML='<div class="in wide">'+H.head('অ্যাডমিন প্যানেল',IMAuth.email())+'<div class="adt" id="adt">'+TABS.map(function(t){return '<button type="button" data-t="'+t[0]+'"'+(t[0]===tab?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</div><div id="adb">'+sk()+'</div></div>';
@@ -52,7 +52,7 @@ function open(h){
  render()}
 function render(){
  var b=$('#adb',S);b.innerHTML=sk();
- load().then(function(){var f={dash:rDash,users:rUsers,content:rContent,inbox:rInbox,ai:rAI,prime:rPrime,more:rMore}[tab];f(b)}).catch(function(e){b.innerHTML='<div class="cd note">লোড হয়নি: '+esc((e&&e.code)||e)+'<br>Firestore চালু ও Rules Publish করা আছে কিনা দেখুন।</div>'})}
+ load().then(function(){var f={dash:rDash,users:rUsers,content:rContent,inbox:rInbox,ai:rAI,prime:rPrime,refer:rRefer,more:rMore}[tab];f(b)}).catch(function(e){b.innerHTML='<div class="cd note">লোড হয়নি: '+esc((e&&e.code)||e)+'<br>Firestore চালু ও Rules Publish করা আছে কিনা দেখুন।</div>'})}
 function main(){return IMSync.admin()}
 function guard(){if(!main()){H.toast('এটা শুধু মূল অ্যাডমিন করতে পারবেন');return false}return true}
 
@@ -289,6 +289,21 @@ function compose(preset){
 /* ================= inbox ================= */
 function sw(id,t,sub,on){return '<div class="adsw"><div><b>'+t+'</b><small>'+sub+'</small></div><button type="button" id="'+id+'" class="'+(on?'on':'')+'"></button></div>'}
 
+
+function rRefer(b){
+ Promise.all([db.collection('referrals').get(),db.collection('users').get(),db.collectionGroup('mockbuy').get()]).then(function(r){
+  var R=r[0].docs.map(function(d){return d.data()}).sort(function(a,c){return (c.ts||0)-(a.ts||0)});
+  var U={};r[1].docs.forEach(function(d){var x=d.data();U[d.id]=x});
+  var spent={},coinBuys=[];r[2].docs.forEach(function(d){var x=d.data(),u=d.ref.parent.parent.id;if(x.via==='coins'){spent[u]=(spent[u]||0)+(x.coins||100);coinBuys.push({u:u,n:x.n||d.id,ts:x.ts})}});
+  var by={};R.forEach(function(x){(by[x.referrerUid]=by[x.referrerUid]||[]).push(x)});
+  var nm=function(u){var x=U[u]||{};return esc(x.name||x.email||u)};
+  var rows=Object.keys(by).sort(function(a,c){return by[c].length-by[a].length}).map(function(u){var e=by[u].length*10,sp=spent[u]||0;return '<div class="adrow" style="align-items:flex-start"><div class="nm" style="white-space:normal"><b style="white-space:normal">'+nm(u)+'</b><span style="white-space:normal">'+esc((U[u]||{}).email||'')+'</span><span style="white-space:normal">বন্ধু: '+by[u].map(function(x){return esc(x.newName||x.newEmail||'?')}).join(', ')+'</span></div><div style="text-align:right;font-size:13px"><b>'+by[u].length+' জন</b><br>'+e+' কয়েন<br><span style="opacity:.7">খরচ '+sp+'</span></div></div>'}).join('');
+  var tc=R.length*10,ts=0;Object.keys(spent).forEach(function(u){ts+=spent[u]});
+  b.innerHTML='<div class="adh">🎁 রেফারেল সারাংশ</div><div class="cd"><div class="adrow"><div class="nm"><b>মোট রেফারেল</b></div><b>'+R.length+'</b></div><div class="adrow"><div class="nm"><b>মোট কয়েন দেওয়া হয়েছে</b></div><b>'+tc+'</b></div><div class="adrow"><div class="nm"><b>কয়েন খরচ (মক কেনা)</b></div><b>'+ts+'</b></div><div class="adrow"><div class="nm"><b>রেফার করেছে এমন ইউজার</b></div><b>'+Object.keys(by).length+'</b></div></div>'+
+  '<div class="adh">👥 কে কাকে রেফার করেছে</div><div class="cd">'+(rows||'<div class="adn">এখনো কোনো রেফারেল নেই</div>')+'</div>'+
+  '<div class="adh">🕒 সাম্প্রতিক রেফারেল</div><div class="cd">'+(R.slice(0,30).map(function(x){return '<div class="adrow"><div class="nm"><b>'+esc(x.newName||x.newEmail||'?')+'</b><span>রেফার করেছে: '+nm(x.referrerUid)+' · '+H.fdate(x.ts)+'</span></div></div>'}).join('')||'<div class="adn">—</div>')+'</div>'+
+  '<div class="adh">🎓 কয়েন দিয়ে মক আনলক</div><div class="cd">'+(coinBuys.sort(function(a,c){return (c.ts||0)-(a.ts||0)}).map(function(x){return '<div class="adrow"><div class="nm"><b>'+nm(x.u)+'</b><span>Mock '+x.n+' · '+H.fdate(x.ts)+'</span></div><b>100 🪙</b></div>'}).join('')||'<div class="adn">এখনো কেউ কয়েন খরচ করেনি</div>')+'</div>'
+ }).catch(function(e){b.innerHTML='<div class="cd note">লোড হয়নি: '+esc((e&&e.code)||e)+' — Firestore rules আবার Publish করুন</div>'})}
 var NTY={offer:'🎁 অফার',mock:'🎓 নতুন মক টেস্ট',exam:'📝 নতুন রিসেন্ট এক্সাম',update:'🚀 আপডেট',general:'📣 সাধারণ নোটিশ'};
 var NAC={none:'কিছু না (শুধু বন্ধ হবে)',prime:'Premium পেজ খুলবে',mocks:'Full Mock Test লিস্ট খুলবে',recent:'Recent Exam Writing খুলবে',link:'লিঙ্ক খুলবে'};
 function ntList(b){

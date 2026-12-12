@@ -705,6 +705,7 @@ function rSettings(){
  var h='<h1 class="h1">Settings</h1>';
  h+='<div class="sxp"><div class="av sxav" id="sxav"></div><div class="sxn"><b>'+esc(nm||'Your name')+'</b><span>'+esc(email||'Not signed in')+'</span></div><button type="button" class="sxe" data-r="Name">Edit</button></div>';
  if(window.IMSync&&IMSync.viewer()&&$('#adrow'))h+='<div class="sxa" data-r="#adrow"><div class="sxai">🛡️</div><div class="sxat"><b>Admin Panel</b><span>Users · tests · messages · Prime · AI</span></div><i>›</i></div>';
+ h+='<div class="sxg" data-r="#refer" style="background:linear-gradient(135deg,#7C3AED,#2563EB)"><div class="sxai">🎁</div><div class="sxat"><b>Refer &amp; Earn</b><span>Invite friends · earn coins · unlock mock tests</span></div><i>›</i></div>';
  h+='<div class="sxg" data-r="#prime"><div class="sxai">⭐</div><div class="sxat"><b>'+(prime?'Prime is active':'Go Prime')+'</b><span>'+(prime?'Thank you for supporting IELTS Master':'Unlock all tests and unlimited AI feedback')+'</span></div><i>›</i></div>';
  function grp(t,items){var b='';items.forEach(function(it){var r=typeof it[2]==='string'&&it[2].charAt(0)==='#'?$(it[2],inn):R(it[2]);if(!r||r.style.display==='none')return;
    var tg=$('.tg',r);b+='<div class="sxr" data-r="'+it[2]+'"><div class="sxi" style="background:'+it[3]+'">'+it[0]+'</div><div class="sxt">'+it[1]+'</div>'+(tg?'<div class="sxs'+(tg.classList.contains('off')?'':' on')+'"></div>':'<span class="sxv">'+esc(V(r))+'</span><i>›</i>')+'</div>'});
@@ -718,7 +719,7 @@ function rSettings(){
  x.innerHTML=h;inn.appendChild(x);
  var pe=$('#explan');if(pe){$('#sxplan',x).appendChild(pe);pe.style.display=''}
  paintAv($('#sxav',x),nm||'S');
- $$('[data-r]',x).forEach(function(e){e.onclick=function(){var k=e.dataset.r;if(k==='#prime'){if(window.IMExtras)IMExtras.prime();return}var r=k.charAt(0)==='#'?$(k,inn):R(k);if(r&&r.onclick)r.onclick()}});
+ $$('[data-r]',x).forEach(function(e){e.onclick=function(){var k=e.dataset.r;if(k==='#prime'){if(window.IMExtras)IMExtras.prime();return}if(k==='#refer'){if(window.IMExtras)IMExtras.refer();return}var r=k.charAt(0)==='#'?$(k,inn):R(k);if(r&&r.onclick)r.onclick()}});
  var ap=$('#sxav',x);ap.onclick=function(ev){ev.stopPropagation()};var eb=$('.sxe',x);eb.onclick=function(ev){ev.stopPropagation();sub(editProfile,3)};
 }
 function editProfile(){

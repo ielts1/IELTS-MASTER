@@ -212,6 +212,7 @@ html=f'''<!doctype html>
 <title>IELTS Master – Free IELTS Practice, Mock Tests &amp; AI Feedback</title>
 <meta name="description" content="IELTS Master: free IELTS Reading, Listening, Writing and Speaking practice with full mock tests, band score estimates and AI feedback. Made for Bangladeshi IELTS learners.">
 <link rel="canonical" href="https://ieltsmaster.github.io/">
+<meta name="google-site-verification" content="W3F2noBl5C3nIJqNGv1g6asahsLft7fv4jj576_Lyq4" />
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website"><meta property="og:site_name" content="IELTS Master"><meta property="og:url" content="https://ieltsmaster.github.io/">
 <meta property="og:title" content="IELTS Master – Free IELTS Practice, Mock Tests &amp; AI Feedback">

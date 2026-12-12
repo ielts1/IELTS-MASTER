@@ -53,7 +53,7 @@ window.addEventListener('imcfg',function(){setTimeout(notices,1200)});window.add
 window.IMNotice={show:showNotice,types:NT};
 
 /* ---- referral: invite friends, earn coins, buy mock tests ---- */
-var RPT=10,MCOIN=100;
+var RPT=10,MCOIN=100;function syncCoin(){var C=window.IMCfg||{};RPT=+C.refReward>0?+C.refReward:10;MCOIN=+C.mockCoins>0?+C.mockCoins:100}
 try{var q=new URLSearchParams(location.search).get('ref');if(q&&/^[A-Za-z0-9]{10,40}$/.test(q)&&!g('im_ref_done')){s('im_ref_pending',q)}}catch(e){}
 function myUid(){return window.IMSync&&IMSync.uid&&IMSync.uid()}
 function profDone(){try{var p=JSON.parse(g('im_profile')||'null');return !!(p&&(p.name||p.ts))}catch(e){return false}}
@@ -61,7 +61,7 @@ function claimRef(code,manual){var me=myUid();if(!me||!code)return Promise.resol
  if(code===me){s('im_ref_pending','');return Promise.resolve('self')}
  var u=IMAuth.user();var nm='';try{nm=JSON.parse(g('im_name')||'""')}catch(e){}
  return db().collection('referrals').doc(me).get().then(function(d){if(d.exists){s('im_ref_done','1');s('im_ref_pending','');return 'already'}
-  return db().collection('referrals').doc(me).set({newUid:me,referrerUid:code,newName:nm||(u&&u.displayName)||'',newEmail:(u&&u.email)||'',ts:Date.now()}).then(function(){s('im_ref_done','1');s('im_ref_pending','');return 'ok'})}).catch(function(e){if(!manual&&e&&e.code==='permission-denied'){s('im_ref_pending','')}return 'err'})}
+  return db().collection('referrals').doc(me).set({newUid:me,referrerUid:code,newName:nm||(u&&u.displayName)||'',newEmail:(u&&u.email)||'',coins:(syncCoin(),RPT),ts:Date.now()}).then(function(){s('im_ref_done','1');s('im_ref_pending','');return 'ok'})}).catch(function(e){if(!manual&&e&&e.code==='permission-denied'){s('im_ref_pending','')}return 'err'})}
 function tryClaim(){var c=g('im_ref_pending');if(c&&myUid()&&profDone()&&window.IMAuth&&IMAuth.user&&IMAuth.user())claimRef(c)}
 window.addEventListener('imsynced',function(){setTimeout(tryClaim,2500)});setInterval(tryClaim,60000);
 var rcss=document.createElement('style');rcss.textContent='#imx .rz{background:linear-gradient(135deg,#7C3AED,#2563EB 60%,#06B6D4);color:#fff;border-radius:22px;padding:20px 18px;margin-bottom:14px;box-shadow:0 10px 26px rgba(79,70,229,.35)}#imx .rz h2{margin:0 0 4px;font-size:22px}#imx .rz p{margin:0 0 12px;font-size:14px;opacity:.95}#imx .rz .rc{font-size:40px;font-weight:900;line-height:1}#imx .rz .rc small{font-size:15px;font-weight:700;opacity:.9}'+
@@ -71,7 +71,7 @@ var rcss=document.createElement('style');rcss.textContent='#imx .rz{background:l
 '@media(prefers-color-scheme:dark){#imx .rg div{background:#131C2E;border-color:#25324A}#imx .rl{background:#0F1A2D;border-color:#334155}#imx .rl span{color:#CBD5E1}#imx .rm{border-color:#25324A}}';document.head.appendChild(rcss);
 function loadMocks(){return window.MOCKS?Promise.resolve():new Promise(function(res){var sc=document.createElement('script');sc.src='mock/mocks.js?v=1';sc.onload=res;sc.onerror=res;document.head.appendChild(sc)})}
 function refPage(){
- var me=myUid();if(!me){alert('Please log in first');return}
+ syncCoin();var me=myUid();if(!me){alert('Please log in first');return}
  var link='https://ieltsmaster.github.io/?ref='+me;
  var o=panel('🎁 Refer & Earn','<div class="rz"><h2>Invite friends, get free mock tests</h2><p>You get <b>'+RPT+' coins</b> for every friend who joins with your link and completes their account. <b>'+MCOIN+' coins</b> = 1 Full Mock Test.</p><div class="rc"><span id="rcn">…</span> <small>coins</small></div></div>'+
  '<div class="rg"><div><b id="rf">…</b><span>Friends joined</span></div><div><b id="re">…</b><span>Coins earned</span></div><div><b id="rs">…</b><span>Coins spent</span></div></div>'+
@@ -80,9 +80,9 @@ function refPage(){
  '<div class="rh">👥 Friends you invited</div><div class="xc" id="rls">Loading…</div>'+
  '<div id="rcd"></div>');
  var st={refs:[],buys:{}};
- function paint(){var earned=st.refs.length*RPT,spent=0,k;for(k in st.buys)if(st.buys[k].via==='coins')spent+=st.buys[k].coins||MCOIN;var bal=Math.max(0,earned-spent);
+ function paint(){var earned=0,spent=0,k;st.refs.forEach(function(r){earned+=(r.coins||10)});for(k in st.buys)if(st.buys[k].via==='coins')spent+=st.buys[k].coins||MCOIN;var bal=Math.max(0,earned-spent);
   $('#rcn',o).textContent=bal;$('#rf',o).textContent=st.refs.length;$('#re',o).textContent=earned;$('#rs',o).textContent=spent;
-  $('#rls',o).innerHTML=st.refs.length?st.refs.map(function(r){return '<div class="rm"><div><b>'+esc(r.newName||'Friend')+'</b><small>Joined '+fd(r.ts)+'</small></div><span class="xg k">+'+RPT+' coins</span></div>'}).join(''):'<div style="opacity:.7">No friends yet. Share your link!</div>';
+  $('#rls',o).innerHTML=st.refs.length?st.refs.map(function(r){return '<div class="rm"><div><b>'+esc(r.newName||'Friend')+'</b><small>Joined '+fd(r.ts)+'</small></div><span class="xg k">+'+(r.coins||10)+' coins</span></div>'}).join(''):'<div style="opacity:.7">No friends yet. Share your link!</div>';
   var M=window.MOCKS||[];$('#rmk',o).innerHTML=M.length?M.map(function(m){var has=!!st.buys[m.n],ready=!!m.lis;return '<div class="rm"><div><b>Mock Test '+('0'+m.n).slice(-2)+'</b><small>'+(has?'Unlocked ✓':ready?MCOIN+' coins':'Coming soon')+'</small></div>'+(has?'<span class="xg k">Unlocked</span>':'<button class="rb g" data-n="'+m.n+'" type="button"'+((!ready||bal<MCOIN)?' disabled':'')+'>Unlock · '+MCOIN+' 🪙</button>')+'</div>'}).join(''):'<div style="opacity:.7">Mock tests will appear here.</div>';
   Array.prototype.forEach.call(o.querySelectorAll('[data-n]'),function(b){b.onclick=function(){var n=+b.dataset.n;if(bal<MCOIN)return;if(!confirm('Use '+MCOIN+' coins to unlock Mock Test '+n+'?'))return;b.disabled=true;
    db().collection('users').doc(me).collection('mockbuy').doc(String(n)).set({n:n,ts:Date.now(),via:'coins',coins:MCOIN}).then(function(){st.buys[n]={via:'coins',coins:MCOIN};try{var c=JSON.parse(g('im_mock_buys_'+me)||'{}');c[n]=true;s('im_mock_buys_'+me,JSON.stringify(c))}catch(e){}paint()}).catch(function(){b.disabled=false;alert('Could not unlock. Check your internet.')})}});
@@ -112,7 +112,11 @@ function startLive(){if(liveOn||!myUid()||!window.IMAuth||!IMAuth.user||!IMAuth.
  db().collection('tickets').where('uid','==',myUid()).onSnapshot(function(q){var seen=+g('im_rpl_seen')||0,mx=seen;
   q.docs.forEach(function(d){var t=d.data();if(t.reply&&(t.replyTs||0)>seen){mx=Math.max(mx,t.replyTs||0);if(seen)sysNotify('Admin replied',String(t.reply).slice(0,140))}});if(mx>seen)s('im_rpl_seen',String(mx));try{loadReplies()}catch(e){}},function(){});
  /* admin / helper: new user messages */
- if(window.IMSync&&IMSync.viewer&&IMSync.viewer()){var f1=true;db().collection('tickets').onSnapshot(function(q){
+ if(window.IMSync&&IMSync.viewer&&IMSync.viewer()){var f2=true;db().collection('users').where('createdAt','>',Math.max(+g('im_adm_useen')||0,Date.now()-7*864e5)).onSnapshot(function(q){
+   var L=q.docs.map(function(d){var x=d.data();x.uid=d.id;return x}).filter(function(x){return x.uid!==myUid()}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
+   if(f2){f2=false;if(L.length&&!$('#imnt'))showNotice({id:'nu'+L[0].uid,type:'general',ribbon:'NEW ACCOUNT',sub:L.length+' new account'+(L.length>1?'s':'')+' since your last visit',title:(L[0].name||L[0].email||'New user'),body:L.slice(0,5).map(function(x){return '• '+(x.name||'')+' '+(x.email||'')}).join('\n'),later:'Close',action:'none',repeat:true},false,function(){s('im_adm_useen',String(Date.now()))});return}
+   q.docChanges().forEach(function(c){if(c.type==='added'){var x=c.doc.data();if(c.doc.id!==myUid()&&(x.createdAt||0)>=t0){sysNotify('New account 🎉',(x.name||'')+' '+(x.email||''));if(!$('#imnt'))showNotice({id:'nu'+c.doc.id,type:'general',ribbon:'NEW ACCOUNT',title:(x.name||x.email||'New user'),body:'A new user just created an account.\n'+(x.email||''),later:'Close',action:'none',repeat:true},false,function(){s('im_adm_useen',String(Date.now()))})}}})},function(){});
+ var f1=true;db().collection('tickets').onSnapshot(function(q){
    var open=q.docs.map(function(d){var x=d.data();x.id=d.id;return x}).filter(function(t){return !t.reply}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
    if(f1){f1=false;var sn=+g('im_adm_seen')||0,nw=open.filter(function(t){return (t.ts||0)>sn});
     if(nw.length&&!$('#imnt'))showNotice({id:'adm'+nw[0].id,type:'general',ribbon:'NEW MESSAGE',sub:nw.length+' new message'+(nw.length>1?'s':'')+' from users',title:(nw[0].name||nw[0].email||'User'),body:nw[0].text,later:'Cancel',btn:'Open Admin Inbox',action:'admin',repeat:true},false,function(){s('im_adm_seen',String(Date.now()))});return}
@@ -144,7 +148,7 @@ function primePage(opt){
  '<div class="pbn"><div><i>✓</i>All Prime Reading, Writing &amp; Recent Exam tests</div><div><i>✓</i>Prime Paraphrasing &amp; Structure lessons</div><div><i>✓</i>Speaking practice &amp; Learn Speaking (if Prime)</div><div><i>✓</i>No daily limit on AI feedback</div></div>')+
  '<div class="ps"><h4><em>1</em>Send money</h4><div class="pt"><button type="button" data-m="bKash"'+(meth==='bKash'?' class="on"':'')+'>bKash</button><button type="button" data-m="Nagad"'+(meth==='Nagad'?' class="on"':'')+'>Nagad</button></div><div class="pn"><b id="xn"></b><button type="button" id="xcp">Copy</button></div><div class="pa">Use <b>Send Money</b> and send <b>'+esc(price)+'</b> to this number.'+(p.note?'<br>'+esc(p.note):'')+'</div></div>'+
  '<div class="ps"><h4><em>2</em>Enter your TrxID</h4><input id="xr" placeholder="TrxID (e.g. 8N7A6D5EX3)" autocapitalize="characters"><input id="xa" placeholder="Amount you sent (৳)" inputmode="numeric"><button class="xb" id="xs" type="button">Submit payment</button><div class="pa" style="margin-top:8px">3. We check it and unlock '+(MK?'this mock test':'Prime')+' for you — usually within a few hours.</div></div><div id="xl"></div>');
- if(MK){var cb=document.createElement('div');cb.className='xc';cb.innerHTML='<b>🪙 Have coins?</b> Unlock this mock with '+MCOIN+' coins — earn coins by inviting friends.<button class="xb" id="xcoin" type="button">🎁 Open Refer &amp; Earn</button>';var z=o.querySelector('.pz');if(z)z.after(cb);$('#xcoin',o).onclick=function(){o.remove();refPage()}}
+ if(MK){syncCoin();var cb=document.createElement('div');cb.className='xc';cb.innerHTML='<b>🪙 Have coins?</b> Unlock this mock with '+MCOIN+' coins — earn coins by inviting friends.<button class="xb" id="xcoin" type="button">🎁 Open Refer &amp; Earn</button>';var z=o.querySelector('.pz');if(z)z.after(cb);$('#xcoin',o).onclick=function(){o.remove();refPage()}}
  function paint(){$$m(o);var n=meth==='bKash'?p.bkash:p.nagad;$('#xn',o).textContent=n||'Number not set yet';$$a('[data-m]',o).forEach(function(b){b.classList.toggle('on',b.dataset.m===meth)})}
  function $$m(){}function $$a(q,r){return Array.prototype.slice.call((r||document).querySelectorAll(q))}
  $$a('[data-m]',o).forEach(function(b){b.onclick=function(){meth=b.dataset.m;paint()}});paint();

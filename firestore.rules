@@ -10,6 +10,9 @@ service cloud.firestore {
       return signed() && exists(/databases/$(database)/documents/config/admins)
         && request.auth.token.email in get(/databases/$(database)/documents/config/admins).data.list;
     }
+    function appCfg() { return get(/databases/$(database)/documents/config/app).data; }
+    function mockCoinPrice() { return exists(/databases/$(database)/documents/config/app) && ('mockCoins' in appCfg()) ? appCfg().mockCoins : 100; }
+    function refCoinReward() { return exists(/databases/$(database)/documents/config/app) && ('refReward' in appCfg()) ? appCfg().refReward : 10; }
     function viewer() { return mainAdmin() || helper(); }
 
     // A user's own data. They cannot change banned / prime on themselves.
@@ -39,7 +42,7 @@ service cloud.firestore {
         allow read: if signed() && request.auth.uid == uid;
         // Unlock a mock with referral coins (100 coins each)
         allow create: if signed() && request.auth.uid == uid
-          && request.resource.data.via == 'coins' && request.resource.data.coins == 100;
+          && request.resource.data.via == 'coins' && request.resource.data.coins == mockCoinPrice();
         allow read: if viewer();
         allow write: if mainAdmin();
       }
@@ -56,6 +59,7 @@ service cloud.firestore {
     match /referrals/{r} {
       allow create: if signed() && request.auth.uid == r
         && request.resource.data.newUid == r
+        && request.resource.data.coins == refCoinReward()
         && request.resource.data.referrerUid != r
         && exists(/databases/$(database)/documents/users/$(request.resource.data.referrerUid))
         && exists(/databases/$(database)/documents/users/$(r));

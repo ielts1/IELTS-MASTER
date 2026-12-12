@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IELTS Listening – October 2026 Test 5</title>
+<style>
+:root{--primary:#2563eb;--success:#16a34a;--success-bg:#dcfce7;--danger:#dc2626;--danger-bg:#fee2e2;--gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;--gray-300:#cbd5e1;--gray-500:#64748b;--gray-700:#334155;--gray-900:#0f172a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#fff;color:var(--gray-900);line-height:1.45;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}
+.topbar{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;padding:8px 12px;height:48px}
+.exit-btn{background:var(--gray-100);border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500;color:var(--gray-700);cursor:pointer}
+.clear-top-btn{background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;color:#be123c;cursor:pointer;margin-left:6px}
+.timer{font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
+.timer .dot{width:8px;height:8px;background:#22c55e;border-radius:50%}
+.audio-bar{background:#f0f7ff;border-bottom:1px solid #dbeafe;padding:8px 12px;position:sticky;top:48px;z-index:90}
+.audio-row{display:flex;align-items:center;gap:8px}
+.part-label{font-weight:600;font-size:14px;white-space:nowrap}
+.play-btn{width:34px;height:34px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.time-display{font-size:12px;color:var(--gray-500);min-width:72px;white-space:nowrap}
+.progress-wrap{flex:1;height:5px;background:#bfdbfe;border-radius:3px;position:relative;cursor:pointer;min-width:40px}
+.progress-fill{height:100%;background:var(--primary);border-radius:3px;width:0%}
+.speed-btn{background:var(--gray-100);border:none;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;cursor:pointer}
+.audio-load-row{margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.audio-load-row label{font-size:12px;color:var(--primary);font-weight:600;cursor:pointer;background:#eff6ff;padding:4px 10px;border-radius:6px;border:1px solid #bfdbfe}
+.audio-status{font-size:11px;color:var(--gray-500)}
+.split-wrap{display:flex;flex-direction:column;height:calc(100vh - 160px)}
+.split-top{overflow-y:auto;background:#fafafa;border-bottom:2px solid var(--gray-200);padding:12px 16px;font-size:13px;line-height:1.55;color:var(--gray-700);max-height:38vh;min-height:80px}
+.split-handle{height:14px;background:var(--gray-100);cursor:ns-resize;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--gray-200);border-bottom:1px solid var(--gray-200);user-select:none;flex-shrink:0}
+.split-handle::before{content:'';width:40px;height:4px;background:var(--gray-300);border-radius:2px}
+.split-bottom{flex:1;overflow-y:auto;padding:12px 16px 120px}
+.transcript-line{margin-bottom:5px;cursor:pointer;border-radius:4px;padding:4px 6px}
+.transcript-line:hover{background:#f1f5f9}
+.transcript-line.active-line{background:#dbeafe;outline:1px solid #93c5fd}
+.transcript-line.has-answer{background:#f0fdf4;border-left:3px solid #16a34a;padding:6px 8px;margin:6px 0}
+.answer-evidence{background:#bbf7d0;color:#14532d;border-radius:3px;padding:1px 2px}
+.answer-evidence strong{font-weight:800;text-decoration:underline}
+.q-evidence-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:10px;background:#16a34a;color:#fff;font-size:11px;font-weight:700;vertical-align:middle}
+.main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
+.section-title{font-size:16px;font-weight:700;margin-bottom:4px}
+.section-meta{font-size:13px;color:var(--gray-500);margin-bottom:10px}
+.practice-badge{background:#eff6ff;color:var(--primary);font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px}
+.instructions{font-size:14px;color:var(--gray-700);margin-bottom:14px;line-height:1.5}
+.instructions strong{color:var(--gray-900)}
+.notes-card{background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.notes-card .heading{font-weight:700;font-size:15px;margin-bottom:12px}
+.notes-card .subheading{font-weight:600;font-size:14px;margin:14px 0 8px;color:var(--gray-700)}
+.note-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0;font-size:14.5px;line-height:1.6}
+.q-box{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 5px;background:var(--gray-900);color:#fff;font-size:12px;font-weight:700;border-radius:4px;margin:0 3px}
+.blank{display:inline-block;border:1.5px solid var(--gray-300);border-radius:6px;padding:5px 10px;min-width:110px;max-width:170px;font-size:14px;outline:none;background:#fff}
+.blank:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.blank.correct{border-color:var(--success);background:var(--success-bg);color:#166534;font-weight:600}
+.blank.incorrect{border-color:var(--danger);background:var(--danger-bg);color:#991b1b}
+.correct-tag{display:inline-block;font-size:12px;color:var(--success);font-weight:600;margin-left:6px}
+.map-wrap{margin:12px 0;text-align:center}
+.map-wrap img{max-width:100%;height:auto;border:1px solid var(--gray-200);border-radius:8px}
+.map-q-row{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+.map-q-row .label{font-size:14px;min-width:90px}
+.letter-opts{display:flex;gap:6px;flex-wrap:wrap}
+.letter-btn{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--gray-300);background:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.letter-btn.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+.letter-btn.correct{background:var(--success);color:#fff;border-color:var(--success)}
+.letter-btn.wrong{background:var(--danger);color:#fff;border-color:var(--danger)}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#fff;border-top:1px solid var(--gray-200);padding:8px 10px 10px;box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.bottom-inner{display:flex;align-items:center;gap:6px;max-width:720px;margin:0 auto}
+.nav-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--gray-200);background:#fff;font-size:15px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.nav-btn:disabled{opacity:.3}
+.q-numbers{display:flex;flex-wrap:nowrap;gap:3px;flex:1;overflow-x:auto;padding:2px 0;-webkit-overflow-scrolling:touch}
+.q-num-btn{width:26px;height:26px;border-radius:6px;flex-shrink:0;border:1px solid var(--gray-200);background:#fff;font-size:10px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--gray-700)}
+.q-num-btn.answered{background:var(--gray-700);color:#fff;border-color:var(--gray-700)}
+.q-num-btn.correct{background:var(--success);color:#fff;border-color:var(--success)}
+.q-num-btn.wrong{background:var(--danger);color:#fff;border-color:var(--danger)}
+.q-num-btn.current{outline:2px solid var(--primary);outline-offset:1px}
+.submit-btn{background:#16a34a;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.results-page{display:none;max-width:680px;margin:0 auto;padding:22px 16px 40px;color:#111827}
+.results-page.show{display:block}
+.report-heading{font-size:20px;font-weight:750;padding:0 2px 16px;border-bottom:1px solid #e5e7eb;margin-bottom:18px}
+.report-summary{display:grid;grid-template-columns:174px 1fr;gap:18px;align-items:center;margin-bottom:22px}
+.band-circle{width:150px;height:150px;border-radius:50%;border:8px solid #e2e8f0;border-right-color:#2563eb;border-top-color:#2563eb;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#111827;margin:0}
+.band-circle small{font-size:13px;font-weight:500;color:#64748b}
+.report-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.report-pill{background:#eff6ff;color:#1d4ed8;border-radius:18px;padding:7px 13px;font-size:13px;font-weight:650}
+.report-pill.exam{background:#f1f5f9;color:#475569}
+.results-title{text-align:left;font-size:25px;font-weight:800;margin-bottom:7px}
+.results-sub{text-align:left;font-size:15px;color:#64748b;line-height:1.45;margin:0}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 22px;border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;background:#fff}
+.stat-card{background:#fff;border-right:1px solid #e5e7eb;padding:17px 18px;text-align:left}
+.stat-card:last-child{border-right:0}
+.stat-card .val{font-size:25px;font-weight:800;color:#111827}
+.stat-card .lbl{font-size:14px;color:#64748b;margin-top:2px}
+.answer-review-title{font-size:22px;font-weight:800;margin:26px 0 12px}
+.results-actions-mid{display:flex;gap:10px;margin:0 0 16px}
+.results-actions-mid button{flex:1;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none}
+.btn-details{background:var(--primary);color:#fff}
+.btn-exit{background:var(--gray-100);color:var(--gray-700)}
+.btn-result{background:#0f172a;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.review-tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding:6px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:17px}
+.review-tab{flex:1;white-space:nowrap;padding:12px 14px;border-radius:12px;border:0;font-size:14px;font-weight:700;background:transparent;color:#475569;cursor:pointer}
+.review-tab.active{background:#111827;color:#fff}
+.answer-item{background:#fff;border:1px solid var(--gray-200);border-radius:10px;padding:12px;margin-bottom:8px}
+.answer-item.wrong-item{border-color:#fecaca;background:#fff5f5}
+.answer-item.skip-item{border-color:#fde68a;background:#fffbeb}
+.answer-item .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.answer-item .num{font-weight:700;font-size:14px}
+.badge-correct{background:var(--success-bg);color:#166534;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
+.badge-wrong{background:var(--danger-bg);color:#991b1b;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
+.badge-skip{background:#fef3c7;color:#92400e;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
+.ans-row{display:flex;gap:8px;flex-wrap:wrap}
+.ans-box{flex:1;min-width:120px;background:var(--gray-50);border-radius:8px;padding:8px 10px}
+.ans-box .lbl{font-size:10px;color:var(--gray-500);text-transform:uppercase;font-weight:600;margin-bottom:2px}
+.ans-box .val{font-size:14px;font-weight:500}
+.ans-box.correct-ans{background:var(--success-bg)}
+.ans-box.wrong-ans{background:var(--danger-bg)}
+.review-banner{display:none;background:#fef3c7;color:#92400e;text-align:center;padding:8px;font-size:13px;font-weight:600;position:sticky;top:0;z-index:95}
+.review-banner.show{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.hidden{display:none!important}
+.part-panel{display:none}
+.part-panel.active{display:block}
+::highlight(learner-yellow){background-color:#fde047;color:inherit}
+.selection-menu{position:fixed;z-index:9999;display:flex;align-items:stretch;gap:0;padding:5px;background:#050505;border:1px solid #111;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.selection-menu.hidden{display:none!important}
+.selection-menu button{border:0;border-radius:5px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;background:#050505;color:#fff}
+.selection-divider{width:1px;background:#737373;margin:3px 4px}
+.markable{user-select:text;-webkit-user-select:text}
+.no-hl{user-select:none;-webkit-user-select:none}
+@media(max-width:520px){.report-summary{grid-template-columns:118px 1fr;gap:12px}.band-circle{width:112px;height:112px;border-width:7px;font-size:29px}.results-title{font-size:21px}}
+.ftable{width:100%;border-collapse:collapse;font-size:14px}.ftable th,.ftable td{border:1px solid #e2e8f0;padding:7px 8px;text-align:left;vertical-align:top}.ftable th{background:#f1f5f9;font-size:13px}.ftable .blank{min-width:64px!important;width:84px;font-size:14px;padding:5px 7px}.ftable .q-box{margin:0 3px}/* MCQ */
+.mcq-block { margin-bottom: 22px; }
+.mcq-q { font-size: 14.5px; font-weight: 500; margin-bottom: 10px; display: flex; gap: 8px; align-items: flex-start; }
+.mcq-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; margin: 4px 0; border-radius: 10px; cursor: pointer;
+  border: 1.5px solid transparent;
+}
+.mcq-option:hover { background: var(--gray-50); }
+.mcq-option .letter {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--gray-300);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: var(--gray-500); flex-shrink: 0;
+}
+.mcq-option.selected .letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+.mcq-option.correct-opt { background: var(--success-bg); border-color: #86efac; }
+.mcq-option.correct-opt .letter { background: var(--success); border-color: var(--success); color: #fff; }
+.mcq-option.wrong-opt { background: var(--danger-bg); border-color: #fca5a5; }
+.mcq-option.wrong-opt .letter { background: var(--danger); border-color: var(--danger); color: #fff; }
+.mcq-option .text { font-size: 14px; }
+.multi-block { margin-bottom: 24px; }
+.multi-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; margin: 4px 0; border-radius: 10px; cursor: pointer;
+  border: 1.5px solid transparent;
+}
+.multi-option:hover { background: var(--gray-50); }
+.multi-option .check {
+  width: 22px; height: 22px; border-radius: 5px; border: 2px solid var(--gray-300);
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+  flex-shrink: 0; color: transparent;
+}
+.multi-option.selected .check { background: var(--primary); border-color: var(--primary); color: #fff; }
+.multi-option.correct-opt { background: var(--success-bg); border-color: #86efac; }
+.multi-option.correct-opt .check { background: var(--success); border-color: var(--success); color: #fff; }
+.multi-option.wrong-opt { background: var(--danger-bg); border-color: #fca5a5; }
+.multi-option.wrong-opt .check { background: var(--danger); border-color: var(--danger); color: #fff; }
+/* mock mode */
+.audio-load-row label{display:none!important}.audio-row{display:none!important}#audioStatus{font-weight:700}#mkStartAudio{display:none;margin:6px auto;background:#2563EB;color:#fff;border:0;border-radius:12px;padding:10px 20px;font-size:15px;font-weight:700}.audio-load-row{justify-content:center}
+/* computer screens: full width, bigger text */
+@media (min-width:900px){html{zoom:1.3}.topbar,.audio-bar{max-width:none}}
+@media (min-width:1500px){html{zoom:1.55}}
+
+</style>
+</head>
+<body>
+<div class="review-banner" id="reviewBanner">Detailed Report · Green sentences = answers · Click line to play audio</div>
+<div class="topbar" id="topbar">
+  <div style="display:flex;align-items:center"><span style="font-weight:800;font-size:13px;opacity:.9">MOCK · Listening</span></div>
+  <div class="timer"><span class="dot"></span> <span id="timerText">32:00</span></div>
+  <div style="width:60px"></div>
+</div>
+<div class="audio-bar" id="audioBar">
+  <div class="audio-row">
+    <span class="part-label" id="audioPartLabel">Part 1:</span>
+    <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+    <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+    <div class="progress-wrap" id="progressWrap" onclick="seekAudio(event)"><div class="progress-fill" id="progressFill"></div></div>
+    <button class="speed-btn" id="speedBtn" onclick="cycleSpeed()">1x</button>
+  </div>
+  <div class="audio-load-row" id="audioLoadRow">
+    <label>📁 Load Audio File<input type="file" accept="audio/*,.mp3" id="audioFileInput" style="display:none" onchange="loadAudioFile(this)"></label>
+    <span class="audio-status" id="audioStatus">Loading audio…</span>
+  </div>
+  <button id="mkStartAudio" type="button">▶ Start audio</button><audio id="audio" preload="metadata"></audio>
+</div>
+
+<div id="testArea">
+<div class="main" id="testMain">
+
+<div class="part-panel active" id="part1">
+<div class="section-title">Questions 1–6</div><div class="section-meta"><span class="practice-badge">Practice this section only</span></div><div class="instructions markable">Which hotel offers the following facilities?<br>Write the correct letter, <strong>A, B, C or D</strong>, next to Questions 1–6.<br><em>NB You may use any letter more than once.</em></div><div class="notes-card markable"><div class="heading">Hotels</div><div class="note-line"><b>A.</b> Royal Hotel</div><div class="note-line"><b>B.</b> Star Hotel</div><div class="note-line"><b>C.</b> Winchester Hotel</div><div class="note-line"><b>D.</b> All three hotels</div></div><div class="notes-card"><div class="map-q-row markable"><span class="label"><span class="q-box">1</span> Sea view</span><div class="letter-opts no-hl" data-q="1"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(1,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(1,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(1,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(1,'D',this)">D</button></div></div><div class="map-q-row markable"><span class="label"><span class="q-box">2</span> Disabled access</span><div class="letter-opts no-hl" data-q="2"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(2,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(2,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(2,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(2,'D',this)">D</button></div></div><div class="map-q-row markable"><span class="label"><span class="q-box">3</span> Indoor play area</span><div class="letter-opts no-hl" data-q="3"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(3,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(3,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(3,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(3,'D',this)">D</button></div></div><div class="map-q-row markable"><span class="label"><span class="q-box">4</span> Choice of food</span><div class="letter-opts no-hl" data-q="4"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(4,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(4,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(4,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(4,'D',this)">D</button></div></div><div class="map-q-row markable"><span class="label"><span class="q-box">5</span> Private dining room</span><div class="letter-opts no-hl" data-q="5"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(5,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(5,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(5,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(5,'D',this)">D</button></div></div><div class="map-q-row markable"><span class="label"><span class="q-box">6</span> Group discount</span><div class="letter-opts no-hl" data-q="6"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(6,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(6,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(6,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(6,'D',this)">D</button></div></div></div><div class="section-title" style="margin-top:24px">Questions 7–10</div><div class="instructions markable">Complete the notes below.<br>Write <strong>ONE WORD ONLY</strong> for each answer.</div><div class="notes-card markable"><div class="subheading">Things to do immediately</div><div class="note-line">Send a <span class="q-box">7</span><input class="blank" data-q="7" type="text" autocomplete="off" spellcheck="false"></div><div class="note-line">Make the <span class="q-box">8</span><input class="blank" data-q="8" type="text" autocomplete="off" spellcheck="false"> to the Winchester Hotel</div><div class="subheading">Things to do later</div><div class="note-line">Find out who needs help with <span class="q-box">9</span><input class="blank" data-q="9" type="text" autocomplete="off" spellcheck="false"></div><div class="note-line">Tell people not to bring any <span class="q-box">10</span><input class="blank" data-q="10" type="text" autocomplete="off" spellcheck="false"></div></div>
+</div>
+
+<div class="part-panel" id="part2">
+<div class="section-title">Questions 11–14</div><div class="section-meta"><span class="practice-badge">Practice this section only</span></div><div class="instructions markable">Choose the correct letter, <strong>A, B or C</strong>.</div><div class="mcq-block" data-q="11"><div class="mcq-q"><span class="q-box">11</span> People who act as hosts for Connections</div><label class="mcq-option" onclick="selectMCQ(this,11,'A')"><span class="letter">A</span><span class="text">are given a little money.</span></label><label class="mcq-option" onclick="selectMCQ(this,11,'B')"><span class="letter">B</span><span class="text">do not receive payment.</span></label><label class="mcq-option" onclick="selectMCQ(this,11,'C')"><span class="letter">C</span><span class="text">can apply for expenses.</span></label></div><div class="mcq-block" data-q="12"><div class="mcq-q"><span class="q-box">12</span> Connections is for people from other countries who</div><label class="mcq-option" onclick="selectMCQ(this,12,'A')"><span class="letter">A</span><span class="text">have difficulty making friends.</span></label><label class="mcq-option" onclick="selectMCQ(this,12,'B')"><span class="letter">B</span><span class="text">are looking for temporary work.</span></label><label class="mcq-option" onclick="selectMCQ(this,12,'C')"><span class="letter">C</span><span class="text">can offer language support.</span></label></div><div class="mcq-block" data-q="13"><div class="mcq-q"><span class="q-box">13</span> According to the speaker, what can a guest expect to do during their stay?</div><label class="mcq-option" onclick="selectMCQ(this,13,'A')"><span class="letter">A</span><span class="text">cook food for their host family.</span></label><label class="mcq-option" onclick="selectMCQ(this,13,'B')"><span class="letter">B</span><span class="text">explain their own family traditions.</span></label><label class="mcq-option" onclick="selectMCQ(this,13,'C')"><span class="letter">C</span><span class="text">discuss matters of personal interest.</span></label></div><div class="mcq-block" data-q="14"><div class="mcq-q"><span class="q-box">14</span> According to the speaker, a long-term benefit of the Connections scheme could be</div><label class="mcq-option" onclick="selectMCQ(this,14,'A')"><span class="letter">A</span><span class="text">an increased understanding between cultures.</span></label><label class="mcq-option" onclick="selectMCQ(this,14,'B')"><span class="letter">B</span><span class="text">a programme of weekly visits.</span></label><label class="mcq-option" onclick="selectMCQ(this,14,'C')"><span class="letter">C</span><span class="text">more involvement from people of different communities.</span></label></div><div class="section-title" style="margin-top:22px">Questions 15–20</div><div class="instructions markable">Complete the flow-chart below.<br>Choose <strong>SIX</strong> answers from the box and write the correct letter, <strong>A–H</strong>, next to Questions 15–20.</div><div class="notes-card markable"><div class="heading">Box</div><div class="note-line"><b>A.</b> acknowledgement</div><div class="note-line"><b>B.</b> decision</div><div class="note-line"><b>C.</b> identity</div><div class="note-line"><b>D.</b> an interview</div><div class="note-line"><b>E.</b> legal status</div><div class="note-line"><b>F.</b> records</div><div class="note-line"><b>G.</b> rejection</div><div class="note-line"><b>H.</b> vetting</div></div><div class="notes-card"><div class="map-q-row markable"><span class="label"><span class="q-box">15</span> The applicant makes an initial phone call to the ______ department.</span><div class="letter-opts no-hl" data-q="15"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(15,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(15,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(15,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(15,'D',this)">D</button><button type="button" class="letter-btn no-hl" data-val="E" onclick="selectLetter(15,'E',this)">E</button><button type="button" class="letter-btn no-hl" data-val="F" onclick="selectLetter(15,'F',this)">F</button><button type="button" class="letter-btn no-hl" data-val="G" onclick="selectLetter(15,'G',this)">G</button><button type="button" class="letter-btn no-hl" data-val="H" onclick="selectLetter(15,'H',this)">H</button></div></div><div class="map-q-row markable"><span class="label"><span class="q-box">16</span> The applicant sends in a reference to confirm his/her ______.</span><div class="letter-opts no-hl" data-q="16"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(16,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(16,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(16,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(16,'D',this)">D</button><button type="button" class="letter-btn no-hl" data-val="E" onclick="selectLetter(16,'E',this)">E</button><button type="button" class="letter-btn no-hl" data-val="F" onclick="selectLetter(16,'F',this)">F</button><button type="button" class="letter-btn no-hl" data-val="G" onclick="selectLetter(16,'G',this)">G</button><button type="button" class="letter-btn no-hl" data-val="H" onclick="selectLetter(16,'H',this)">H</button></div></div><div class="map-q-row markable"><span class="label"><span class="q-box">17</span> The applicant returns the completed form with two photographs (one for ______ and one for the family).</span><div class="letter-opts no-hl" data-q="17"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(17,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(17,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(17,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(17,'D',this)">D</button><button type="button" class="letter-btn no-hl" data-val="E" onclick="selectLetter(17,'E',this)">E</button><button type="button" class="letter-btn no-hl" data-val="F" onclick="selectLetter(17,'F',this)">F</button><button type="button" class="letter-btn no-hl" data-val="G" onclick="selectLetter(17,'G',this)">G</button><button type="button" class="letter-btn no-hl" data-val="H" onclick="selectLetter(17,'H',this)">H</button></div></div><div class="map-q-row markable"><span class="label"><span class="q-box">18</span> The applicant receives ______ within seven days.</span><div class="letter-opts no-hl" data-q="18"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(18,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(18,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(18,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(18,'D',this)">D</button><button type="button" class="letter-btn no-hl" data-val="E" onclick="selectLetter(18,'E',this)">E</button><button type="button" class="letter-btn no-hl" data-val="F" onclick="selectLetter(18,'F',this)">F</button><button type="button" class="letter-btn no-hl" data-val="G" onclick="selectLetter(18,'G',this)">G</button><button type="button" class="letter-btn no-hl" data-val="H" onclick="selectLetter(18,'H',this)">H</button></div></div><div class="map-q-row markable"><span class="label"><span class="q-box">19</span> The applicant has ______ with a staff member.</span><div class="letter-opts no-hl" data-q="19"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(19,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(19,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(19,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(19,'D',this)">D</button><button type="button" class="letter-btn no-hl" data-val="E" onclick="selectLetter(19,'E',this)">E</button><button type="button" class="letter-btn no-hl" data-val="F" onclick="selectLetter(19,'F',this)">F</button><button type="button" class="letter-btn no-hl" data-val="G" onclick="selectLetter(19,'G',this)">G</button><button type="button" class="letter-btn no-hl" data-val="H" onclick="selectLetter(19,'H',this)">H</button></div></div><div class="map-q-row markable"><span class="label"><span class="q-box">20</span> The applicant receives a final ______ in writing.</span><div class="letter-opts no-hl" data-q="20"><button type="button" class="letter-btn no-hl" data-val="A" onclick="selectLetter(20,'A',this)">A</button><button type="button" class="letter-btn no-hl" data-val="B" onclick="selectLetter(20,'B',this)">B</button><button type="button" class="letter-btn no-hl" data-val="C" onclick="selectLetter(20,'C',this)">C</button><button type="button" class="letter-btn no-hl" data-val="D" onclick="selectLetter(20,'D',this)">D</button><button type="button" class="letter-btn no-hl" data-val="E" onclick="selectLetter(20,'E',this)">E</button><button type="button" class="letter-btn no-hl" data-val="F" onclick="selectLetter(20,'F',this)">F</button><button type="button" class="letter-btn no-hl" data-val="G" onclick="selectLetter(20,'G',this)">G</button><button type="button" class="letter-btn no-hl" data-val="H" onclick="selectLetter(20,'H',this)">H</button></div></div></div>
+</div>
+
+<div class="part-panel" id="part3">
+<div class="section-title">Questions 21–24</div><div class="section-meta"><span class="practice-badge">Practice this section only</span></div><div class="instructions markable">Choose the correct letter, <strong>A, B or C</strong>.</div><div class="mcq-block" data-q="21"><div class="mcq-q"><span class="q-box">21</span> The natural resources at Chumbe have increased since</div><label class="mcq-option" onclick="selectMCQ(this,21,'A')"><span class="letter">A</span><span class="text">more students have been involved in conservation.</span></label><label class="mcq-option" onclick="selectMCQ(this,21,'B')"><span class="letter">B</span><span class="text">the island gained protection under the law.</span></label><label class="mcq-option" onclick="selectMCQ(this,21,'C')"><span class="letter">C</span><span class="text">new species were brought in from other places.</span></label></div><div class="mcq-block" data-q="22"><div class="mcq-q"><span class="q-box">22</span> What do we learn about the background to Chumbe’s education programme?</div><label class="mcq-option" onclick="selectMCQ(this,22,'A')"><span class="letter">A</span><span class="text">It was the idea of one of the Chumbe rangers.</span></label><label class="mcq-option" onclick="selectMCQ(this,22,'B')"><span class="letter">B</span><span class="text">It was privately funded for the first year.</span></label><label class="mcq-option" onclick="selectMCQ(this,22,'C')"><span class="letter">C</span><span class="text">It was designed to relate to the school curriculum.</span></label></div><div class="mcq-block" data-q="23"><div class="mcq-q"><span class="q-box">23</span> The evaluation team reported that</div><label class="mcq-option" onclick="selectMCQ(this,23,'A')"><span class="letter">A</span><span class="text">some of the island’s resources still required better management.</span></label><label class="mcq-option" onclick="selectMCQ(this,23,'B')"><span class="letter">B</span><span class="text">both teachers and pupils had benefited from the field trips.</span></label><label class="mcq-option" onclick="selectMCQ(this,23,'C')"><span class="letter">C</span><span class="text">no changes to the education programme were necessary.</span></label></div><div class="mcq-block" data-q="24"><div class="mcq-q"><span class="q-box">24</span> What materials have the Chumbe staff already produced?</div><label class="mcq-option" onclick="selectMCQ(this,24,'A')"><span class="letter">A</span><span class="text">a pack for students to use while they are on the field trip</span></label><label class="mcq-option" onclick="selectMCQ(this,24,'B')"><span class="letter">B</span><span class="text">a pack for teachers to use to follow up on the field trip</span></label><label class="mcq-option" onclick="selectMCQ(this,24,'C')"><span class="letter">C</span><span class="text">a pack to help teachers and students prepare for the field trip</span></label></div><div class="section-title" style="margin-top:22px">Questions 25–26</div><div class="instructions markable">Choose <strong>TWO</strong> letters, <strong>A–E</strong>.</div><div class="multi-block" data-group="25-26"><div class="mcq-q"><span class="q-box">25</span><span class="q-box">26</span> Which <strong>TWO</strong> topics does the presentation to schools include?</div><label class="multi-option" onclick="toggleMulti(this,'25-26','A')"><span class="check">✓</span><span class="text">A. what to bring</span></label><label class="multi-option" onclick="toggleMulti(this,'25-26','B')"><span class="check">✓</span><span class="text">B. nature reserve rules</span></label><label class="multi-option" onclick="toggleMulti(this,'25-26','C')"><span class="check">✓</span><span class="text">C. how to get to Chumbe</span></label><label class="multi-option" onclick="toggleMulti(this,'25-26','D')"><span class="check">✓</span><span class="text">D. first aid procedures</span></label><label class="multi-option" onclick="toggleMulti(this,'25-26','E')"><span class="check">✓</span><span class="text">E. use of equipment</span></label></div><div class="section-title" style="margin-top:22px">Questions 27–28</div><div class="instructions markable">Choose <strong>TWO</strong> letters, <strong>A–E</strong>.</div><div class="multi-block" data-group="27-28"><div class="mcq-q"><span class="q-box">27</span><span class="q-box">28</span> Which <strong>TWO</strong> effects have changes to the education programme had?</div><label class="multi-option" onclick="toggleMulti(this,'27-28','A')"><span class="check">✓</span><span class="text">A. Schools arrive on time more often.</span></label><label class="multi-option" onclick="toggleMulti(this,'27-28','B')"><span class="check">✓</span><span class="text">B. Teachers have less preparation to do.</span></label><label class="multi-option" onclick="toggleMulti(this,'27-28','C')"><span class="check">✓</span><span class="text">C. Pupils feel more confident.</span></label><label class="multi-option" onclick="toggleMulti(this,'27-28','D')"><span class="check">✓</span><span class="text">D. The itinerary can be standardised.</span></label><label class="multi-option" onclick="toggleMulti(this,'27-28','E')"><span class="check">✓</span><span class="text">E. The selection of pupils is easier.</span></label></div><div class="section-title" style="margin-top:22px">Questions 29–30</div><div class="instructions markable">Choose <strong>TWO</strong> letters, <strong>A–E</strong>.</div><div class="multi-block" data-group="29-30"><div class="mcq-q"><span class="q-box">29</span><span class="q-box">30</span> Which <strong>TWO</strong> things will Susan do during the rest of her stay?</div><label class="multi-option" onclick="toggleMulti(this,'29-30','A')"><span class="check">✓</span><span class="text">A. read the evaluation report</span></label><label class="multi-option" onclick="toggleMulti(this,'29-30','B')"><span class="check">✓</span><span class="text">B. take some photos</span></label><label class="multi-option" onclick="toggleMulti(this,'29-30','C')"><span class="check">✓</span><span class="text">C. interview teachers</span></label><label class="multi-option" onclick="toggleMulti(this,'29-30','D')"><span class="check">✓</span><span class="text">D. join one of the school groups</span></label><label class="multi-option" onclick="toggleMulti(this,'29-30','E')"><span class="check">✓</span><span class="text">E. copy the materials pack</span></label></div>
+</div>
+
+<div class="part-panel" id="part4">
+<div class="section-title">Questions 31–40</div><div class="section-meta"><span class="practice-badge">Practice this section only</span></div><div class="instructions markable">Complete the notes below.<br>Write <strong>ONE WORD ONLY</strong> for each answer.</div><div class="notes-card markable"><div class="heading">Reintroducing the Beaver Population to Britain</div><div class="subheading">Background</div><div class="note-line">Beavers were once native to Britain but were hunted extensively for their fur, meat, and a substance used in <span class="q-box">31</span><input class="blank" data-q="31" type="text" autocomplete="off" spellcheck="false">.</div><div class="note-line">One of the key concerns about reintroducing beavers is ensuring their long-term <span class="q-box">32</span><input class="blank" data-q="32" type="text" autocomplete="off" spellcheck="false"> from illegal hunting and predators.</div><div class="note-line">The beaver’s <span class="q-box">33</span><input class="blank" data-q="33" type="text" autocomplete="off" spellcheck="false"> plays an important role in regulating its body temperature and helping it swim efficiently.</div><div class="subheading">Ecological Impact</div><div class="note-line">The movement of beavers across different water systems is often compared to seasonal <span class="q-box">34</span><input class="blank" data-q="34" type="text" autocomplete="off" spellcheck="false"> seen in other animal species.</div><div class="note-line">A secretion from beavers was historically used in <span class="q-box">35</span><input class="blank" data-q="35" type="text" autocomplete="off" spellcheck="false"> production due to its strong scent.</div><div class="note-line">Some people opposed beaver reintroduction, claiming that their dam-building activities might cause <span class="q-box">36</span><input class="blank" data-q="36" type="text" autocomplete="off" spellcheck="false"> for local communities.</div><div class="subheading">Environmental Benefits</div><div class="note-line">The presence of beavers in an area has been linked to an increase in <span class="q-box">37</span><input class="blank" data-q="37" type="text" autocomplete="off" spellcheck="false"> as people visit to observe these animals.</div><div class="note-line">Beaver dams can help prevent <span class="q-box">38</span><input class="blank" data-q="38" type="text" autocomplete="off" spellcheck="false"> by slowing down water flow and storing excess rainwater.</div><div class="note-line">The ponds created by beaver activity improve water quality by reducing <span class="q-box">39</span><input class="blank" data-q="39" type="text" autocomplete="off" spellcheck="false"> levels, benefiting local ecosystems.</div><div class="note-line">Beavers contribute to biodiversity by creating habitats for fish, birds, and <span class="q-box">40</span><input class="blank" data-q="40" type="text" autocomplete="off" spellcheck="false">, which thrive in their modified environments.</div></div>
+</div>
+
+</div></div>
+
+<div class="bottom-bar" id="bottomBar">
+  <div class="bottom-inner">
+    <button class="nav-btn" id="prevBtn" onclick="changePart(-1)">←</button>
+    <button class="nav-btn" id="nextBtn" onclick="changePart(1)">→</button>
+    <div class="q-numbers" id="qNumbers"></div>
+    <button class="submit-btn" id="submitBtn" onclick="mockSubmit()">Submit ✈</button>
+    <button class="btn-result hidden" id="resultBtn" onclick="backToResults()">Result</button>
+  </div>
+</div>
+
+<div class="results-page" id="resultsPage">
+  <div class="report-heading">October 2026 Test 5 · Listening Report</div>
+  <div class="report-summary">
+    <div><div class="band-circle"><span id="bandVal">0.0</span><small>Band score</small></div></div>
+    <div>
+      <div class="report-pills"><span class="report-pill">Listening</span><span class="report-pill exam">Full test</span></div>
+      <div class="results-title">Test complete</div>
+      <div class="results-sub" id="resultsSub">Review your answers below.</div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="val" id="statCorrect">0 / 40</div><div class="lbl">Correct</div></div>
+    <div class="stat-card"><div class="val" id="statAccuracy">0%</div><div class="lbl">Accuracy</div></div>
+    <div class="stat-card"><div class="val" id="statTime">0 min</div><div class="lbl">Time</div></div>
+  </div>
+  <div class="answer-review-title">Answer review</div>
+  <div class="results-actions-mid">
+    <button class="btn-details" onclick="showDetailedReport()">Detailed Report</button>
+    <button class="btn-exit" onclick="location.reload()">Listening Home</button>
+  </div>
+  <div class="review-tabs">
+    <button class="review-tab active" onclick="filterReview('all',this)">All 40</button>
+    <button class="review-tab" onclick="filterReview('correct',this)">Correct <span id="tabCorrect">0</span></button>
+    <button class="review-tab" onclick="filterReview('wrong',this)">Wrong <span id="tabWrong">0</span></button>
+    <button class="review-tab" onclick="filterReview('skip',this)">Skipped <span id="tabSkip">0</span></button>
+  </div>
+  <div id="answerList"></div>
+</div>
+
+<div id="selectionMenu" class="selection-menu hidden">
+  <button id="hlBtn" type="button">Highlight</button>
+  <div class="selection-divider"></div>
+  <button id="rmBtn" type="button">Remove</button>
+</div>
+
+<script>
+const ANSWERS={
+  1:['B'],2:['D'],3:['C'],4:['A'],5:['A'],6:['C'],7:['deposit'],8:['invitations','invitation'],9:['transport'],10:['presents','present','gifts','gift'],
+  11:['B'],12:['A'],13:['C'],14:['A'],15:['H'],16:['C'],17:['F'],18:['A'],19:['D'],20:['B'],
+  21:['B'],22:['C'],23:['B'],24:['C'],'25-26':['B','E'],'27-28':['A','C'],'29-30':['C','D'],
+  31:['transport'],32:['protection'],33:['tail'],34:['migration'],35:['perfume'],36:['headaches'],37:['tourism'],38:['flood','flooding','floods'],39:['nitrogen'],40:['insects','insect']
+};
+const TRANSCRIPTS = {"1": [{"t": 3, "html": "Part one."}, {"t": 4, "html": "You will hear a man and a woman discussing the arrangements for a family birthday party."}, {"t": 10, "html": "First, you have some time to look at questions one to six."}, {"t": 39, "html": "Now listen carefully and answer questions one to six."}, {"t": 43, "html": "Hello?"}, {"t": 44, "html": "Hello, Rob."}, {"t": 45, "html": "Margaret here."}, {"t": 47, "html": "I'm just calling about the arrangements for Dad's eightieth birthday party."}, {"t": 51, "html": "Right."}, {"t": 52, "html": "I've rung round the rest of the family."}, {"t": 55, "html": "Most people do intend to come, even though it's a long journey."}, {"t": 60, "html": "Have you made any progress with the venue?"}, {"t": 63, "html": "Yes, there are three possible hotels we could use for the party: The Royal, The Star, and The Winchester."}, {"t": 70, "html": "Oh, good."}, {"t": 71, "html": "If we can make a decision now, you can probably book straight away on the Internet, can't you?"}, {"t": 78, "html": "Well, only The Star."}, {"t": 80, "html": "I'd have to make a telephone booking at the others, but that'd be okay, too."}, {"t": 85, "html": "Okay."}, {"t": 87, "html": "So which one do you think?"}, {"t": 89, "html": "I'm not sure."}, {"t": 90, "html": "They're all fairly suitable, and they're in really nice locations."}, {"t": 94, "html": "<span class='answer-evidence'>The Star looks <strong>right out over the bay</strong>.</span> <span class='q-evidence-tag'>Q1</span>"}, {"t": 97, "html": "It's on a cliff top."}, {"t": 99, "html": "Then The Winchester is in lovely countryside, too."}, {"t": 102, "html": "Yes."}, {"t": 103, "html": "It's in the valley, isn't it?"}, {"t": 106, "html": "Yes."}, {"t": 107, "html": "What about Mom's wheelchair?"}, {"t": 108, "html": "How easy would it be for her to get in and out of these places?"}, {"t": 114, "html": "<span class='answer-evidence'>Well, I know that The <strong>Winchester would be fine</strong>, and The Star because I've been there with her before.</span> <span class='q-evidence-tag'>Q2</span>"}, {"t": 121, "html": "I wasn't sure about The Royal because I seemed to remember it had a lot of steps, so I checked, and apparently it's had ramps installed recently, so there wouldn't be any problem there either."}, {"t": 135, "html": "Oh."}, {"t": 136, "html": "And what about the kids?"}, {"t": 138, "html": "Which one do you think would be most suitable for them?"}, {"t": 142, "html": "Have they got play areas or anything?"}, {"t": 145, "html": "<span class='answer-evidence'>The Royal hasn't got anything, but <strong>The Winchester has one</strong>.</span> <span class='q-evidence-tag'>Q3</span>"}, {"t": 149, "html": "It's on the ground floor, they said, not far from the dining room."}, {"t": 154, "html": "The Star's got one too, but it isn't under cover, and we don't know what the weather will be like, do we?"}, {"t": 162, "html": "Mm, true."}, {"t": 163, "html": "Then there's the birthday meal itself."}, {"t": 166, "html": "<span class='answer-evidence'>The Royal's the <strong>only one where there'd be a choice</strong>.</span> <span class='q-evidence-tag'>Q4</span>"}, {"t": 170, "html": "The other two have a set menu at lunchtime."}, {"t": 173, "html": "Mind you, they all do very good food, apparently, so the quality should be fine."}, {"t": 179, "html": "I don't think it really matters whether there's a variety or not."}, {"t": 183, "html": "But I think we need to have our own room, don't you?"}, {"t": 188, "html": "<span class='answer-evidence'>The only one that can provide that is <strong>The Royal</strong>.</span> <span class='q-evidence-tag'>Q5</span>"}, {"t": 192, "html": "The Winchester and The Star only have one dining room, so we'd just be sitting with the other guests, but in a separate area of the room."}, {"t": 202, "html": "Hmm."}, {"t": 203, "html": "That's not quite the same, is it?"}, {"t": 206, "html": "No."}, {"t": 207, "html": "But the other thing to consider is the price."}, {"t": 211, "html": "Normally, there's not much difference between them."}, {"t": 214, "html": "<span class='answer-evidence'>Perhaps The Star's slightly cheaper than the other two, but The Winchester is offering quite a good <strong>reduction</strong> because there's so many of us.</span> <span class='q-evidence-tag'>Q6</span>"}, {"t": 223, "html": "The Star and The Royal would just charge their standard rates."}, {"t": 227, "html": "Hmm."}, {"t": 228, "html": "So taking everything into consideration, which one do you think we should go for?"}, {"t": 234, "html": "The Winchester, unless youOkay, that's fine by me."}, {"t": 237, "html": "You've obviously gone into everything very carefully."}, {"t": 239, "html": "Before you hear the rest of the conversation, you have some time to look at questions seven to ten on page three."}, {"t": 273, "html": "Now listen and answer questions seven to ten."}, {"t": 276, "html": "You've done nearly all the work so far, so what can I do now to help?"}, {"t": 282, "html": "Well, could you manage the finances?"}, {"t": 284, "html": "Of course."}, {"t": 286, "html": "Do they want the whole amount in advance?"}, {"t": 289, "html": "<span class='answer-evidence'>Just a <strong>deposit</strong>.</span> <span class='q-evidence-tag'>Q7</span>"}, {"t": 290, "html": "I'll find out how much and let you know."}, {"t": 293, "html": "Then if you could send that straight away to secure the booking."}, {"t": 298, "html": "Fine."}, {"t": 299, "html": "<span class='answer-evidence'>And I'll go and buy some <strong>invitations</strong>.</span> <span class='q-evidence-tag'>Q8</span>"}, {"t": 302, "html": "Oh, don't do that."}, {"t": 303, "html": "I can produce them."}, {"t": 305, "html": "I've got a program on my computer."}, {"t": 308, "html": "It's easy."}, {"t": 309, "html": "Okay."}, {"t": 310, "html": "Thanks."}, {"t": 311, "html": "<span class='answer-evidence'>Then once we've had the replies, I'll call everyone who's coming to find out if they want <strong>transport</strong>.</span> <span class='q-evidence-tag'>Q9</span>"}, {"t": 318, "html": "Great."}, {"t": 319, "html": "I can help out with that, pick people up from the station or whatever."}, {"t": 325, "html": "Okay."}, {"t": 326, "html": "<span class='answer-evidence'>Oh yes, and could you stress that Dad doesn't want <strong>presents</strong>?</span> <span class='q-evidence-tag'>Q10</span>"}, {"t": 330, "html": "He keeps reminding me."}, {"t": 332, "html": "He says there's nothing he really needs."}, {"t": 334, "html": "Okay."}, {"t": 336, "html": "I'll try to discourage them, but you know what people are like."}, {"t": 340, "html": "Anything else?"}, {"t": 341, "html": "Shall I doThat is the end of section one."}, {"t": 345, "html": "You now have half a minute to check your answers."}, {"t": 389, "html": "--- Part 2 You will hear part of a radio program in which the speaker is talking about a new organization called Connections."}, {"t": 397, "html": "First, you have some time to look at questions eleven to fourteen on page three."}, {"t": 428, "html": "Now listen carefully and answer questions eleven to fourteen."}, {"t": 432, "html": "Hello."}, {"t": 433, "html": "Listeners to this program will know that we're very keen to foster links within communities, and we think we've hit on a winning idea."}, {"t": 442, "html": "I'm going to tell you about a scheme which has been set up as part of our Communities in Action program for those who'd like to be put in touch with people from different countries and cultures."}, {"t": 456, "html": "As the name Connections suggests, we're hoping that the scheme will introduce people who live in this country who will act as hosts to people who've recently arrived here to study or to work for a limited period of time, who will be their guests."}, {"t": 474, "html": "Now, if you've got a spare room in your house or flat, you might like to be a host and have someone stay for a weekend."}, {"t": 484, "html": "<span class='answer-evidence'>I should point out that no money is involved as all our hosts are <strong>unpaid</strong>, but you should not have too much extra expense other than one more person joining you at mealtimes.</span> <span class='q-evidence-tag'>Q11</span>"}, {"t": 496, "html": "In the course of their studies or work in this country, some people rarely get the opportunity to socialize."}, {"t": 504, "html": "<span class='answer-evidence'>There may be language problems or feelings of shyness, which mean that whatever their age, people can become quite <strong>lonely or isolated</strong>.</span> <span class='q-evidence-tag'>Q12</span>"}, {"t": 512, "html": "If you're prepared to invite someone into your home, you can rely on Connections for a personal introduction, and the timing of the invitation will be to suit you."}, {"t": 523, "html": "As I said, the stay is always over a weekend for two or three nights, and as the host, the arrangements you make for your visitor will depend on your other commitments."}, {"t": 536, "html": "If you're listening to this program and you would like to take advantage of what Connections can offer a guest, then what I'm going on to say will apply to you."}, {"t": 548, "html": "So what will you, the guest, get out of a visit?"}, {"t": 552, "html": "<span class='answer-evidence'>You'll gain an insight into the <strong>customs and way of life</strong> of the country you're staying in, and you'll enjoy home-cooked meals and be able to ask questions about things which interest you or perhaps even puzzle you.</span> <span class='q-evidence-tag'>Q13</span>"}, {"t": 566, "html": "It's early days, but if a weekend stay goes well, relationships might develop over time and turn into lasting and genuine friendships."}, {"t": 575, "html": "<span class='answer-evidence'>This would undoubtedly be of advantage to the whole community as we all become <strong>more aware of the ways</strong> in which people in different countries live their lives.</span> <span class='q-evidence-tag'>Q14</span>"}, {"t": 586, "html": "There's also the possibility that when you return to your own country, you might one day want to invite your hosts to stay with you."}, {"t": 595, "html": "Before you hear the rest of the program, you have some time to look at questions fifteen to twenty on page four."}, {"t": 629, "html": "Now listen and answer questions fifteen to twenty."}, {"t": 632, "html": "Right."}, {"t": 633, "html": "I hope I've given you enough information on the scheme and what we're setting out to do."}, {"t": 640, "html": "I'll now deal with the process for applying if you'd like to be involved from the point of view of a guest."}, {"t": 648, "html": "So have a pencil and some paper ready to jot down what you need to do."}, {"t": 654, "html": "Connections is broken up into various small sections which will deal with your application through the different stages."}, {"t": 661, "html": "<span class='answer-evidence'>To begin with, we ask you to make a phone call to our <strong>vetting</strong> people.</span> <span class='q-evidence-tag'>Q15</span>"}, {"t": 667, "html": "We need to know some basic information about you, like how long you're intending to be in this country."}, {"t": 674, "html": "The minimum time limit is three months."}, {"t": 677, "html": "Whether you're working or studying, we require a reference which must be from the person in authority who you're working with or studying under."}, {"t": 686, "html": "<span class='answer-evidence'>This will be used for an <strong>identity</strong> check.</span> <span class='q-evidence-tag'>Q16</span>"}, {"t": 689, "html": "Once that's been sent to the authorities and approved, we'll email you an application form which you can download."}, {"t": 696, "html": "You should complete this and return it with two recent passport-sized photographs of yourself."}, {"t": 702, "html": "<span class='answer-evidence'>One photo will be held in our <strong>records</strong>, and the other will be sent to your host family prior to your first weekend visit.</span> <span class='q-evidence-tag'>Q17</span>"}, {"t": 711, "html": "<span class='answer-evidence'>Our center manager will get back to you <strong>within a week</strong> of receiving your form to let you know that we have it.</span> <span class='q-evidence-tag'>Q18</span>"}, {"t": 720, "html": "<span class='answer-evidence'>And if we think there's a suitable match on our files, someone from our <strong>interview</strong> team will contact you for a face-to-face meeting with a member of staff.</span> <span class='q-evidence-tag'>Q19</span>"}, {"t": 731, "html": "At that point, you should have some idea of weekend dates when you're free, which we can put to the host family."}, {"t": 739, "html": "<span class='answer-evidence'>However, decisions are not made at the meeting, but you can expect to <strong>hear the result</strong> from us in a couple of days.</span> <span class='q-evidence-tag'>Q20</span>"}, {"t": 748, "html": "Now, the process for those of you interested in welcoming someone..."}, {"t": 752, "html": "That is the end of section two."}, {"t": 755, "html": "You now have half a minute to check your answers."}, {"t": 799, "html": "--- Part three."}, {"t": 800, "html": "You will hear a student called Susan discussing a case study of a school science program at a nature reserve with its director, Edward."}, {"t": 809, "html": "First, you have some time to look at questions twenty-one to twenty-four."}, {"t": 839, "html": "Now listen carefully and answer questions twenty-one to twenty-four."}, {"t": 842, "html": "Hello, Susan."}, {"t": 843, "html": "My name's Edward."}, {"t": 845, "html": "Hello."}, {"t": 846, "html": "Uh, thank you for agreeing to talk to me."}, {"t": 849, "html": "I sent you a letter."}, {"t": 851, "html": "Yes."}, {"t": 852, "html": "I'm doing an education course, and I'm looking at how local institutions interact with their community."}, {"t": 859, "html": "I was a tourist here in Chumbay a few years ago, and when I read about your science program for schools, I thought I could use it as a case study."}, {"t": 871, "html": "Fine."}, {"t": 872, "html": "Go ahead and tell us what you want to know."}, {"t": 876, "html": "Well, I know that since I first came here, you've expanded your activities."}, {"t": 881, "html": "Yes, we have."}, {"t": 882, "html": "Chumbay's always been important because it's a coral island, and it's got a wide variety of wildlife species."}, {"t": 889, "html": "But a few years ago, it became even richer in natural resources."}, {"t": 893, "html": "Is that because there were increased safeguards?"}, {"t": 896, "html": "Yes."}, {"t": 897, "html": "<span class='answer-evidence'>We were <strong>officially designated a nature reserve</strong>, and now we've got more people coming from all over the world to study here in our ongoing research program.</span> <span class='q-evidence-tag'>Q21</span>"}, {"t": 908, "html": "Can you tell me about the background to the school's program?"}, {"t": 912, "html": "Uh-huh."}, {"t": 913, "html": "<span class='answer-evidence'>I know it started in two thousand and four, and I think it was intended to <strong>link directly into the school</strong>'s ecology syllabus.</span> <span class='q-evidence-tag'>Q22</span>"}, {"t": 922, "html": "That's right."}, {"t": 923, "html": "We responded to an approach by a local primary school teacher."}, {"t": 927, "html": "He asked if he could bring his pupils here to do some nature studies with our rangers."}, {"t": 934, "html": "Then we started organizing field trips for other schools."}, {"t": 937, "html": "We got government funding, initially for twelve months."}, {"t": 940, "html": "That period was eventually extended, but the government sent a team to do a formal evaluation first."}, {"t": 947, "html": "Do you mind just telling me briefly what their report said?"}, {"t": 951, "html": "<span class='answer-evidence'>They found that in general, the field trips had been <strong>enjoyable and stimulating</strong>, and they'd been effective in raising awareness, both in the children and also in their teachers of the natural environment and the need to manage resources carefully.</span> <span class='q-evidence-tag'>Q23</span>"}, {"t": 967, "html": "Great."}, {"t": 968, "html": "And did they suggest any changes?"}, {"t": 970, "html": "Not exactly."}, {"t": 971, "html": "They told us what the problems were, and then they left it up to us to decide how to solve them."}, {"t": 979, "html": "Uh, for example?"}, {"t": 981, "html": "Mm, the feedback suggested that the field trips could be even more beneficial if schools had materials to give them a better grounding in life sciences."}, {"t": 991, "html": "I see."}, {"t": 992, "html": "So our staff here in Chumbay started producing materials for schools."}, {"t": 996, "html": "<span class='answer-evidence'>We're already distributing an information pack that we <strong>produced for use in class prior to the field trips</strong>, and that material seems to be working well.</span> <span class='q-evidence-tag'>Q24</span>"}, {"t": 1006, "html": "And we've also begun work on another pack about coral reefs, specifically for teachers, which we'll be trialing in September."}, {"t": 1014, "html": "Before you hear the rest of the discussion, you have some time to look at questions twenty-five to thirty."}, {"t": 1046, "html": "Now listen carefully and answer questions twenty-five to thirty."}, {"t": 1049, "html": "The feedback also told us that schools weren't certain what to expect when they came on the trips."}, {"t": 1056, "html": "So we decided to institute a preparatory visit by our staff to give a presentation."}, {"t": 1062, "html": "What does that involve?"}, {"t": 1064, "html": "Uh, about a month beforehand, members of our education team meet teachers and pupils and talk them through a sample itinerary for their field trip."}, {"t": 1073, "html": "<span class='answer-evidence'>They also explain <strong>how they have to behave</strong> because we have to be very careful about health and safety.</span> <span class='q-evidence-tag'>Q25</span>"}, {"t": 1081, "html": "And I suppose you also have to make sure that the resources themselves don't suffer any damage."}, {"t": 1087, "html": "Exactly."}, {"t": 1088, "html": "<span class='answer-evidence'>Another thing the team does is explain the <strong>correct handling of snorkeling apparatus</strong>, and children are allowed to try it out.</span> <span class='q-evidence-tag'>Q26</span>"}, {"t": 1096, "html": "Oh."}, {"t": 1098, "html": "We take it all along to the meeting."}, {"t": 1101, "html": "And now that you've introduced these changes, will there be another evaluation?"}, {"t": 1105, "html": "Eventually, yes."}, {"t": 1106, "html": "But we've already had some very positive feedback informally."}, {"t": 1110, "html": "<span class='answer-evidence'>Teachers have told us they <strong>feel better prepared</strong> for the trip and have a better idea what to expect, and that the pupils feel less nervous about the trips.</span> <span class='q-evidence-tag'>Q27</span>"}, {"t": 1121, "html": "And there have been a couple of unanticipated benefits too."}, {"t": 1125, "html": "<span class='answer-evidence'>Staff here say that the preparatory visits help them to <strong>gauge the level</strong> of the pupils in terms of their understanding of conservation issues.</span> <span class='q-evidence-tag'>Q28</span>"}, {"t": 1134, "html": "So you can tailor your program more effectively to the needs of each group?"}, {"t": 1140, "html": "Yes."}, {"t": 1141, "html": "And also because our rangers have a chance to explain about the tides and the fact that the coral reef can only be visited on foot at specific times, schools have been getting here much more punctually."}, {"t": 1155, "html": "Great."}, {"t": 1156, "html": "Well, thank you for filling me in."}, {"t": 1159, "html": "That was very useful."}, {"t": 1160, "html": "[chuckles] Is there anything else we can help you with?"}, {"t": 1164, "html": "Could I possibly see the formal evaluation report you mentioned?"}, {"t": 1168, "html": "Yes."}, {"t": 1169, "html": "I can arrange to get you a copy."}, {"t": 1172, "html": "Do you want the materials pack too?"}, {"t": 1175, "html": "Oh, that'd be great."}, {"t": 1177, "html": "Then I can take them back with me."}, {"t": 1180, "html": "Uh, I won't read them here."}, {"t": 1182, "html": "<span class='answer-evidence'>I've only got a couple of days, and I'd like to <strong>ask a few of the teachers</strong> who've been here some questions, if possible.</span> <span class='q-evidence-tag'>Q29</span>"}, {"t": 1191, "html": "We'll give you some contact details."}, {"t": 1194, "html": "<span class='answer-evidence'>But if you've got time, wouldn't you like to <strong>participate in one of the field trips</strong>?</span> <span class='q-evidence-tag'>Q30</span>"}, {"t": 1200, "html": "We've got a new group arriving here this afternoon."}, {"t": 1203, "html": "I'd really appreciate that."}, {"t": 1205, "html": "I was going to ask if I could just take some photos of them, but this would be even better."}, {"t": 1212, "html": "[chuckles]"}, {"t": 1214, "html": "And my camera is not working right anyway."}, {"t": 1217, "html": "[chuckles]"}, {"t": 1218, "html": "Good."}, {"t": 1219, "html": "Well, why don't you come and have lunch with us?"}, {"t": 1223, "html": "That is the end of part three."}, {"t": 1226, "html": "You now have thirty seconds to check your answers to part three."}, {"t": 1270, "html": "--- Part four."}, {"t": 1271, "html": "You will hear a lecture about the history and environmental impact of beavers in Britain."}, {"t": 1277, "html": "First, you have some time to look at questions thirty-one to forty."}, {"t": 1307, "html": "Now listen carefully and answer questions thirty-one to forty."}, {"t": 1310, "html": "For centuries, beavers were widespread across Britain's rivers and wetlands."}, {"t": 1314, "html": "However, due to extensive hunting, they gradually disappeared."}, {"t": 1317, "html": "They were mainly trapped for their thick fur, which was highly valued in clothing production, as well as for their meat, which was considered a delicacy."}, {"t": 1327, "html": "But another major reason for their decline was the demand for a certain glandular secretion they produced."}, {"t": 1334, "html": "<span class='answer-evidence'>This substance was not only used in medicines and perfumes, but also played a key role in <strong>transport</strong> industries, as it was an essential component in waterproofing leather goods and enhancing the quality of certain products.</span> <span class='q-evidence-tag'>Q31</span>"}, {"t": 1348, "html": "Today, conservationists are leading efforts to reintroduce beavers into carefully selected habitats."}, {"t": 1352, "html": "However, one of the major challenges is ensuring that these animals are not targeted by illegal hunting again."}, {"t": 1359, "html": "<span class='answer-evidence'>Government policies and conservation groups are working together to implement legal frameworks that will offer beavers <strong>protection</strong> from threats in the long run, including both human activities and natural predators.</span> <span class='q-evidence-tag'>Q32</span>"}, {"t": 1371, "html": "Without such regulations, their population could face another dramatic decline."}, {"t": 1374, "html": "Beavers are known for their unique physical features, which help them thrive in aquatic environments."}, {"t": 1380, "html": "One particularly distinctive part of their body serves multiple functions."}, {"t": 1384, "html": "It assists in swimming, provides balance, and even helps regulate body temperature."}, {"t": 1389, "html": "This feature, which is broad, flat, and covered in scales, allows them to navigate water efficiently while also acting as a heat regulator."}, {"t": 1398, "html": "<span class='answer-evidence'>This crucial adaptation is, of course, their <strong>tail</strong>.</span> <span class='q-evidence-tag'>Q33</span>"}, {"t": 1401, "html": "As these animals spread across different landscapes, they gradually establish new territories."}, {"t": 1405, "html": "Their movement patterns are often compared to those of other species that travel across vast distances to find food, shelter, or suitable breeding sites."}, {"t": 1414, "html": "<span class='answer-evidence'>Similar to birds that relocate seasonally, beavers display a type of <strong>migration</strong>, particularly when young individuals leave their original colonies to form new groups in distant areas.</span> <span class='q-evidence-tag'>Q34</span>"}, {"t": 1425, "html": "Apart from their role in shaping ecosystems, beavers have also been historically valued for a particular substance they secrete."}, {"t": 1432, "html": "This material, which carries a strong musky odor, was once a prized ingredient in fragrance making."}, {"t": 1438, "html": "<span class='answer-evidence'>Before synthetic alternatives were developed, this beaver-derived compound was commonly used in the manufacturing of <strong>perfume</strong>, as its scent had long-lasting properties that helped stabilize fragrances.</span> <span class='q-evidence-tag'>Q35</span>"}, {"t": 1448, "html": "Despite the ecological advantages of beaver reintroduction, not everyone is convinced that their presence is entirely beneficial."}, {"t": 1455, "html": "Some landowners and farmers argue that the way beavers modify waterways can lead to certain disruptions."}, {"t": 1461, "html": "Their habit of constructing lodges and dams using tree branches and mud can sometimes obstruct water flow, causing issues for local residents."}, {"t": 1469, "html": "<span class='answer-evidence'>Many fear that such changes in river systems could create unwanted complications, leading to <strong>headaches</strong> for communities that rely on stable water levels for irrigation or infrastructure.</span> <span class='q-evidence-tag'>Q36</span>"}, {"t": 1480, "html": "Despite these concerns, research has shown that beavers contribute significantly to improving natural habitats."}, {"t": 1485, "html": "One of the most noticeable effects of their return is the rise in public interest."}, {"t": 1491, "html": "Scientists, wildlife enthusiasts, and tourists have flocked to areas where beavers have been successfully reintroduced."}, {"t": 1497, "html": "This surge in visitors has provided an economic boost to local businesses, as wildlife observation has become a popular activity."}, {"t": 1504, "html": "<span class='answer-evidence'>This increase in nature-based travel has helped stimulate <strong>tourism</strong>, benefiting nearby communities financially.</span> <span class='q-evidence-tag'>Q37</span>"}, {"t": 1509, "html": "Beyond economic advantages, beavers play a crucial role in water management."}, {"t": 1514, "html": "By building structures that slow the movement of water, they help prevent sudden changes in river levels."}, {"t": 1520, "html": "This ability to control water flow is particularly important in regions that experience heavy rainfall."}, {"t": 1526, "html": "<span class='answer-evidence'>Their natural engineering skills assist in reducing the risk of <strong>flood</strong>, as their dams act as barriers that store excess rainwater and release it gradually over time.</span> <span class='q-evidence-tag'>Q38</span>"}, {"t": 1536, "html": "Another vital contribution of beavers is their ability to improve water quality."}, {"t": 1541, "html": "One of the most notable improvements is the reduction of a particular chemical element that when found in excessive amounts can negatively impact aquatic ecosystems."}, {"t": 1551, "html": "<span class='answer-evidence'>By lowering the concentration of <strong>nitrogen</strong>, beaver activity helps prevent water pollution and supports a more balanced environment for fish and plant life.</span> <span class='q-evidence-tag'>Q39</span>"}, {"t": 1559, "html": "Finally, the habitats created by beavers provide shelter and food sources for a wide variety of species."}, {"t": 1566, "html": "The wetlands they establish become home to many creatures, including amphibians, birds, and small mammals."}, {"t": 1572, "html": "Additionally, their presence supports the survival of numerous tiny organisms that form the base of the food chain."}, {"t": 1579, "html": "<span class='answer-evidence'>Among the most abundant of these are <strong>insects</strong>, which thrive in the damp, nutrient-rich environments that beaver-modified landscapes offer.</span> <span class='q-evidence-tag'>Q40</span>"}, {"t": 1586, "html": "That is the end of Part Four."}, {"t": 1589, "html": "You now have forty-five seconds to check your answers to Part Four."}]};
+
+function getBand(s){if(s>=39)return 9;if(s>=37)return 8.5;if(s>=35)return 8;if(s>=32)return 7.5;if(s>=30)return 7;if(s>=26)return 6.5;if(s>=23)return 6;if(s>=18)return 5.5;if(s>=16)return 5;if(s>=13)return 4.5;if(s>=10)return 4;if(s>=8)return 3.5;if(s>=6)return 3;if(s>=4)return 2.5;return 0}
+
+let currentPart=1, timeLeft=32*60, timerInt=null, startTime=Date.now();
+let isReview=false, userAns={}, results=null;
+let speeds=[1,1.25,1.5,0.75], speedIdx=0, audioReady=false;
+let listeningHighlightRanges=[];
+/* ---- MOCK TEST MODE ---- */
+const MOCK=true;
+const MOCK_AUDIO_BASE='../../audio/'+(new URLSearchParams(location.search).get('a')||'Test 5');
+function loadMockAudio(a){
+  const exts=['.mp3','.m4a','.wav','.ogg'];let i=0;
+  const tryNext=()=>{
+    if(i>=exts.length){document.getElementById('audioStatus').textContent='Audio file not found. Ask the admin to upload it to the audio folder.';return}
+    a.src=encodeURI(MOCK_AUDIO_BASE+exts[i++]);a.load();
+  };
+  a.onerror=()=>{tryNext()};
+  tryNext();
+}
+function mockSubmit(){if(confirm('Submit the Listening test now? You cannot come back to it.'))submitTest(true)}
+function __mockResumeInit(){}
+/* mock resume: progress reporting + restore */
+setInterval(function(){try{if(window.__subm)return;var au=document.getElementById('audio');updateAnswered();parent.postMessage({imaster:'mockprog',mod:'listening',ans:JSON.parse(JSON.stringify(userAns)),left:timeLeft,at:au&&au.currentTime||0},'*')}catch(e){}},3000);
+window.addEventListener('message',function(e){var d=e.data;if(!d||d.imaster!=='mockrestore'||window.__restored)return;window.__restored=1;
+ try{var ans=d.ans||{};var esc=function(x){return String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
+ var clickBy=function(k,v){var re=new RegExp("\\(\\s*(?:this\\s*,\\s*)?['\"]?"+esc(k)+"['\"]?\\s*,\\s*['\"]"+esc(v)+"['\"]");var hit=false;document.querySelectorAll('[onclick]').forEach(function(el){if(!hit&&re.test(el.getAttribute('onclick'))){el.click();hit=true}});return hit};
+ Object.keys(ans).forEach(function(k){var v=ans[k];
+  var b=document.querySelector('.blank[data-q="'+k+'"]');
+  if(b){b.value=v;b.dispatchEvent(new Event('input',{bubbles:true}));return}
+  if(Array.isArray(v)){v.forEach(function(x){clickBy(k,x)});return}
+  var lb=document.querySelector('.letter-opts[data-q="'+k+'"] .letter-btn[data-val="'+v+'"]');
+  if(lb){lb.click();return}
+  if(clickBy(k,v))return;
+  var chip=document.querySelector('.opt-chip[data-val="'+v+'"]');var zone=document.querySelector('.drop-zone[data-q="'+k+'"]');
+  if(chip&&zone){chip.click();zone.click()}});
+ updateAnswered();
+ if(typeof d.left==='number')timeLeft=d.left;
+ var au=document.getElementById('audio');var at=d.at||0;
+ if(au&&at>0){var setAt=function(){try{au.currentTime=at}catch(x){}};if(au.readyState>=1)setAt();else au.addEventListener('loadedmetadata',setAt,{once:true})}
+ }catch(x){}});
+
+
+function listeningPaintMarks(){
+  if(!CSS.highlights)return;
+  const hl=new Highlight();
+  listeningHighlightRanges.forEach(r=>{try{hl.add(r)}catch(e){}});
+  CSS.highlights.set('learner-yellow',hl);
+}
+
+function initHighlightUI(){
+  const menu=document.getElementById('selectionMenu');
+  function showMenuBelow(){
+    const sel=window.getSelection();
+    if(!sel||sel.isCollapsed||!sel.toString().trim()){menu.classList.add('hidden');return}
+    const node=sel.anchorNode; if(!node)return;
+    const el=node.nodeType===3?node.parentElement:node;
+    if(el.closest('.no-hl')||el.closest('.letter-btn')||el.closest('.blank')){menu.classList.add('hidden');return}
+    if(!el.closest('.markable')&&!el.closest('.transcript-line')){menu.classList.add('hidden');return}
+    const rect=sel.getRangeAt(0).getBoundingClientRect();
+    let top=rect.bottom+8, left=Math.min(window.innerWidth-160,Math.max(8,rect.left+rect.width/2-70));
+    if(top+50>window.innerHeight) top=rect.top-48;
+    menu.style.left=left+'px'; menu.style.top=top+'px'; menu.classList.remove('hidden');
+  }
+  document.addEventListener('mouseup',()=>setTimeout(showMenuBelow,10));
+  document.addEventListener('touchend',()=>setTimeout(showMenuBelow,50));
+  document.getElementById('hlBtn').onclick=()=>{
+    const sel=window.getSelection(); if(!sel||sel.isCollapsed)return;
+    try{listeningHighlightRanges.push(sel.getRangeAt(0).cloneRange()); listeningPaintMarks()}catch(e){}
+    sel.removeAllRanges(); menu.classList.add('hidden');
+  };
+  document.getElementById('rmBtn').onclick=()=>{
+    const sel=window.getSelection(); if(!sel||sel.isCollapsed){menu.classList.add('hidden');return}
+    const selected=sel.toString();
+    listeningHighlightRanges=listeningHighlightRanges.filter(r=>r.toString()!==selected);
+    listeningPaintMarks(); sel.removeAllRanges(); menu.classList.add('hidden');
+  };
+  document.addEventListener('scroll',()=>menu.classList.add('hidden'),true);
+}
+
+function init(){
+  buildQNumbers();
+  document.querySelectorAll('.blank').forEach(inp=>inp.addEventListener('input',updateAnswered));
+  const a=document.getElementById('audio');
+  a.addEventListener('timeupdate',()=>{updateProgress();syncTranscriptHighlight()});
+  a.addEventListener('loadedmetadata',onAudioReady);
+  a.addEventListener('canplay',onAudioReady);
+  loadMockAudio(a);
+  startTimer(); goPart(1); initHighlightUI();
+}
+function onAudioReady(){
+  const a=document.getElementById('audio');
+  if(a.duration&&!isNaN(a.duration)){
+    audioReady=true;
+    const st=document.getElementById('audioStatus');st.textContent='🔊 Audio is playing';
+    if(!window.__autoPlayed){window.__autoPlayed=1;
+      a.addEventListener('pause',()=>{if(!a.ended&&!window.__subm){a.play().catch(()=>{})}});
+      a.addEventListener('ended',()=>{st.textContent='Audio finished'});
+      a.play().catch(()=>{st.textContent='Tap to start the audio';const b=document.getElementById('mkStartAudio');b.style.display='block';b.onclick=()=>{a.play().then(()=>{b.style.display='none';st.textContent='🔊 Audio is playing'}).catch(()=>{})}});
+    }
+    document.getElementById('timeDisplay').textContent=`0:00 / ${fmt(a.duration)}`;
+  }
+}
+function loadAudioFile(input){
+  const file=input.files[0]; if(!file)return;
+  const a=document.getElementById('audio');
+  a.src=URL.createObjectURL(file); a.load();
+  document.getElementById('audioStatus').textContent='Loading: '+file.name;
+  a.oncanplay=()=>{audioReady=true; document.getElementById('audioStatus').textContent='Audio ready ✓ ('+file.name+')'; document.getElementById('timeDisplay').textContent=`0:00 / ${fmt(a.duration)}`};
+}
+function buildQNumbers(){
+  const wrap=document.getElementById('qNumbers'); wrap.innerHTML='';
+  const ranges={1:[1,10],2:[11,20],3:[21,30],4:[31,40]};
+  const [from,to]=ranges[currentPart];
+  for(let i=from;i<=to;i++){
+    const b=document.createElement('button');
+    b.className='q-num-btn'; b.textContent=i; b.dataset.q=i; b.onclick=()=>jumpQ(i); wrap.appendChild(b);
+  }
+  updateAnswered();
+}
+function startTimer(){
+  timerInt=setInterval(()=>{
+    timeLeft--;
+    const m=Math.floor(timeLeft/60),s=timeLeft%60;
+    document.getElementById('timerText').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if(timeLeft<=0){clearInterval(timerInt);submitTest(true)}
+  },1000);
+}
+function togglePlay(){
+  const a=document.getElementById('audio');
+  if(!audioReady){alert('Please load the audio file first.');return}
+  const btn=document.getElementById('playBtn');
+  if(a.paused){a.play();btn.textContent='❚❚'}else{a.pause();btn.textContent='▶'}
+}
+function updateProgress(){
+  const a=document.getElementById('audio'); if(!a.duration)return;
+  document.getElementById('progressFill').style.width=(a.currentTime/a.duration*100)+'%';
+  document.getElementById('timeDisplay').textContent=`${fmt(a.currentTime)} / ${fmt(a.duration)}`;
+}
+function seekAudio(e){
+  const a=document.getElementById('audio'); if(!a.duration)return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  a.currentTime=((e.clientX-rect.left)/rect.width)*a.duration;
+}
+function cycleSpeed(){speedIdx=(speedIdx+1)%speeds.length;document.getElementById('audio').playbackRate=speeds[speedIdx];document.getElementById('speedBtn').textContent=speeds[speedIdx]+'x'}
+function fmt(s){if(!s||isNaN(s))return '0:00';return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`}
+
+function goPart(n){
+  currentPart=n;
+  document.querySelectorAll('.part-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('part'+n).classList.add('active');
+  document.getElementById('audioPartLabel').textContent='Part '+n+':';
+  document.getElementById('prevBtn').disabled=n===1;
+  document.getElementById('nextBtn').disabled=n===4;
+  buildQNumbers();
+  const top=document.getElementById('splitTranscript');
+  if(top) top.innerHTML=formatTranscript(n);
+  if(typeof listeningPaintMarks==='function') requestAnimationFrame(()=>listeningPaintMarks());
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function changePart(d){const n=currentPart+d;if(n>=1&&n<=4)goPart(n)}
+function jumpQ(q){
+  let p=1;if(q>=11&&q<=20)p=2;else if(q>=21&&q<=30)p=3;else if(q>=31)p=4;
+  goPart(p);
+  document.querySelectorAll('.q-num-btn').forEach(b=>b.classList.remove('current'));
+  const btn=document.querySelector(`.q-num-btn[data-q="${q}"]`); if(btn)btn.classList.add('current');
+  const el=document.querySelector(`[data-q="${q}"]`); if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function selectLetter(q,val,btn){
+  if(isReview)return;
+  document.querySelectorAll(`.letter-opts[data-q="${q}"] .letter-btn`).forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected'); userAns[q]=val; updateAnswered();
+}
+const GMAP={25:'25-26',26:'25-26',27:'27-28',28:'27-28',29:'29-30',30:'29-30'};
+function selectMCQ(el,q,val){
+  if(isReview)return;
+  el.closest('.mcq-block').querySelectorAll('.mcq-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');userAns[q]=val;updateAnswered();
+}
+function toggleMulti(el,group,val){
+  if(isReview)return;
+  const block=el.closest('.multi-block');
+  if(el.classList.contains('selected'))el.classList.remove('selected');
+  else{if(block.querySelectorAll('.multi-option.selected').length>=2)return;el.classList.add('selected')}
+  const vals=Array.from(block.querySelectorAll('.multi-option.selected')).map(o=>o.querySelector('.text').textContent.trim()[0]).sort();
+  userAns[group]=vals;updateAnswered();
+}
+function updateAnswered(){
+  document.querySelectorAll('.blank').forEach(inp=>{
+    if(inp.value.trim())userAns[inp.dataset.q]=inp.value.trim(); else delete userAns[inp.dataset.q];
+  });
+  document.querySelectorAll('.q-num-btn').forEach(btn=>{
+    const q=parseInt(btn.dataset.q);let a;
+    const g=GMAP[q];if(g){a=!!(userAns[g]&&userAns[g].length>0)}else a=!!userAns[q];
+    btn.classList.toggle('answered',a&&!isReview);
+  });
+}
+function normalize(s){return String(s).toLowerCase().replace(/[^a-z0-9]/g,'').trim()}
+function isCorrect(q,val){const key=ANSWERS[q];if(!key)return false;return key.some(k=>normalize(k)===normalize(val||''))}
+
+function submitTest(auto=false){
+  updateAnswered(); clearInterval(timerInt);
+  document.getElementById('audio').pause(); document.getElementById('playBtn').textContent='▶';
+  let total=0,wrong=0,skip=0; const detail={};
+  for(let q=1;q<=40;q++){
+    if(GMAP[q])continue;
+    const u=userAns[q]; const ok=isCorrect(q,u||'');
+    const skipped=!u||!String(u).trim();
+    detail[q]={user:u||'',correct:ok,key:ANSWERS[q],skip:skipped};
+    if(skipped)skip++; else if(ok)total++; else wrong++;
+  }
+  [['25-26',25,26],['27-28',27,28],['29-30',29,30]].forEach(([g,q1,q2])=>{
+    const u=userAns[g]||[]; const k=ANSWERS[g]; let got=0;
+    k.forEach(c=>{if(u.includes(c))got++});
+    total+=got; const skipped=u.length===0;
+    if(skipped)skip+=2; else wrong+=(2-got);
+    detail[g]={user:u,correct:got===2,key:k,marks:got,skip:skipped};
+    detail[q1]={user:u.join(', ')||'',correct:u.includes(k[0]),key:k,skip:skipped};
+    detail[q2]={user:u.join(', ')||'',correct:u.includes(k[1]),key:k,skip:skipped};
+  });
+  results={total,wrong,skip,detail};
+  if(MOCK){
+    window.__subm=true;
+    const byPart={1:0,2:0,3:0,4:0};
+    for(let q=1;q<=40;q++){if(detail[q]&&detail[q].correct&&!detail[q].skip)byPart[q<=10?1:q<=20?2:q<=30?3:4]++}
+    try{const au=document.getElementById('audio');au.pause();au.removeAttribute('src');au.load()}catch(e){}
+    document.body.innerHTML='<div style="padding:40px 20px;text-align:center;font-family:system-ui;color:#334155">Saving your answers…</div>';
+    try{parent.postMessage({imaster:'mockmod',mod:'listening',total,wrong,skip,byPart,band:getBand(total),detail,elapsed:Math.floor((Date.now()-startTime)/1000)},'*')}catch(e){}
+    return;
+  }
+  const elapsedSec=Math.max(0,Math.floor((Date.now()-startTime)/1000));
+  const elapsed=elapsedSec<60?`${elapsedSec} sec`:`${Math.floor(elapsedSec/60)} min ${String(elapsedSec%60).padStart(2,'0')} sec`;
+  document.getElementById('testArea').classList.add('hidden');
+  document.getElementById('bottomBar').classList.add('hidden');
+  document.getElementById('audioBar').classList.add('hidden');
+  document.getElementById('topbar').style.display='none';
+  document.getElementById('bandVal').textContent=getBand(total).toFixed(1);
+  document.getElementById('resultsSub').textContent=total===40?'Excellent work!':'Review your answers below.';
+  document.getElementById('statCorrect').textContent=total+' / 40';
+  document.getElementById('statAccuracy').textContent=Math.round(total/40*100)+'%';
+  document.getElementById('statTime').textContent=elapsed;
+  document.getElementById('tabCorrect').textContent=total;
+  document.getElementById('tabWrong').textContent=wrong;
+  document.getElementById('tabSkip').textContent=skip;
+  renderAnswerList('all');
+  document.getElementById('resultsPage').classList.add('show');
+  window.scrollTo({top:0});
+}
+function filterReview(mode,btn){
+  document.querySelectorAll('.review-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active'); renderAnswerList(mode);
+}
+function renderAnswerList(mode){
+  const list=document.getElementById('answerList'); let html='';
+  for(let q=1;q<=40;q++){
+    const d=results.detail[q]; if(!d)continue;
+    if(mode==='correct'&&!d.correct)continue;
+    if(mode==='wrong'&&(d.correct||d.skip))continue;
+    if(mode==='skip'&&!d.skip)continue;
+    const badge=d.skip?'<span class="badge-skip">Skipped</span>':d.correct?'<span class="badge-correct">✓ Correct</span>':'<span class="badge-wrong">✕ Wrong</span>';
+    const cls=d.skip?'skip-item':d.correct?'':'wrong-item';
+    const keyStr=Array.isArray(d.key)?d.key.join(' / '):d.key;
+    html+=`<div class="answer-item ${cls}"><div class="q-header"><span class="num">Question ${q}</span>${badge}</div>
+      <div class="ans-row"><div class="ans-box ${d.correct?'correct-ans':(d.skip?'':'wrong-ans')}"><div class="lbl">Your answer</div><div class="val">${d.user||'—'}</div></div>
+      <div class="ans-box correct-ans"><div class="lbl">Correct answer</div><div class="val">${keyStr}</div></div></div></div>`;
+  }
+  list.innerHTML=html||'<p style="text-align:center;color:#64748b;padding:20px">No items</p>';
+}
+function formatTranscript(part){
+  const lines=TRANSCRIPTS[String(part)]||[];
+  return lines.map(L=>{
+    const has=L.html.includes('answer-evidence');
+    return `<div class="transcript-line markable${has?' has-answer':''}" data-start="${L.t}" onclick="playFromLine(this)">${L.html}</div>`;
+  }).join('');
+}
+function playFromLine(el){
+  const a=document.getElementById('audio'); if(!audioReady)return;
+  a.currentTime=parseFloat(el.dataset.start)||0; a.play();
+  document.getElementById('playBtn').textContent='❚❚';
+  document.querySelectorAll('.transcript-line').forEach(l=>l.classList.remove('active-line'));
+  el.classList.add('active-line'); el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function syncTranscriptHighlight(){
+  const a=document.getElementById('audio');
+  const lines=document.querySelectorAll('#splitTranscript .transcript-line');
+  if(!lines.length)return;
+  let active=null;
+  lines.forEach(l=>{if(a.currentTime>=(parseFloat(l.dataset.start)||0))active=l});
+  lines.forEach(l=>l.classList.remove('active-line'));
+  if(active)active.classList.add('active-line');
+}
+function clearAttempt(){
+  if(!confirm('Clear all answers and highlights and restart?'))return;
+  location.reload();
+}
+function backToResults(){
+  document.getElementById('testArea').classList.add('hidden');
+  document.getElementById('bottomBar').classList.add('hidden');
+  document.getElementById('audioBar').classList.add('hidden');
+  document.getElementById('topbar').style.display='none';
+  document.getElementById('reviewBanner').classList.remove('show');
+  document.getElementById('resultBtn').classList.add('hidden');
+  document.getElementById('resultsPage').classList.add('show');
+  window.scrollTo({top:0});
+}
+function showDetailedReport(){
+  isReview=true;
+  document.getElementById('resultsPage').classList.remove('show');
+  document.getElementById('testArea').classList.remove('hidden');
+  document.getElementById('bottomBar').classList.remove('hidden');
+  document.getElementById('audioBar').classList.remove('hidden');
+  document.getElementById('topbar').style.display='flex';
+  document.getElementById('reviewBanner').classList.add('show');
+  document.getElementById('submitBtn').classList.add('hidden');
+  document.getElementById('resultBtn').classList.remove('hidden');
+  document.getElementById('clearBtn').style.display='none';
+  document.getElementById('audioLoadRow').classList.add('hidden');
+
+  const main=document.getElementById('testMain');
+  if(!document.getElementById('splitWrap')){
+    const wrap=document.createElement('div');
+    wrap.className='split-wrap'; wrap.id='splitWrap';
+    wrap.innerHTML=`<div class="split-top" id="splitTranscript">${formatTranscript(1)}</div>
+      <div class="split-handle" id="splitHandle"></div>
+      <div class="split-bottom" id="splitBottom"></div>`;
+    const bottom=wrap.querySelector('#splitBottom');
+    while(main.firstChild) bottom.appendChild(main.firstChild);
+    main.appendChild(wrap);
+    main.style.padding='0'; main.style.maxWidth='100%';
+    const handle=document.getElementById('splitHandle');
+    const topEl=document.getElementById('splitTranscript');
+    let dragging=false;
+    handle.addEventListener('mousedown',()=>dragging=true);
+    handle.addEventListener('touchstart',()=>dragging=true,{passive:true});
+    window.addEventListener('mousemove',e=>{
+      if(!dragging)return;
+      const rect=wrap.getBoundingClientRect();
+      let h=e.clientY-rect.top; h=Math.max(60,Math.min(h,rect.height-120));
+      topEl.style.maxHeight=h+'px'; topEl.style.height=h+'px';
+    });
+    window.addEventListener('touchmove',e=>{
+      if(!dragging)return;
+      const rect=wrap.getBoundingClientRect();
+      let h=e.touches[0].clientY-rect.top; h=Math.max(60,Math.min(h,rect.height-120));
+      topEl.style.maxHeight=h+'px'; topEl.style.height=h+'px';
+    },{passive:true});
+    window.addEventListener('mouseup',()=>dragging=false);
+    window.addEventListener('touchend',()=>dragging=false);
+  } else {
+    document.getElementById('splitTranscript').innerHTML=formatTranscript(1);
+  }
+  listeningPaintMarks();
+  document.querySelectorAll('.blank').forEach(i=>i.disabled=true);
+  document.querySelectorAll('.letter-btn').forEach(b=>b.style.pointerEvents='none');
+  document.querySelectorAll('.blank').forEach(inp=>{
+    const q=inp.dataset.q; const d=results.detail[q]; if(!d)return;
+    inp.value=d.user||'';
+    if(d.correct)inp.classList.add('correct');
+    else{inp.classList.add('incorrect'); const tag=document.createElement('span'); tag.className='correct-tag'; tag.textContent='✓ '+d.key[0]; inp.parentNode.insertBefore(tag,inp.nextSibling)}
+  });
+  [1,2,3,4,5,6,15,16,17,18,19,20].forEach(q=>{
+    const d=results.detail[q]; if(!d)return;
+    document.querySelectorAll(`.letter-opts[data-q="${q}"] .letter-btn`).forEach(btn=>{
+      if(btn.dataset.val===d.key[0]) btn.classList.add('correct');
+      if(d.user&&btn.dataset.val===d.user){btn.classList.add('selected'); if(!d.correct)btn.classList.add('wrong')}
+    });
+  });
+  document.querySelectorAll('.mcq-block').forEach(blk=>{
+    const q=blk.dataset.q; const d=results.detail[q]; if(!d)return;
+    blk.querySelectorAll('.mcq-option').forEach(o=>{
+      const L=o.querySelector('.letter').textContent.trim();
+      if(L===d.key[0])o.classList.add('correct-opt');
+      if(d.user===L){o.classList.add('selected'); if(!d.correct)o.classList.add('wrong-opt')}
+      o.style.pointerEvents='none';
+    });
+  });
+  document.querySelectorAll('.multi-block').forEach(blk=>{
+    const d=results.detail[blk.dataset.group]; if(!d)return;
+    const us=new Set(d.user||[]), cs=new Set(d.key);
+    blk.querySelectorAll('.multi-option').forEach(o=>{
+      const L=o.querySelector('.text').textContent.trim()[0];
+      if(cs.has(L))o.classList.add('correct-opt');
+      if(us.has(L)){o.classList.add('selected'); if(!cs.has(L))o.classList.add('wrong-opt')}
+      o.style.pointerEvents='none';
+    });
+  });
+  document.querySelectorAll('.q-num-btn').forEach(btn=>{
+    const q=parseInt(btn.dataset.q); btn.classList.remove('answered');
+    const d=results.detail[q];
+    if(d){if(d.correct)btn.classList.add('correct'); else if(!d.skip)btn.classList.add('wrong')}
+  });
+  goPart(1);
+  requestAnimationFrame(()=>listeningPaintMarks());
+}
+init();
+</script>
+</body>
+</html>

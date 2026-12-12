@@ -176,8 +176,9 @@ window.addEventListener('message',function(e){var d=e.data;if(!d||!d.imaster)ret
  else if(d.imaster==='speaking'){addHist({mod:'Speaking',title:'Speaking · '+({p1:'Part 1',p2:'Part 2',p3:'Part 3',full:'Full Test',coach:'Coach'}[d.mode]||'Practice'),sub:'AI examiner',band:d.band||null,transcript:d.transcript,text:d.text,ts:Date.now()});toast('Feedback saved to My Results')}});
 
 /* ---------- Mock tests (engine lives in mock.js, loaded on demand) ---------- */
-function withMock(cb){if(window.IMMock&&IMMock.ready)return cb();var sc=document.createElement('script');sc.src='mock.js?v=2';sc.onload=function(){IMMock.load().then(cb).catch(function(e){toast('Mock test failed to load: '+e.message)})};sc.onerror=function(){toast('Could not load Mock Tests. Check your internet.')};document.head.appendChild(sc)}
+function withMock(cb){if(window.IMMock&&IMMock.ready)return cb();var sc=document.createElement('script');sc.src='mock.js?v=3';sc.onload=function(){IMMock.load().then(cb).catch(function(e){toast('Mock test failed to load: '+e.message)})};sc.onerror=function(){toast('Could not load Mock Tests. Check your internet.')};document.head.appendChild(sc)}
 function openMocks(){if(need())return;sub(function(){var s=$('#s-sub');s.innerHTML='<div class="in wide">'+head('Full Mock Tests','')+SKH+'</div>';wireBack(s);withMock(function(){IMMock.list(s)})},2)}
+setTimeout(function(){try{fetch('mock.js?v=3');fetch('mock/mocks.js?v=1')}catch(e){}},5000);
 window.IMApp={gem:gem,$:$,$$:$$,esc:esc,md:md,bn:bn,head:head,wireBack:wireBack,sub:sub,show:show,toast:toast,LS:LS,addHist:addHist,hist:hist,fbHTML:fbHTML,imgData:imgData,jparse:jparse,SKH:SKH,glock:glock,ghide:ghide,need:need,fdate:fdate,back:back};
 /* ---------- Reading ---------- */
 var rtab='full';

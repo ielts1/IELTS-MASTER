@@ -168,9 +168,9 @@ function AudioRec(){
  self.busyNow=()=>pend>0||(speech&&performance.now()-lastVoice<SIL_MS+300);
 }
 const SR=(ISNAT()&&HASGUM)?AudioRec:((ISNAT()&&NSR())?NativeRec:(window.SpeechRecognition||window.webkitSpeechRecognition));
-let lastSay='';
+let lastSay='';let EXAM=false,VT=0,curInt='',FS=false;
 let GSRC=null,GCTX=null,GTOK=0;
-function stopSpeak(){GTOK++;try{if(GSRC){GSRC.onended=null;GSRC.stop()}}catch(e){}GSRC=null;try{if(TTS)TTS.cancel()}catch(e){}try{const n=NTTS();if(n)n.stop()}catch(e){}}
+function stopSpeak(){VT++;EXAM=false;GTOK++;try{if(GSRC){GSRC.onended=null;GSRC.stop()}}catch(e){}GSRC=null;try{if(TTS)TTS.cancel()}catch(e){}try{const n=NTTS();if(n)n.stop()}catch(e){}}
 const TTS=window.speechSynthesis;
 let KEY='';try{KEY=localStorage.getItem('ielts_gkey')||''}catch(e){}
 let mode=null,msgs=[],tr=[],rec=null,listening=false,buf='',sil=null,busy=false,over=false,phase='',tI=null,gen=0;
@@ -334,6 +334,8 @@ function voiceOld(t,done){
  TTS.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;
  const vs=TTS.getVoices();const v=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
  u.onend=end;u.onerror=end;TTS.speak(u)}
+const _voice=voice;
+voice=function(t,d){const my=++VT;EXAM=true;_voice(t,()=>{if(my!==VT)return;setTimeout(()=>{if(my!==VT)return;EXAM=false;d&&d()},450)})};
 function speak(t,g){
  if(!t){after(g);return}
  lastSay=t;$('#rp').disabled=false;st('🔊 এক্সামিনার বলছেন…');
@@ -357,14 +359,14 @@ function startL(){
  if(listening)return;
  st('মাইক অনুমতি চাওয়া হচ্ছে…');
  const doStart=()=>{
-  buf='';$('#live').textContent='';
-  try{if(rec){rec.onend=null;rec.onerror=null;rec.stop()}}catch(e){}
-  rec=new SR();rec.lang='en-GB';rec.continuous=true;rec.interimResults=true;
-  rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)buf+=r[0].transcript+' ';else it+=r[0].transcript}
-   $('#live').textContent=(buf+it).trim();clearTimeout(sil);if(phase!=='p2speak')sil=setTimeout(autoSend,SR===AudioRec?5500:6500)};
-  rec.onend=()=>{if(listening){try{rec.start()}catch(e){setTimeout(()=>{if(listening)try{rec.start()}catch(x){}},400)}}};
+  buf='';curInt='';$('#live').textContent='';
+  try{if(rec){rec.onresult=null;rec.onend=null;rec.onerror=null;rec.stop()}}catch(e){}
+  const my=rec=new SR();rec.lang='en-GB';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{if(rec!==my||EXAM||!listening)return;let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)buf+=r[0].transcript+' ';else it+=r[0].transcript}
+   curInt=it.trim();$('#live').textContent=(buf+it).trim();clearTimeout(sil);if(phase!=='p2speak')sil=setTimeout(autoSend,SR===AudioRec?5500:6500)};
+  rec.onend=()=>{if(rec===my&&listening&&!EXAM){try{rec.start()}catch(e){setTimeout(()=>{if(listening)try{rec.start()}catch(x){}},400)}}};
   rec.onerror=e=>{
-   const err=e.error||'';
+   if(rec!==my)return;const err=e.error||'';
    if(err==='aborted'||err==='no-speech')return;
    listening=false;$('#mic').classList.remove('rec');
    if(err==='not-allowed'||err==='service-not-allowed'){
@@ -415,11 +417,11 @@ function startL(){
  }
 }
 function autoSend(){if(rec&&rec.busyNow&&rec.busyNow()){sil=setTimeout(autoSend,700);return}finishAndSend()}
-function finishAndSend(){if(rec&&rec.flushAsync&&listening){st('✍️ টেক্সটে রূপান্তর হচ্ছে…');const r=rec;r.flushAsync().then(()=>{if(rec===r)send()})}else send()}
+function finishAndSend(){if(FS)return;FS=true;setTimeout(()=>{FS=false},9000);if(rec&&rec.flushAsync&&listening){st('✍️ টেক্সটে রূপান্তর হচ্ছে…');const r=rec;r.flushAsync().then(()=>{if(rec===r)send()})}else send()}
 function stopMic(){if(rec&&rec.flushAsync){const r=rec;st('✍️ টেক্সটে রূপান্তর হচ্ছে…');r.flushAsync().then(()=>{if(rec===r){stopL();st('মাইক বন্ধ। কথা ঠিক থাকলে “উত্তর শেষ” চাপুন।')}})}else stopL()}
-function stopL(){listening=false;clearTimeout(sil);try{rec&&rec.stop()}catch(e){}$('#mic').classList.remove('rec')}
+function stopL(){listening=false;clearTimeout(sil);if(rec){const r0=rec;r0.onresult=null;r0.onend=null;r0.onerror=null;try{r0.stop()}catch(e){}}$('#mic').classList.remove('rec')}
 function send(){
- if(busy||!mode)return;try{if(rec&&rec.flush)rec.flush()}catch(e){}const t=(buf+' '+$('#txt').value).trim()||$('#live').textContent.trim();stopL();
+ if(busy||!mode)return;try{if(rec&&rec.flush)rec.flush()}catch(e){}const t=(buf+' '+curInt+' '+$('#txt').value).trim().replace(/\s+/g,' ');stopL();curInt='';FS=false;
  if(!t){if(!over){startL();setTimeout(()=>{if(listening&&!buf)st('⚠️ কোনো কথা ধরা পড়েনি। মাইকের কাছে স্পষ্ট করে বলুন, তারপর “উত্তর শেষ” চাপুন।')},2500)}return}
  buf='';$('#txt').value='';$('#live').textContent='';clearInterval(tI);$('#tm').textContent='';if(phase==='p2speak'||phase==='prepwait')phase='';
  add('you','আপনি',t);tr.push('Candidate: '+t);msgs.push({role:'user',content:t});turn()}

@@ -11,7 +11,7 @@ function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('Could not load '+src))};document.head.appendChild(s)})}
 M.load=function(){
  if(M.ready)return Promise.resolve();
- return Promise.all([window.MOCKS?0:loadScript('mock/mocks.js?v=1'),window.D_wr?0:loadScript('data/wr.js')]).then(function(){M.ready=true})};
+ return Promise.all([window.MOCKS?0:loadScript('mock/mocks.js?v=1')]).then(function(){M.ready=true})};
 
 /* ---------- css ---------- */
 var css=document.createElement('style');css.textContent=
@@ -49,9 +49,10 @@ function stopTimers(){timers.forEach(clearInterval);timers=[]}
 /* ---------- lock (one attempt) ---------- */
 function usedLocal(n){try{return (JSON.parse(localStorage.getItem('im_mock_used_'+uid())||'{}'))[n]}catch(e){return false}}
 function setUsedLocal(n){try{var k='im_mock_used_'+uid(),o=JSON.parse(localStorage.getItem(k)||'{}');o[n]=Date.now();localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
+M.localLocks=function(){var loc={};for(var i=1;i<=10;i++)if(usedLocal(i))loc[i]=true;return loc};
+M.cachedBuys=function(){try{return JSON.parse(localStorage.getItem('im_mock_buys_'+uid())||'{}')}catch(e){return {}}};
 M.locks=function(){
- var d=db(),u=uid(),loc={};
- for(var i=1;i<=10;i++)if(usedLocal(i))loc[i]=true;
+ var d=db(),u=uid(),loc=M.localLocks();
  if(!d||!u)return Promise.resolve(loc);
  return d.collection('users').doc(u).collection('mocklock').get().then(function(q){var o={};q.docs.forEach(function(x){o[x.id]=true});
   // admin unlock removes the server doc -> also forget the local flag
@@ -66,7 +67,7 @@ function takeLock(n,name){
 /* ---------- purchases ---------- */
 function isPaid(n){var C=window.IMCfg||{};var p=C.mockPaid||[2,3,4,5,6,7,8,9,10];return p.indexOf(n)>=0}
 function mprice(n){var C=window.IMCfg||{},p=C.mockPrice||{};return p[n]!=null?p[n]:200}
-M.buys=function(){var d=db(),u=uid();if(!d||!u)return Promise.resolve({});return d.collection('users').doc(u).collection('mockbuy').get().then(function(q){var o={};q.docs.forEach(function(x){o[x.id]=true});return o}).catch(function(){return {}})};
+M.buys=function(){var d=db(),u=uid();if(!d||!u)return Promise.resolve({});return d.collection('users').doc(u).collection('mockbuy').get().then(function(q){var o={};q.docs.forEach(function(x){o[x.id]=true});try{localStorage.setItem('im_mock_buys_'+u,JSON.stringify(o))}catch(e){}return o}).catch(function(){return M.cachedBuys()})};
 /* ---------- list screen ---------- */
 function pendKey(){return 'im_mock_pend_'+uid()}
 function getPend(){try{return JSON.parse(localStorage.getItem(pendKey())||'null')}catch(e){return null}}
@@ -74,7 +75,7 @@ function setPend(o){try{if(o)localStorage.setItem(pendKey(),JSON.stringify(o));e
 M.list=function(s){
  var H=A.hist().filter(function(h){return h.mod==='Mock'});
  var pend=getPend();
- Promise.all([M.locks(),M.buys()]).then(function(r){var locks=r[0],buys=r[1];
+ var render=function(r){var locks=r[0],buys=r[1];
   var cards=window.MOCKS.filter(function(m){return !A.ghide('mock:'+m.n)}).map(function(m){
    var dn=H.filter(function(h){return h.mockN===m.n}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}),done=dn[0],used=locks[m.n],lk=isPaid(m.n)&&!buys[m.n],ready=!!m.lis,isP=pend&&pend.n===m.n&&!(done&&done.ts>=pend.ts);
    var st=isP?'⏳ Result is being prepared':(M.hasRun(m.n)?'⏸ In progress — you can continue':used?(done?'✅ Completed · Band '+bandTxt(done.band)+' · 🔒 locked':'🔒 Already used (one attempt)'):!ready?'🎧 Listening coming soon':(done?'Last result: Band '+bandTxt(done.band)+' · new attempt allowed':'One attempt only'));
@@ -92,7 +93,9 @@ M.list=function(s){
    if(!m.lis){A.toast('Listening for this mock test will be added soon');return}
    if(isPaid(n)&&!buys[n]){window.IMExtras&&IMExtras.buyMock(n,mprice(n));return}
    M.start(n)}})
- })};
+ };
+ render([M.localLocks(),M.cachedBuys()]);
+ Promise.all([M.locks(),M.buys()]).then(render).catch(function(){})};
 
 /* ---------- start (name + passport) ---------- */
 M.start=function(n){
@@ -150,13 +153,14 @@ function onmsg(e){var d=e.data;if(!d||!d.imaster||!S)return;
 function frame(src,allow){var o=setView('','');var f=document.createElement('iframe');f.className='mkf';f.allow=allow||'autoplay';f.src=src;$('#mkbd').appendChild(f);return f}
 
 /* Listening */
-function phLis(){modOff='lis';var rs=S.resume&&S.resume.lisp;var f=frame(S.cfg.lis+'?a='+encodeURIComponent(S.cfg.audio)+'&v=1','autoplay');
+function phLis(){modOff='lis';try{fetch('reading/'+S.cfg.read).catch(function(){});if(!window.D_wr)loadScript('data/wr.js').catch(function(){})}catch(e){}var rs=S.resume&&S.resume.lisp;var f=frame(S.cfg.lis+'?a='+encodeURIComponent(S.cfg.audio)+'&v=1','autoplay');
  if(rs){S.lisp=rs;f.onload=function(){var n=0,iv=setInterval(function(){n++;try{f.contentWindow.postMessage({imaster:'mockrestore',ans:rs.ans,left:rs.left,at:rs.at},'*')}catch(e){}if(n>=3)clearInterval(iv)},700)}}}
 
 /* Reading */
 function phRd(){modOff='rd';
  var rsLeft=S.resume&&S.resume.left;var isRes=rsLeft!=null;
- var f=frame('reading/'+S.cfg.read+'?mock=1','autoplay');S.rdFrame=f;
+ if(!window.D_wr)loadScript('data/wr.js').catch(function(){});
+ var f=frame('reading/'+S.cfg.read+'?mock=1','autoplay');S.rdFrame=f;f.style.visibility='hidden';var ld=document.createElement('div');ld.id='mkld';ld.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-weight:700;color:#475569';ld.innerHTML='<div class="mkspin"></div>Loading Reading…';$('#mkbd').appendChild(ld);
  f.onload=function(){
   var tries=0,started=false;
   var iv=setInterval(function(){tries++;
@@ -164,13 +168,14 @@ function phRd(){modOff='rd';
     if(!started&&w.startTest&&w.eval('typeof TESTS!=="undefined"&&TESTS.length>0')){
      var st=d.createElement('style');st.textContent='#backBtn,#topHome,#navHome,#resultLibrary,.dash-sidebar,#timeModal{display:none!important}';d.head.appendChild(st);
      w.eval((isRes?"":"try{localStorage.removeItem('ielts_answers_'+TESTS[0].id);localStorage.removeItem('ielts_marks_'+TESTS[0].id)}catch(e){};")+"startTest(TESTS[0].id,"+(isRes?Math.max(1,Math.round(rsLeft))/60:60)+");");started=true}
-    if(started){d.body.classList.add('im-started');var o=d.getElementById('imStart');if(o)o.remove();if(tries>6)clearInterval(iv)}
+    if(started){d.body.classList.add('im-started');var o=d.getElementById('imStart');if(o)o.remove();if(tries>2){f.style.visibility='';var l0=$('#mkld');if(l0)l0.remove()}if(tries>6)clearInterval(iv)}
    }catch(e){}
-   if(tries>40){clearInterval(iv);if(!started)A.toast('Reading could not start. Please reload the app.')}
+   if(tries>40){clearInterval(iv);f.style.visibility='';if(!started)A.toast('Reading could not start. Please reload the app.')}
   },250)}}
 
 /* Writing */
-function phWr(){modOff='wr';
+function phWr(){if(!window.D_wr){setView('','<div class="mkc"><div class="mkcd" style="text-align:center">Loading Writing…</div></div>');loadScript('data/wr.js').then(phWr0).catch(function(){A.toast('Could not load Writing. Check internet.')});return}phWr0()}
+function phWr0(){modOff='wr';
  var t1=window.MOCK_W1[S.cfg.t1],t2=window.D_wr.filter(function(x){return x.n===S.cfg.t2})[0];
  S.q1=t1.q;S.img1=t1.img;S.q2=t2.q;S.t2title=t2.t;
  var tab=1,cd;var wInit=(S.resume&&S.resume.left!=null)?Math.max(1,S.resume.left):3600;
